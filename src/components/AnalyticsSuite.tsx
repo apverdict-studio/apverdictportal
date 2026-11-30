@@ -12,6 +12,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { formatNumber, PARTIES } from "@/lib/parties";
+import type { DistrictLeadMap, LeadBasis } from "@/lib/tally";
 import type {
   DistrictInfo,
   ElectionRace,
@@ -162,36 +163,52 @@ function InteractiveDonut({
   );
 }
 
+// Phase 3 AP Panchayat schedule (SEC): polling 7 AM–1 PM IST, counting from 2 PM, re-poll 3 Dec.
+export const PHASE3_POLL_START_MS = new Date("2026-12-02T07:00:00+05:30").getTime();
+const PHASE3_POLL_END_MS = new Date("2026-12-02T13:00:00+05:30").getTime();
+const PHASE3_COUNT_START_MS = new Date("2026-12-02T14:00:00+05:30").getTime();
+const PHASE3_HIDE_AFTER_MS = new Date("2026-12-04T00:00:00+05:30").getTime();
+
+type Phase3Stage = "countdown" | "polling" | "closed" | "counting" | "over";
+
 export function Phase3Countdown({ isTe }: { isTe: boolean }) {
-  // Phase 3 AP Panchayat Polling: 2 Dec 2026 07:00 IST (+05:30)
   const [left, setLeft] = useState<{
     d: number;
     h: number;
     m: number;
     s: number;
-    live: boolean;
+    stage: Phase3Stage;
   } | null>(null);
 
   useEffect(() => {
-    const target = new Date("2026-12-02T07:00:00+05:30").getTime();
     const tick = () => {
-      const diff = target - Date.now();
+      const now = Date.now();
+      const diff = PHASE3_POLL_START_MS - now;
       if (diff <= 0) {
-        setLeft({ d: 0, h: 0, m: 0, s: 0, live: true });
+        const stage: Phase3Stage =
+          now >= PHASE3_HIDE_AFTER_MS
+            ? "over"
+            : now >= PHASE3_COUNT_START_MS
+              ? "counting"
+              : now >= PHASE3_POLL_END_MS
+                ? "closed"
+                : "polling";
+        setLeft({ d: 0, h: 0, m: 0, s: 0, stage });
         return;
       }
       const d = Math.floor(diff / 86_400_000);
       const h = Math.floor((diff % 86_400_000) / 3_600_000);
       const m = Math.floor((diff % 3_600_000) / 60_000);
       const s = Math.floor((diff % 60_000) / 1000);
-      setLeft({ d, h, m, s, live: false });
+      setLeft({ d, h, m, s, stage: "countdown" });
     };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
 
-  if (!left) return null;
+  if (!left || left.stage === "over") return null;
+  const live = left.stage !== "countdown";
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-5 py-3.5 text-white shadow-sm">
@@ -201,23 +218,31 @@ export function Phase3Countdown({ isTe }: { isTe: boolean }) {
         </div>
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#F5C400]">
-            {left.live
+            {left.stage === "polling"
               ? isTe
-                ? "3వ దశ పోలింగ్ & కౌంటింగ్ లైవ్"
-                : "Phase 3 Polling & Counting Live"
-              : isTe
+                ? "3వ దశ పోలింగ్ జరుగుతోంది (మ. 1:00 వరకు)"
+                : "Phase 3 Polling Underway (until 1:00 PM IST)"
+              : left.stage === "closed"
+                ? isTe
+                  ? "3వ దశ పోలింగ్ ముగిసింది · మ. 2:00 నుండి కౌంటింగ్"
+                  : "Phase 3 Polling Closed · Counting from 2:00 PM IST"
+                : left.stage === "counting"
+                  ? isTe
+                    ? "3వ దశ కౌంటింగ్ — అధికారిక ఫలితాలు వచ్చిన వెంటనే ఇక్కడ"
+                    : "Phase 3 Counting — results appear here as they are officially declared"
+                  : isTe
                 ? "3వ దశ పంచాయతీ పోలింగ్ కౌంట్‌డౌన్ (డిసెం 2 · ఉదయం 7:00)"
                 : "Phase 3 Panchayat Polling Countdown (2 Dec · 7:00 AM IST)"}
           </div>
           <p className="text-xs text-slate-300">
             {isTe
-              ? "3,833 గ్రామ పంచాయతీలు · ఉదయం 7:00 నుండి పోలింగ్, మధ్యాహ్నం 2:00 నుండి కౌంటింగ్"
-              : "3,833 Gram Panchayats · Polling 7:00 AM, Counting starts 2:00 PM same day"}
+              ? "పోలింగ్ ఉ. 7:00 – మ. 1:00, అదే రోజు మ. 2:00 నుండి కౌంటింగ్ · అవసరమైతే రీ-పోలింగ్ డిసెం 3"
+              : "Polling 7:00 AM – 1:00 PM, counting from 2:00 PM the same day · Re-poll (if any) on 3 Dec"}
           </p>
         </div>
       </div>
 
-      {!left.live && (
+      {!live && (
         <div className="flex items-center gap-2">
           {[
             { v: left.d, lEn: "Days", lTe: "రోజులు" },
@@ -248,11 +273,15 @@ export function AnalyticsSuite({
   races,
   districts,
   activeTab,
+  districtLeads,
+  leadBasis,
 }: {
   tally: StatewideTally;
   races: ElectionRace[];
   districts: DistrictInfo[];
   activeTab: ElectionType;
+  districtLeads: DistrictLeadMap;
+  leadBasis: LeadBasis;
 }) {
   const { lang } = usePortal();
   const isTe = lang === "te";
@@ -319,26 +348,18 @@ export function AnalyticsSuite({
       const bucket = byKey.get(d.regionEn);
       if (!bucket) continue;
 
-      if (activeTab === "panchayat" && d.panchayat2026) {
-        const pt = d.panchayat2026;
-        bucket.counts.TDP += pt.TDP;
-        bucket.counts.YSRCP += pt.YSRCP;
-        bucket.counts.JSP += pt.JSP;
-        bucket.counts.BJP += pt.BJP;
-        bucket.counts.IND += pt.IND;
-        bucket.total += pt.declared;
-      } else {
-        for (const [party, cnt] of Object.entries(d.seats2024) as Array<
-          [PartyCode, number]
-        >) {
-          bucket.counts[party] += cnt;
-          bucket.total += cnt;
-        }
+      const lead = districtLeads[d.slug];
+      if (!lead) continue;
+      for (const [party, cnt] of Object.entries(lead.counts) as Array<[PartyCode, number]>) {
+        bucket.counts[party] += cnt;
+        bucket.total += cnt;
       }
     }
 
     return regions;
-  }, [districts, activeTab]);
+  }, [districts, districtLeads]);
+
+  const hasRegionData = regionStats.some((r) => r.total > 0);
 
   // 3. Key Analytical Insights for current tab
   const tabRaces = useMemo(
@@ -408,7 +429,7 @@ export function AnalyticsSuite({
         />
         <InteractiveDonut
           title={isTe ? "పార్టీల ఓటు శాతం (పై చార్ట్)" : "Party Vote Share % (Pie Chart)"}
-          centerValue={`${tally.turnoutPct}%`}
+          centerValue={tally.turnoutPct > 0 ? `${tally.turnoutPct}%` : "—"}
           centerLabel={isTe ? "పోలింగ్ శాతం" : "Turnout"}
           slices={voteShareSlices}
           unitSuffix="%"
@@ -425,14 +446,12 @@ export function AnalyticsSuite({
                 ? "ప్రాంతాల వారీగా పనితీరు (ఉత్తరాంధ్ర · కోస్తా ఆంధ్ర · రాయలసీమ)"
                 : "Regional Performance Breakdown (North Andhra · Coastal Andhra · Rayalaseema)"}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {activeTab === "panchayat"
-                ? isTe
-                  ? "2026 పంచాయతీ ఫలితాల ప్రాంతీయ విశ్లేషణ"
-                  : "2026 Gram Panchayat regional seat distribution"
-                : isTe
-                  ? "2024 అసెంబ్లీ ప్రాంతీయ సీట్ల విశ్లేషణ"
-                  : "2024 Assembly regional seat distribution across AP's 3 zones"}
+            <p
+              className={`text-xs ${
+                tally.isSample ? "font-bold text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"
+              }`}
+            >
+              {isTe ? leadBasis.te : leadBasis.en}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -448,7 +467,14 @@ export function AnalyticsSuite({
           </div>
         </div>
 
-        <div className="space-y-4">
+        {!hasRegionData && (
+          <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-xs font-semibold text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+            {isTe
+              ? "ప్రాంతీయ విశ్లేషణ కోసం ఇంకా ఫలితాలు నమోదు కాలేదు."
+              : "No results recorded yet for a regional breakdown."}
+          </p>
+        )}
+        <div className={`space-y-4 ${hasRegionData ? "" : "hidden"}`}>
           {regionStats.map((reg) => {
             const denom = Math.max(reg.total, 1);
             return (

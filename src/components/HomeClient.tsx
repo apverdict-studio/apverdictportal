@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Newspaper,
   ShieldCheck,
+  AlertTriangle,
 } from "lucide-react";
 import {
   ELECTION_TYPE_LABELS,
@@ -23,13 +24,16 @@ import {
   PARTIES,
   STATUS_LABELS,
 } from "@/lib/parties";
-import { PANCHAYAT_PHASE_TALLIES } from "@/data/panchayat-villages";
-import { MUNICIPAL_SUB_TALLIES } from "@/data/municipal-2026";
-import { PARISHAD_SUB_TALLIES } from "@/data/parishad-2026";
 import {
-  AVAILABLE_YEARS_BY_TAB,
-  HISTORICAL_TALLIES,
-} from "@/data/historical-elections";
+  deriveTally,
+  districtLeadsFromPanchayatSeed,
+  districtLeadsFromRaces,
+  districtLeadsFromSeats2024,
+  isFinalStatus,
+  topParty,
+  type DistrictLeadMap,
+  type LeadBasis,
+} from "@/lib/tally";
 import type { LiveWebUpdate } from "@/lib/live-feed";
 import type {
   DistrictInfo,
@@ -39,18 +43,24 @@ import type {
   ParishadSubType,
   PartyCode,
   StatewideTally,
+  TallyBook,
 } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
-import { AnalyticsSuite, Phase3Countdown } from "@/components/AnalyticsSuite";
+import {
+  AnalyticsSuite,
+  Phase3Countdown,
+  PHASE3_POLL_START_MS,
+} from "@/components/AnalyticsSuite";
 import { APDistrictMap } from "@/components/APDistrictMap";
 import { PartyFlag } from "@/components/PartyFlag";
 
 interface Props {
   races: ElectionRace[];
   tallies: Record<ElectionType, StatewideTally>;
+  tallyBook: TallyBook;
   districts: DistrictInfo[];
   bulletins: Array<{
     id: string;
@@ -61,12 +71,37 @@ interface Props {
   liveWebUpdates: LiveWebUpdate[];
 }
 
-const ELECTION_TABS: ElectionType[] = [
-  "panchayat",
-  "municipal",
-  "mptc_zptc",
-  "assembly",
-  "loksabha",
+/**
+ * Tabs grouped the way voters think about them: local bodies are run by the
+ * AP State Election Commission (APSEC); Assembly & Lok Sabha by the ECI.
+ */
+const ELECTION_TAB_GROUPS: Array<{
+  key: "local" | "general";
+  en: string;
+  te: string;
+  authorityShort: string;
+  authorityEn: string;
+  authorityTe: string;
+  tabs: ElectionType[];
+}> = [
+  {
+    key: "local",
+    en: "Local Bodies",
+    te: "స్థానిక సంస్థలు",
+    authorityShort: "APSEC",
+    authorityEn: "Conducted by the AP State Election Commission",
+    authorityTe: "రాష్ట్ర ఎన్నికల సంఘం నిర్వహణ",
+    tabs: ["panchayat", "municipal", "mptc_zptc"],
+  },
+  {
+    key: "general",
+    en: "General Elections",
+    te: "సాధారణ ఎన్నికలు",
+    authorityShort: "ECI",
+    authorityEn: "Conducted by the Election Commission of India",
+    authorityTe: "భారత ఎన్నికల సంఘం నిర్వహణ",
+    tabs: ["assembly", "loksabha"],
+  },
 ];
 
 const PARTY_FILTER_LIST: PartyCode[] = ["TDP", "YSRCP", "JSP", "BJP", "IND"];
@@ -79,15 +114,18 @@ const QUICK_SEARCH_CHIPS = [
   { en: "Kuppam", te: "కుప్పం", q: "Kuppam" },
   { en: "Pulivendula", te: "పులివెందుల", q: "Pulivendula" },
   { en: "Renigunta", te: "రేణిగుంట", q: "Renigunta" },
+  { en: "Hindupur", te: "హిందూపురం", q: "Hindupur" },
 ];
 
 export function HomeClient({
   races: initialRaces,
   tallies,
+  tallyBook,
   districts,
   bulletins,
   liveWebUpdates: initialWebUpdates,
 }: Props) {
+  const sampleMode = tallyBook.sampleMode;
   const { lang, openAI } = usePortal();
   const isTe = lang === "te";
 
@@ -181,18 +219,106 @@ export function HomeClient({
       .slice(0, 7);
   }, [query, races]);
 
-  const availableYears = AVAILABLE_YEARS_BY_TAB[activeTab];
+  // Only suggest searches that actually return a recorded result.
+  const quickChips = useMemo(
+    () =>
+      QUICK_SEARCH_CHIPS.filter((chip) => {
+        const q = chip.q.toLowerCase();
+        return races.some((r) =>
+          [r.titleEn, r.villageEn, r.mandalEn, r.districtEn]
+            .filter(Boolean)
+            .some((v) => v!.toLowerCase().includes(q))
+        );
+      }).slice(0, 7),
+    [races]
+  );
 
-  const activeTally = useMemo(() => {
-    const histKey = `${activeTab}:${selectedYear}` as const;
-    if (HISTORICAL_TALLIES[histKey]) {
-      return HISTORICAL_TALLIES[histKey]!;
+  const availableYears = tallyBook.availableYears[activeTab];
+
+  // Races in the current tab / year / sub-tab / phase scope (before district, mandal & party filters).
+  const scopeRaces = useMemo(
+    () =>
+      races.filter((r) => {
+        if (r.type !== activeTab || r.year !== selectedYear) return false;
+        if (selectedYear === 2026 && activeTab === "municipal" && municipalSubTab !== "all" && r.subType !== municipalSubTab) {
+          return false;
+        }
+        if (selectedYear === 2026 && activeTab === "mptc_zptc" && parishadSubTab !== "all" && r.subType !== parishadSubTab) {
+          return false;
+        }
+        if (selectedYear === 2026 && activeTab === "panchayat" && phaseFilter !== 0 && r.phase !== phaseFilter) {
+          return false;
+        }
+        return true;
+      }),
+    [races, activeTab, selectedYear, municipalSubTab, parishadSubTab, phaseFilter]
+  );
+
+  const activeTally: StatewideTally = useMemo(() => {
+    const histKey = `${activeTab}:${selectedYear}`;
+    let base: StatewideTally | undefined = tallyBook.historical[histKey];
+    if (!base) {
+      if (activeTab === "panchayat") base = tallyBook.panchayatPhases[phaseFilter];
+      else if (activeTab === "municipal") base = tallyBook.municipalSubs[municipalSubTab];
+      else if (activeTab === "mptc_zptc") base = tallyBook.parishadSubs[parishadSubTab];
+      else base = tallies[activeTab];
     }
-    if (activeTab === "panchayat") return PANCHAYAT_PHASE_TALLIES[phaseFilter];
-    if (activeTab === "municipal") return MUNICIPAL_SUB_TALLIES[municipalSubTab];
-    if (activeTab === "mptc_zptc") return PARISHAD_SUB_TALLIES[parishadSubTab];
-    return tallies[activeTab];
-  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies]);
+    // Live local-body tallies are always recomputed from the latest recorded races.
+    return base.deriveFromRaces ? deriveTally(base, scopeRaces) : base;
+  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces]);
+
+  // Per-district party lead for map / region chart / district grid — with an explicit basis label.
+  const { districtLeads, leadBasis } = useMemo((): {
+    districtLeads: DistrictLeadMap;
+    leadBasis: LeadBasis;
+  } => {
+    if (activeTab === "assembly" && selectedYear === 2024) {
+      return {
+        districtLeads: districtLeadsFromSeats2024(districts),
+        leadBasis: {
+          en: "2024 Assembly seats won per district (ECI certified)",
+          te: "2024 అసెంబ్లీ — జిల్లాల వారీగా గెలిచిన స్థానాలు (ఈసీఐ ధృవీకరణ)",
+        },
+      };
+    }
+    if (sampleMode && activeTab === "panchayat" && selectedYear === 2026) {
+      return {
+        districtLeads: districtLeadsFromPanchayatSeed(districts),
+        leadBasis: { en: "SAMPLE DATA — not real results", te: "నమూనా డేటా — నిజమైన ఫలితాలు కావు" },
+      };
+    }
+    const recorded = scopeRaces.filter((r) => r.status !== "upcoming").length;
+    return {
+      districtLeads: districtLeadsFromRaces(
+        districts,
+        scopeRaces,
+        activeTab === "panchayat" ? (d) => d.panchayats : () => 0
+      ),
+      leadBasis: {
+        en: `Based on ${formatNumber(recorded)} ${selectedYear} result${recorded === 1 ? "" : "s"} recorded on APVerdict`,
+        te: `APVerdictలో నమోదైన ${formatNumber(recorded)} ${selectedYear} ఫలితాల ఆధారంగా`,
+      },
+    };
+  }, [activeTab, selectedYear, districts, scopeRaces, sampleMode]);
+
+  // Declared / in-progress counts per panchayat phase, from recorded races.
+  const phaseProgress = useMemo(() => {
+    const out: Record<0 | 1 | 2 | 3, { declared: number; counting: number }> = {
+      0: { declared: 0, counting: 0 },
+      1: { declared: 0, counting: 0 },
+      2: { declared: 0, counting: 0 },
+      3: { declared: 0, counting: 0 },
+    };
+    for (const r of races) {
+      if (r.type !== "panchayat" || r.year !== 2026) continue;
+      const bucketKeys: Array<0 | 1 | 2 | 3> = r.phase ? [0, r.phase] : [0];
+      for (const k of bucketKeys) {
+        if (isFinalStatus(r.status)) out[k].declared += 1;
+        else if (r.status === "leading" || r.status === "counting") out[k].counting += 1;
+      }
+    }
+    return out;
+  }, [races]);
 
   // All Mandals available inside the currently selected district (for selected phase)
   const districtMandals = useMemo(() => {
@@ -208,12 +334,8 @@ export function HomeClient({
         partyCounts: Partial<Record<PartyCode, number>>;
       }
     >();
-    for (const r of races) {
-      if (r.type !== activeTab) continue;
+    for (const r of scopeRaces) {
       if (r.districtSlug !== districtFilter) continue;
-      if (activeTab === "panchayat" && phaseFilter !== 0 && r.phase !== phaseFilter) {
-        continue;
-      }
       const mEn = r.mandalEn || r.districtEn;
       const mTe = r.mandalTe || mEn;
       const key = mEn.toLowerCase();
@@ -233,37 +355,11 @@ export function HomeClient({
       map.set(key, existing);
     }
     return Array.from(map.values()).sort((a, b) => (a.phase ?? 9) - (b.phase ?? 9));
-  }, [races, activeTab, districtFilter, phaseFilter]);
+  }, [scopeRaces, districtFilter]);
 
   const filteredRaces = useMemo(() => {
-    return races.filter((r) => {
-      if (r.type !== activeTab) return false;
-      if (r.year !== selectedYear) return false;
-      if (
-        activeTab === "municipal" &&
-        selectedYear === 2026 &&
-        municipalSubTab !== "all" &&
-        r.subType !== municipalSubTab
-      ) {
-        return false;
-      }
-      if (
-        activeTab === "mptc_zptc" &&
-        selectedYear === 2026 &&
-        parishadSubTab !== "all" &&
-        r.subType !== parishadSubTab
-      ) {
-        return false;
-      }
+    return scopeRaces.filter((r) => {
       if (districtFilter !== "all" && r.districtSlug !== districtFilter) {
-        return false;
-      }
-      if (
-        activeTab === "panchayat" &&
-        selectedYear === 2026 &&
-        phaseFilter !== 0 &&
-        r.phase !== phaseFilter
-      ) {
         return false;
       }
       if (mandalFilter !== "all") {
@@ -276,7 +372,7 @@ export function HomeClient({
       }
       return true;
     });
-  }, [races, activeTab, selectedYear, municipalSubTab, parishadSubTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
+  }, [scopeRaces, districtFilter, mandalFilter, partyFilter]);
 
   // Group filtered panchayat races by Mandal for crisp Mandal -> Village/Sarpanch viewing
   const mandalGroups = useMemo(() => {
@@ -403,6 +499,9 @@ export function HomeClient({
       }));
   }, [activeTally, combineAlliance]);
 
+  // Swing needs a verified previous-election baseline; derived live tallies don't have one.
+  const showSwing = activeTally.hasBaseline !== false;
+
   const handleSelectDistrict = (slug: string) => {
     setDistrictFilter(slug);
     setMandalFilter("all");
@@ -416,6 +515,18 @@ export function HomeClient({
   return (
     <div>
       <BreakingTicker bulletins={bulletins} />
+
+      {sampleMode && (
+        <div
+          role="alert"
+          className="border-b-2 border-rose-600 bg-rose-50 px-4 py-2.5 text-center text-xs font-extrabold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200 sm:text-sm"
+        >
+          <AlertTriangle className="mr-1.5 inline h-4 w-4 -translate-y-px" />
+          {isTe
+            ? "నమూనా (డెమో) మోడ్ — 2026 & 2021 స్థానిక సంస్థల సంఖ్యలు కల్పితమైనవి, నిజమైన ఫలితాలు కావు. ప్రజలకు చూపించవద్దు."
+            : "SAMPLE / DEMO MODE — 2026 & 2021 local-body numbers on this page are made up and are NOT real results. Do not share."}
+        </div>
+      )}
 
       {/* HERO + INSTANT 1-BOX VILLAGE SEARCH */}
       <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-amber-50/70 via-white to-slate-50/70 py-9 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-13">
@@ -465,8 +576,8 @@ export function HomeClient({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   isTe
-                    ? "మీ ఊరు, మండలం, జిల్లా లేదా అభ్యర్థి పేరు టైప్ చేయండి (ఉదా: ఉండవల్లి, కుప్పం, మంగళగిరి)..."
-                    : "Search village, Sarpanch, mandal, district, or constituency (e.g. Undavalli, Kuppam)..."
+                    ? "మీ ఊరు, మండలం, జిల్లా లేదా అభ్యర్థి పేరు టైప్ చేయండి (ఉదా: కుప్పం, మంగళగిరి, పిఠాపురం)..."
+                    : "Search village, Sarpanch, mandal, district, or constituency (e.g. Kuppam, Mangalagiri)..."
                 }
                 className="w-full bg-transparent py-1 text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white sm:text-base"
                 aria-label="Search village or constituency"
@@ -562,7 +673,7 @@ export function HomeClient({
               <span className="text-[11px] font-bold text-slate-400">
                 {isTe ? "త్వరిత శోధన:" : "Trending:"}
               </span>
-              {QUICK_SEARCH_CHIPS.map((chip) => (
+              {quickChips.map((chip) => (
                 <button
                   key={chip.q}
                   type="button"
@@ -581,46 +692,71 @@ export function HomeClient({
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {/* Election Tier Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
-            {ELECTION_TABS.map((tab) => {
-              const active = activeTab === tab;
-              const label = ELECTION_TYPE_LABELS[tab];
-              const tabYear =
-                tab === "assembly" || tab === "loksabha" ? "2024" : "2026";
+          <div
+            className="flex flex-wrap items-stretch gap-2"
+            role="tablist"
+            aria-label={isTe ? "ఎన్నికల రకం" : "Election type"}
+          >
+            {ELECTION_TAB_GROUPS.map((group) => {
+              const groupActive = group.tabs.includes(activeTab);
+              const groupYear = tallyBook.availableYears[group.tabs[0]][0];
               return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(tab);
-                    setSelectedYear(AVAILABLE_YEARS_BY_TAB[tab][0]);
-                    setMunicipalSubTab("all");
-                    setParishadSubTab("all");
-                    setDistrictFilter("all");
-                    setMandalFilter("all");
-                    setPartyFilter("all");
-                    setPhaseFilter(0);
-                    setShowAllRaces(false);
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
-                    active
-                      ? "bg-slate-900 text-white shadow-xs dark:bg-[#F5C400] dark:text-slate-950"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                <div
+                  key={group.key}
+                  className={`rounded-2xl border bg-white p-1.5 shadow-xs transition dark:bg-[#0e1525] ${
+                    groupActive
+                      ? "border-slate-300 dark:border-slate-600"
+                      : "border-slate-200 dark:border-slate-800"
                   }`}
                 >
-                  <span>{isTe ? label.te : label.en}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
-                      active
-                        ? "bg-white/20 text-amber-300 dark:bg-slate-950/15 dark:text-slate-950"
-                        : tabYear === "2026"
+                  <div className="flex items-center justify-between gap-2 px-2 pb-1 pt-0.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {isTe ? group.te : group.en}
+                    </span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
+                        group.key === "local"
                           ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                           : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                    }`}
-                  >
-                    {tabYear}
-                  </span>
-                </button>
+                      }`}
+                      title={isTe ? group.authorityTe : group.authorityEn}
+                    >
+                      {groupYear} · {group.authorityShort}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {group.tabs.map((tab) => {
+                      const active = activeTab === tab;
+                      const label = ELECTION_TYPE_LABELS[tab];
+                      return (
+                        <button
+                          key={tab}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => {
+                            setActiveTab(tab);
+                            setSelectedYear(tallyBook.availableYears[tab][0]);
+                            setMunicipalSubTab("all");
+                            setParishadSubTab("all");
+                            setDistrictFilter("all");
+                            setMandalFilter("all");
+                            setPartyFilter("all");
+                            setPhaseFilter(0);
+                            setShowAllRaces(false);
+                          }}
+                          className={`rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+                            active
+                              ? "bg-slate-900 text-white shadow-xs dark:bg-[#F5C400] dark:text-slate-950"
+                              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                          }`}
+                        >
+                          {isTe ? label.te : label.en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -679,44 +815,30 @@ export function HomeClient({
         {/* TOP-LEVEL PANCHAYAT PHASE 1 / 2 / 3 SELECTOR */}
         {activeTab === "panchayat" && selectedYear === 2026 && (
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {[
-              {
-                id: 0 as const,
-                titleTe: "అన్ని దశలు (1 + 2 + 3)",
-                titleEn: "All 3 Phases",
-                dateTe: "13,313 పంచాయతీలు",
-                dateEn: "13,313 Panchayats",
-                badgeTe: "9,480 వెల్లడి",
-                badgeEn: "9,480 Declared",
-              },
-              {
-                id: 1 as const,
-                titleTe: "1వ దశ · నవం 26",
-                titleEn: "Phase 1 · 26 Nov",
-                dateTe: "4,482 పంచాయతీలు",
-                dateEn: "4,482 Panchayats",
-                badgeTe: "పూర్తయింది",
-                badgeEn: "Completed",
-              },
-              {
-                id: 2 as const,
-                titleTe: "2వ దశ · నవం 29",
-                titleEn: "Phase 2 · 29 Nov",
-                dateTe: "4,998 పంచాయతీలు",
-                dateEn: "4,998 Panchayats",
-                badgeTe: "పూర్తయింది",
-                badgeEn: "Completed",
-              },
-              {
-                id: 3 as const,
-                titleTe: "3వ దశ · డిసెం 2",
-                titleEn: "Phase 3 · 2 Dec",
-                dateTe: "3,833 పంచాయతీలు",
-                dateEn: "3,833 Panchayats",
-                badgeTe: "డిసెం 2 పోలింగ్",
-                badgeEn: "Polling 2 Dec",
-              },
-            ].map((ph) => {
+            {(
+              [
+                { id: 0 as const, titleTe: "అన్ని దశలు (1 + 2 + 3)", titleEn: "All 3 Phases" },
+                { id: 1 as const, titleTe: "1వ దశ · నవం 26", titleEn: "Phase 1 · 26 Nov" },
+                { id: 2 as const, titleTe: "2వ దశ · నవం 29", titleEn: "Phase 2 · 29 Nov" },
+                { id: 3 as const, titleTe: "3వ దశ · డిసెం 2", titleEn: "Phase 3 · 2 Dec" },
+              ]
+            ).map((base) => {
+              const total = tallyBook.panchayatPhases[base.id].totalSeats;
+              const prog = phaseProgress[base.id];
+              const notPolledYet = base.id === 3 && Date.now() < PHASE3_POLL_START_MS;
+              const ph = {
+                ...base,
+                dateTe: `${formatNumber(total)} పంచాయతీలు`,
+                dateEn: `${formatNumber(total)} Panchayats`,
+                badgeTe: notPolledYet
+                  ? "డిసెం 2 పోలింగ్"
+                  : `${formatNumber(prog.declared)} వెల్లడి`,
+                badgeEn: notPolledYet
+                  ? "Polling 2 Dec"
+                  : `${formatNumber(prog.declared)} Declared`,
+              };
+              return { ph, notPolledYet };
+            }).map(({ ph, notPolledYet }) => {
               const active = phaseFilter === ph.id;
               return (
                 <button
@@ -740,7 +862,7 @@ export function HomeClient({
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         active
                           ? "bg-white/15 text-amber-300 dark:bg-slate-950/15 dark:text-slate-950"
-                          : ph.id === 3
+                          : notPolledYet
                             ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
                             : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                       }`}
@@ -918,15 +1040,23 @@ export function HomeClient({
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-5">
             <div>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
-                {activeTally.isLivePreview ? (
+                {activeTally.isSample ? (
+                  <span className="rounded bg-rose-600 px-1.5 py-0.5 text-white">
+                    {isTe ? "నమూనా డేటా — నిజం కాదు" : "Sample data — not real results"}
+                  </span>
+                ) : activeTally.isLivePreview ? (
                   <>
                     <span className="live-dot h-2 w-2 rounded-full bg-rose-500" />
-                    {isTe ? "2026 లైవ్ కౌంటింగ్" : "2026 Live Counting"}
+                    {isTe
+                      ? `${activeTally.year} ఫలితాలు · ఇప్పటివరకు నమోదైనవి`
+                      : `${activeTally.year} Results · Recorded So Far`}
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                    {isTe ? "2024 అధికారిక ఫలితాలు" : "2024 Certified Results"}
+                    {isTe
+                      ? `${activeTally.year} అధికారిక ఫలితాలు (ఈసీఐ)`
+                      : `${activeTally.year} Certified Results (ECI)`}
                   </>
                 )}
               </span>
@@ -949,7 +1079,7 @@ export function HomeClient({
               <span className="font-semibold text-slate-500 dark:text-slate-400">
                 {isTe ? "రాష్ట్ర పోలింగ్ శాతం:" : "Statewide Turnout:"}{" "}
                 <strong className="font-mono-num text-slate-900 dark:text-white">
-                  {activeTally.turnoutPct}%
+                  {activeTally.turnoutPct > 0 ? `${activeTally.turnoutPct}%` : "—"}
                 </strong>
               </span>
               <label className="inline-flex cursor-pointer items-center gap-2 font-bold text-slate-700 dark:text-slate-200">
@@ -996,10 +1126,28 @@ export function HomeClient({
                       <th className="pb-2.5 text-right">{isTe ? "ఆధిక్యం" : "Lead"}</th>
                       <th className="pb-2.5 text-right">{isTe ? "మొత్తం" : "Total"}</th>
                       <th className="pb-2.5 text-right">{isTe ? "ఓటు %" : "Vote %"}</th>
-                      <th className="pb-2.5 text-right">{isTe ? "మార్పు" : "Swing"}</th>
+                      {showSwing && (
+                        <th className="pb-2.5 text-right">{isTe ? "మార్పు" : "Swing"}</th>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {standingsDisplay.length === 0 && (
+                      <tr>
+                        <td colSpan={showSwing ? 6 : 5} className="py-8 text-center">
+                          <div className="text-sm font-extrabold text-slate-800 dark:text-white">
+                            {isTe
+                              ? "ఇంకా ఫలితాలు నమోదు కాలేదు"
+                              : "No results recorded yet"}
+                          </div>
+                          <div className="mx-auto mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+                            {isTe
+                              ? "రాష్ట్ర ఎన్నికల సంఘం (APSEC) అధికారికంగా ప్రకటించిన ఫలితాలు మాత్రమే ఇక్కడ చూపబడతాయి. అప్పటివరకు sec.ap.gov.in చూడండి."
+                              : "Only results officially declared by the AP State Election Commission are shown here. Until then, check sec.ap.gov.in."}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                     {standingsDisplay.map((row) => {
                       const total = row.won + row.leading;
                       const barPct = Math.min(
@@ -1040,8 +1188,9 @@ export function HomeClient({
                             {formatNumber(total)}
                           </td>
                           <td className="font-mono-num py-3 text-right font-semibold text-slate-600 dark:text-slate-300">
-                            {row.voteShare}%
+                            {row.voteShare > 0 ? `${row.voteShare}%` : "—"}
                           </td>
+                          {showSwing && (
                           <td className="font-mono-num py-3 text-right text-xs font-bold">
                             <span
                               className={
@@ -1055,6 +1204,7 @@ export function HomeClient({
                                 : formatNumber(row.swing)}
                             </span>
                           </td>
+                          )}
                         </tr>
                       );
                     })}
@@ -1085,6 +1235,8 @@ export function HomeClient({
           races={filteredRaces}
           districts={districts}
           activeTab={activeTab}
+          districtLeads={districtLeads}
+          leadBasis={leadBasis}
         />
 
         {/* INTERACTIVE 26-DISTRICT AP GEO-MAP + 1-CLICK PNG SHARE */}
@@ -1092,6 +1244,10 @@ export function HomeClient({
           districts={districts}
           selectedSlug={districtFilter}
           activeTab={activeTab}
+          year={selectedYear}
+          districtLeads={districtLeads}
+          leadBasis={leadBasis}
+          isSample={Boolean(activeTally.isSample)}
           onSelect={handleSelectDistrict}
         />
 
@@ -1124,17 +1280,12 @@ export function HomeClient({
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {districts.map((d) => {
-                const pt = d.panchayat2026;
+                const lead = districtLeads[d.slug];
                 const isSelected = districtFilter === d.slug;
-                const totalDecl = Math.max(pt?.declared ?? 1, 1);
-                const tdpPct = pt ? (pt.TDP / totalDecl) * 100 : 0;
-                const jspPct = pt ? (pt.JSP / totalDecl) * 100 : 0;
-                const bjpPct = pt ? (pt.BJP / totalDecl) * 100 : 0;
-                const ysrcpPct = pt ? (pt.YSRCP / totalDecl) * 100 : 0;
-                const indPct = pt ? (pt.IND / totalDecl) * 100 : 0;
-
-                const leadParty: PartyCode =
-                  pt && pt.YSRCP > pt.TDP ? "YSRCP" : "TDP";
+                const counted = lead?.counted ?? 0;
+                const denom = Math.max(counted, 1);
+                const pctOf = (code: PartyCode) => ((lead?.counts[code] ?? 0) / denom) * 100;
+                const leadParty = topParty(lead);
 
                 return (
                   <button
@@ -1151,37 +1302,44 @@ export function HomeClient({
                       <span className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
                         {isTe ? d.nameTe : d.nameEn}
                       </span>
-                      <span
-                        className="shrink-0 rounded px-1 py-0.5 text-[9px] font-black"
-                        style={{
-                          backgroundColor: PARTIES[leadParty].badgeBg,
-                          color: PARTIES[leadParty].badgeText,
-                        }}
-                      >
-                        {isTe ? PARTIES[leadParty].shortTe : PARTIES[leadParty].shortEn}
-                      </span>
+                      {leadParty ? (
+                        <span
+                          className="shrink-0 rounded px-1 py-0.5 text-[9px] font-black"
+                          style={{
+                            backgroundColor: PARTIES[leadParty].badgeBg,
+                            color: PARTIES[leadParty].badgeText,
+                          }}
+                        >
+                          {isTe ? PARTIES[leadParty].shortTe : PARTIES[leadParty].shortEn}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded bg-slate-200 px-1 py-0.5 text-[9px] font-black text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                          —
+                        </span>
+                      )}
                     </div>
 
-                    {/* Stacked Authentic Party Bar */}
-                    {pt && (
-                      <>
-                        <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                          <div style={{ width: `${tdpPct}%`, backgroundColor: PARTIES.TDP.color }} />
-                          <div style={{ width: `${jspPct}%`, backgroundColor: PARTIES.JSP.color }} />
-                          <div style={{ width: `${bjpPct}%`, backgroundColor: PARTIES.BJP.color }} />
-                          <div style={{ width: `${ysrcpPct}%`, backgroundColor: PARTIES.YSRCP.color }} />
-                          <div style={{ width: `${indPct}%`, backgroundColor: PARTIES.IND.color }} />
-                        </div>
-                        <div className="font-mono-num mt-1.5 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                          <span>
-                            {pt.declared}/{pt.total}
-                          </span>
-                          <span>
-                            {isTe ? "టీడీపీ" : "TDP"} {pt.TDP} · {isTe ? "వైఎస్" : "YSR"} {pt.YSRCP}
-                          </span>
-                        </div>
-                      </>
-                    )}
+                    {/* Stacked party bar (recorded results only) */}
+                    <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                      {(["TDP", "JSP", "BJP", "YSRCP", "IND", "OTH"] as const).map((code) => (
+                        <div
+                          key={code}
+                          style={{ width: `${pctOf(code)}%`, backgroundColor: PARTIES[code].color }}
+                        />
+                      ))}
+                    </div>
+                    <div className="font-mono-num mt-1.5 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                      <span>
+                        {formatNumber(counted)}/{formatNumber(lead?.total || d.panchayats)}
+                      </span>
+                      <span>
+                        {counted > 0
+                          ? `${isTe ? "టీడీపీ" : "TDP"} ${lead?.counts.TDP ?? 0} · ${isTe ? "వైఎస్" : "YSR"} ${lead?.counts.YSRCP ?? 0}`
+                          : isTe
+                            ? "ఫలితాలు లేవు"
+                            : "No results yet"}
+                      </span>
+                    </div>
                   </button>
                 );
               })}
@@ -1225,11 +1383,16 @@ export function HomeClient({
               </div>
             </div>
 
-            {selectedDistrict.panchayat2026 && (
+            <p className="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {isTe
+                ? `${formatNumber(districtLeads[selectedDistrict.slug]?.counted ?? 0)} / ${formatNumber(selectedDistrict.panchayats)} పంచాయతీల ఫలితాలు నమోదయ్యాయి · ${leadBasis.te}`
+                : `${formatNumber(districtLeads[selectedDistrict.slug]?.counted ?? 0)} of ${formatNumber(selectedDistrict.panchayats)} Gram Panchayat results recorded · ${leadBasis.en}`}
+            </p>
+            {(districtLeads[selectedDistrict.slug]?.counted ?? 0) > 0 && (
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                 {(["TDP", "YSRCP", "JSP", "BJP", "IND"] as const).map((code) => {
                   const p = PARTIES[code];
-                  const val = selectedDistrict.panchayat2026![code];
+                  const val = districtLeads[selectedDistrict.slug]?.counts[code] ?? 0;
                   return (
                     <button
                       key={code}
@@ -1339,8 +1502,8 @@ export function HomeClient({
               <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                 {selectedDistrict && activeTab === "panchayat"
                   ? isTe
-                    ? `${selectedDistrict.nameTe} జిల్లాలో ప్రధాన / తాజాగా నమోదైన ${filteredRaces.length} గ్రామ పంచాయతీలు (మొత్తం ${selectedDistrict.panchayats} పంచాయతీల డేటా లైవ్ అప్‌డేట్ అవుతుంది).`
-                    : `Showing ${filteredRaces.length} live recorded Gram Panchayats across ${districtMandals.length} Mandals in ${selectedDistrict.nameEn} (out of ${selectedDistrict.panchayats} total GPs updated live).`
+                    ? `${selectedDistrict.nameTe} జిల్లాలో నమోదైన ${filteredRaces.length} గ్రామ పంచాయతీ ఫలితాలు (జిల్లాలో మొత్తం ${formatNumber(selectedDistrict.panchayats)} పంచాయతీలు).`
+                    : `Showing ${filteredRaces.length} recorded Gram Panchayat result(s) across ${districtMandals.length} Mandal(s) in ${selectedDistrict.nameEn} (district has ${formatNumber(selectedDistrict.panchayats)} GPs).`
                   : isTe
                     ? `${filteredRaces.length} ఫలితాలు చూపబడుతున్నాయి · ఏ గ్రామాన్నైనా క్లిక్ చేసి పూర్తి ఓట్లు & WhatsApp కార్డ్ చూడండి.`
                     : `Showing ${filteredRaces.length} result(s) · Tap any village or seat for full votes & WhatsApp card.`}
@@ -1619,10 +1782,21 @@ export function HomeClient({
           ) : (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0e1525]">
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                {isTe
-                  ? "ఈ ఫిల్టర్‌కు సరిపోయే ఫలితాలు ప్రస్తుతం లేవు."
-                  : "No matching results for this combination of filters."}
+                {scopeRaces.length === 0
+                  ? isTe
+                    ? "ఈ విభాగానికి ఇంకా అధికారిక ఫలితాలు నమోదు కాలేదు."
+                    : "No officially declared results have been recorded for this section yet."
+                  : isTe
+                    ? "ఈ ఫిల్టర్‌కు సరిపోయే ఫలితాలు ప్రస్తుతం లేవు."
+                    : "No matching results for this combination of filters."}
               </p>
+              {scopeRaces.length === 0 && (
+                <p className="mx-auto mt-1 max-w-lg text-xs text-slate-500 dark:text-slate-400">
+                  {isTe
+                    ? "APVerdict కల్పిత లేదా అంచనా సంఖ్యలను చూపదు. రాష్ట్ర ఎన్నికల సంఘం ప్రకటించిన వెంటనే ఫలితాలు ఇక్కడ కనిపిస్తాయి — అప్పటివరకు sec.ap.gov.in చూడండి."
+                    : "APVerdict never shows estimated or made-up numbers. Results appear here as soon as the State Election Commission declares them — meanwhile, see sec.ap.gov.in."}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => {

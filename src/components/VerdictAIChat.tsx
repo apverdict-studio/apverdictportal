@@ -38,16 +38,16 @@ interface ToolRaceItem {
 
 const STARTER_PROMPTS = {
   te: [
-    "ఉండవల్లి సర్పంచ్ ఫలితం చూపించు",
+    "పిఠాపురం 2024 ఫలితం చూపించు",
     "మంగళగిరి 2024 vs 2019 పోలిక",
-    "విశాఖ జీవీఎంసీ మేయర్ ఫలితం",
+    "కుప్పం 2019 vs 2024 పోలిక",
     "రాష్ట్రంలో అత్యధిక & అతి స్వల్ప మెజారిటీలు",
     "2024 అసెంబ్లీ మొత్తం సీట్లు",
   ],
   en: [
-    "Undavalli Sarpanch result",
+    "Pithapuram 2024 result",
     "Mangalagiri 2024 vs 2019 swing",
-    "Visakhapatnam GVMC Mayor result",
+    "Kuppam 2019 vs 2024",
     "Biggest and closest margins in AP",
     "AP Assembly 2024 party tally",
   ],

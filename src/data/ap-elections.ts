@@ -78,7 +78,7 @@ export const AP_DISTRICTS: DistrictInfo[] = [
     panchayats: 646,
     votersLakhs: 14.3,
     dominant2024: "TDP",
-    seats2024: { TDP: 5, JSP: 2 },
+    seats2024: { TDP: 4, JSP: 3 },
   },
   {
     slug: "alluri-sitharama-raju",
@@ -168,7 +168,7 @@ export const AP_DISTRICTS: DistrictInfo[] = [
     panchayats: 547,
     votersLakhs: 16.2,
     dominant2024: "TDP",
-    seats2024: { TDP: 5, JSP: 1, BJP: 1 },
+    seats2024: { TDP: 4, JSP: 2, BJP: 1 },
   },
   {
     slug: "krishna",
@@ -298,12 +298,12 @@ export const AP_DISTRICTS: DistrictInfo[] = [
     regionTe: "రాయలసీమ",
     hqEn: "Nandyal",
     hqTe: "నంద్యాల",
-    assemblySeats: 6,
+    assemblySeats: 7,
     mandals: 29,
     panchayats: 489,
     votersLakhs: 14.3,
     dominant2024: "TDP",
-    seats2024: { TDP: 6 },
+    seats2024: { TDP: 7 },
   },
   {
     slug: "ananthapuramu",
@@ -363,7 +363,7 @@ export const AP_DISTRICTS: DistrictInfo[] = [
     panchayats: 501,
     votersLakhs: 13.7,
     dominant2024: "TDP",
-    seats2024: { TDP: 4, YSRCP: 1, JSP: 1 },
+    seats2024: { TDP: 3, JSP: 1, YSRCP: 2 },
   },
   {
     slug: "tirupati",
@@ -393,7 +393,7 @@ export const AP_DISTRICTS: DistrictInfo[] = [
     panchayats: 698,
     votersLakhs: 15.8,
     dominant2024: "TDP",
-    seats2024: { TDP: 5, YSRCP: 2 },
+    seats2024: { TDP: 6, YSRCP: 1 },
   },
 ];
 

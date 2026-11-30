@@ -25,6 +25,8 @@ export function RaceCard({ race }: { race: ElectionRace }) {
   const margin = leader && runnerUp ? leader.votes - runnerUp.votes : leader?.votes ?? 0;
   const leaderParty = leader ? PARTIES[leader.party] : PARTIES.OTH;
   const statusInfo = STATUS_LABELS[race.status];
+  // Panchayat polls are held without party symbols: show "backed by" text, never a party flag.
+  const nonPartyPoll = race.type === "panchayat";
   const typeInfo = ELECTION_TYPE_LABELS[race.type];
   const subTypeBadge =
     race.subType === "mayor"
@@ -67,6 +69,11 @@ export function RaceCard({ race }: { race: ElectionRace }) {
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {subTypeBadge} · {race.year}
               </span>
+              {race.isSampleData && (
+                <span className="rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+                  {isTe ? "నమూనా" : "SAMPLE"}
+                </span>
+              )}
               {race.phase && (
                 <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {isTe ? `${race.phase}వ దశ` : `Phase ${race.phase}`}
@@ -100,13 +107,25 @@ export function RaceCard({ race }: { race: ElectionRace }) {
             <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/90 px-3.5 py-2.5 dark:border-slate-800/80 dark:bg-slate-900/60">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <PartyFlag party={leader.party} size="md" />
+                  {nonPartyPoll ? (
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-full"
+                      style={{ backgroundColor: leaderParty.color }}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <PartyFlag party={leader.party} size="md" />
+                  )}
                   <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
                     {isTe ? leader.nameTe : leader.nameEn}
                   </span>
                 </div>
                 <span className="mt-0.5 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  {isTe ? leaderParty.nameTe : leaderParty.nameEn} ({isTe ? leaderParty.shortTe : leaderParty.shortEn})
+                  {nonPartyPoll
+                    ? isTe
+                      ? `${leaderParty.shortTe} మద్దతు అభ్యర్థి`
+                      : `${leaderParty.shortEn}-backed candidate`
+                    : `${isTe ? leaderParty.nameTe : leaderParty.nameEn} (${isTe ? leaderParty.shortTe : leaderParty.shortEn})`}
                 </span>
               </div>
               <div className="shrink-0 text-right">
@@ -128,12 +147,21 @@ export function RaceCard({ race }: { race: ElectionRace }) {
                 <div key={cand.id}>
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-                      <PartyFlag party={cand.party} size="xs" />
+                      {nonPartyPoll ? (
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: p.color }}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <PartyFlag party={cand.party} size="xs" />
+                      )}
                       <span className="truncate">
                         {isTe ? cand.nameTe : cand.nameEn}
                       </span>
                       <span className="shrink-0 text-[10px] font-bold text-slate-400">
-                        ({isTe ? p.shortTe : p.shortEn})
+                        ({isTe ? p.shortTe : p.shortEn}
+                        {nonPartyPoll ? (isTe ? " మద్దతు" : "-backed") : ""})
                       </span>
                     </span>
                     <span className="font-mono-num shrink-0 pl-2 font-bold text-slate-800 dark:text-slate-100">

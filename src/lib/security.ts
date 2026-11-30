@@ -44,26 +44,31 @@ export function verifySameOrigin(req: Request): boolean {
   }
 }
 
+export const MIN_ADMIN_PIN_LENGTH = 16;
+
 export function verifyAdminPin(provided: string): {
   ok: boolean;
   status: number;
   error?: string;
 } {
   const configured = process.env.ADMIN_PIN?.trim();
-  const isProd = Boolean(process.env.VERCEL);
+  const isLocalDev = process.env.NODE_ENV === "development";
 
-  if (isProd && (!configured || configured.length < 4)) {
+  // A short PIN is brute-forceable: the rate limiter is per serverless instance,
+  // so it cannot stop a distributed guesser. Require a long passphrase outside local dev.
+  if (!isLocalDev && (!configured || configured.length < MIN_ADMIN_PIN_LENGTH)) {
     return {
       ok: false,
       status: 503,
-      error: "Admin writes disabled until a secure ADMIN_PIN is configured.",
+      error: `Admin writes disabled until ADMIN_PIN is set to at least ${MIN_ADMIN_PIN_LENGTH} characters.`,
     };
   }
 
   const expected = configured || "2026";
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+  // Hash both sides so the comparison is constant-time and does not leak the PIN length.
+  const a = crypto.createHash("sha256").update(provided).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  if (!crypto.timingSafeEqual(a, b)) {
     return { ok: false, status: 401, error: "Invalid Counting Room PIN" };
   }
 

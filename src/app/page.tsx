@@ -3,6 +3,7 @@ import {
   getAllRaces,
   getLiveBulletins,
   getStatewideTallies,
+  getTallyBook,
 } from "@/lib/db";
 import { getLiveWebUpdates } from "@/lib/live-feed";
 import { HomeClient } from "@/components/HomeClient";
@@ -12,21 +13,18 @@ import { HomeClient } from "@/components/HomeClient";
 export const revalidate = 30;
 
 export default async function HomePage() {
-  const [races, districts, tallies, bulletins, liveWebUpdates] =
-    await Promise.all([
-      getAllRaces(),
-      Promise.resolve(getAllDistricts()),
-      Promise.resolve(getStatewideTallies()),
-      Promise.resolve(getLiveBulletins()),
-      getLiveWebUpdates().catch(() => []),
-    ]);
+  const [races, liveWebUpdates] = await Promise.all([
+    getAllRaces(),
+    getLiveWebUpdates().catch(() => []),
+  ]);
 
   return (
     <HomeClient
       races={races}
-      districts={districts}
-      tallies={tallies}
-      bulletins={bulletins}
+      districts={getAllDistricts()}
+      tallies={getStatewideTallies(races)}
+      tallyBook={getTallyBook()}
+      bulletins={getLiveBulletins(races)}
       liveWebUpdates={liveWebUpdates}
     />
   );

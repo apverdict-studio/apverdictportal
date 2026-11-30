@@ -53,7 +53,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
   const isTe = lang === "te";
 
   const [races, setRaces] = useState<ElectionRace[]>(initialRaces);
-  const [pin, setPin] = useState("2026");
+  const [pin, setPin] = useState("");
   const [adminTab, setAdminTab] = useState<"single" | "bulk" | "sync">("single");
   const [syncUrl, setSyncUrl] = useState("");
   const [syncing, setSyncing] = useState(false);

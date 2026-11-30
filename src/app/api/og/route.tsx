@@ -11,7 +11,9 @@ export async function GET(req: NextRequest) {
   const rawSlug = searchParams.get("slug");
   const slug =
     rawSlug && /^[a-z0-9-]{1,96}$/.test(rawSlug) ? rawSlug : null;
-  const race = slug ? await getRaceBySlug(slug) : null;
+  const found = slug ? await getRaceBySlug(slug) : null;
+  // Never render a shareable result card for demo/sample records.
+  const race = found && !found.isSampleData ? found : null;
 
   if (!race) {
     return new ImageResponse(

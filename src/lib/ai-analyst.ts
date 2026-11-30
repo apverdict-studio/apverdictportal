@@ -1,5 +1,5 @@
 import {
-  getAllDistricts,
+  getDistrictsWithResults,
   getRaceMargin,
   getStatewideTallies,
 } from "@/lib/db";
@@ -374,15 +374,15 @@ export function buildLocalAnalystReply(
 ) {
   const isTe = lang === "te" || TELUGU_REGEX.test(rawQuery);
   const q = normalizeQuery(rawQuery);
-  const tallies = getStatewideTallies();
-  const districts = getAllDistricts();
+  const tallies = getStatewideTallies(races);
+  const districts = getDistrictsWithResults(races);
 
   // Greeting / help intent
   if (/^(hi|hello|hey|namaste|నమస్తే|హాయ్|హలో|help)\b/i.test(q)) {
     return {
       text: isTe
-        ? `నమస్తే! నేను **తీర్పు AI** — ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాల విశ్లేషకుడిని.\n\nమీరు ఇలా అడగవచ్చు:\n- *"ఉండవల్లి సర్పంచ్ ఫలితం"*\n- *"గుంటూరు జిల్లా పంచాయతీ ఫలితాలు"*\n- *"మంగళగిరి 2024 vs 2019 పోలిక"*\n- *"విశాఖ మేయర్ ఫలితం"*\n- *"2024 అసెంబ్లీ మొత్తం సీట్లు"*`
-        : `Hello! I'm **Verdict AI**, your independent Andhra Pradesh election analyst.\n\nTry asking:\n- *"Undavalli Sarpanch result"*\n- *"Guntur district panchayat results"*\n- *"Mangalagiri 2024 vs 2019 swing"*\n- *"Visakhapatnam Mayor result"*\n- *"AP Assembly 2024 party tally"*`,
+        ? `నమస్తే! నేను **తీర్పు AI** — ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాల విశ్లేషకుడిని.\n\nమీరు ఇలా అడగవచ్చు:\n- *"పిఠాపురం 2024 ఫలితం"*\n- *"గుంటూరు జిల్లా పంచాయతీ ఫలితాలు"*\n- *"మంగళగిరి 2024 vs 2019 పోలిక"*\n- *"కుప్పం 2019 vs 2024"*\n- *"2024 అసెంబ్లీ మొత్తం సీట్లు"*`
+        : `Hello! I'm **Verdict AI**, your independent Andhra Pradesh election analyst.\n\nTry asking:\n- *"Pithapuram 2024 result"*\n- *"Guntur district panchayat results"*\n- *"Mangalagiri 2024 vs 2019 swing"*\n- *"Kuppam 2019 vs 2024"*\n- *"AP Assembly 2024 party tally"*`,
       toolName: "none" as const,
       toolResult: null,
     };
@@ -467,7 +467,10 @@ export function buildLocalAnalystReply(
       )
       .slice(0, 4);
 
-    const pt = matchedDistrict.panchayat2026;
+    const pt =
+      matchedDistrict.panchayat2026 && matchedDistrict.panchayat2026.declared > 0
+        ? matchedDistrict.panchayat2026
+        : undefined;
     const panchayatLineEn = pt
       ? `\n- **Panchayat 2026 Standings (${pt.declared}/${pt.total} declared):** TDP **${pt.TDP}** · YSRCP **${pt.YSRCP}** · JSP **${pt.JSP}** · BJP **${pt.BJP}** · IND **${pt.IND}**`
       : "";
@@ -529,9 +532,16 @@ export function buildLocalAnalystReply(
       })
       .join("\n");
 
-    const text = isTe
-      ? `**${tally.titleTe}** (${typeLabel.te})\n${tally.subtitleTe}\n\n${lines}\n\nమొత్తం పోలింగ్ శాతం: **${tally.turnoutPct}%**.`
-      : `**${tally.titleEn}**\n${tally.subtitleEn}\n\n${lines}\n\nStatewide turnout: **${tally.turnoutPct}%**.`;
+    const noData = tally.standings.length === 0;
+    const turnoutTe = tally.turnoutPct > 0 ? `\n\nమొత్తం పోలింగ్ శాతం: **${tally.turnoutPct}%**.` : "";
+    const turnoutEn = tally.turnoutPct > 0 ? `\n\nStatewide turnout: **${tally.turnoutPct}%**.` : "";
+    const text = noData
+      ? isTe
+        ? `**${tally.titleTe}** (${typeLabel.te})\n\nఈ ఎన్నికకు అధికారికంగా ప్రకటించిన ఫలితాలు ఇంకా APVerdictలో నమోదు కాలేదు. నేను అంచనాలు లేదా ఊహించిన సంఖ్యలు చెప్పను — తాజా సమాచారం కోసం **sec.ap.gov.in** చూడండి.`
+        : `**${tally.titleEn}**\n\nNo officially declared results for this election have been recorded on APVerdict yet. I won't guess or estimate numbers — please check **sec.ap.gov.in** for the latest.`
+      : isTe
+        ? `**${tally.titleTe}** (${typeLabel.te})\n${tally.subtitleTe}\n\n${lines}${turnoutTe}`
+        : `**${tally.titleEn}**\n${tally.subtitleEn}\n\n${lines}${turnoutEn}`;
 
     return {
       text,
@@ -544,7 +554,7 @@ export function buildLocalAnalystReply(
   const askedTerm = placeTokens.join(" ") || rawQuery.trim();
   const sampleSuggestions = isTe
     ? `ప్రస్తుతం **"${askedTerm}"** కోసం ప్రత్యేక గ్రామ/స్థాన ఫలితం ఇంకా డేటాలో నమోదు కాలేదు.\n\nమీరు వీటిని ప్రయత్నించవచ్చు:\n- మీ **జిల్లా పేరు** (ఉదా: *"గుంటూరు జిల్లా పంచాయతీ"*, *"నెల్లూరు జిల్లా"*, *"తిరుపతి జిల్లా"*) అడగండి — రాష్ట్రంలోని **అన్ని 26 జిల్లాల** వివరాలు అందుబాటులో ఉన్నాయి.\n- లేదా అధికారిక **sec.ap.gov.in** పోర్టల్‌లో తనిఖీ చేయండి.`
-    : `I don't have an individual scorecard listed yet for **"${askedTerm}"**.\n\nHere's what you can try:\n- Ask by **district name** (e.g., *"Guntur district panchayat"*, *"Nellore district"*, *"Tirupati district"*) — all **26 AP districts** are covered.\n- Try a nearby major panchayat/constituency (e.g., *"Undavalli"*, *"Mangalagiri"*, *"Pithapuram"*, *"Visakhapatnam Mayor"*), or check the official **sec.ap.gov.in** portal.`;
+    : `I don't have an individual scorecard listed yet for **"${askedTerm}"**.\n\nHere's what you can try:\n- Ask by **district name** (e.g., *"Guntur district panchayat"*, *"Nellore district"*, *"Tirupati district"*) — all **26 AP districts** are covered.\n- Try a nearby major panchayat/constituency (e.g., *"Mangalagiri"*, *"Pithapuram"*, *"Kuppam"*, *"Hindupur"*), or check the official **sec.ap.gov.in** portal.`;
 
   return {
     text: sampleSuggestions,

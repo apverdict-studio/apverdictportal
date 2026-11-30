@@ -12,24 +12,53 @@ import {
   attachDistrictPanchayatTallies,
   buildAllDistrictPanchayatRaces,
 } from "@/data/panchayat-villages";
-import { buildMunicipal2026Races } from "@/data/municipal-2026";
-import { buildParishad2026Races } from "@/data/parishad-2026";
-import { HISTORICAL_RACES } from "@/data/historical-elections";
+import { PANCHAYAT_PHASE_TALLIES } from "@/data/panchayat-villages";
+import {
+  buildMunicipal2026Races,
+  MUNICIPAL_SUB_TALLIES,
+} from "@/data/municipal-2026";
+import {
+  buildParishad2026Races,
+  PARISHAD_SUB_TALLIES,
+} from "@/data/parishad-2026";
+import {
+  AVAILABLE_YEARS_BY_TAB,
+  HISTORICAL_RACES,
+  HISTORICAL_TALLIES,
+} from "@/data/historical-elections";
+import { isSampleMode, LOCAL_BODY_TYPES } from "@/lib/data-mode";
+import {
+  attachDerivedPanchayatTallies,
+  deriveTally,
+  isFinalStatus,
+  raceLeader,
+} from "@/lib/tally";
 import type {
   DistrictInfo,
   ElectionRace,
   ElectionType,
   StatewideTally,
+  TallyBook,
 } from "@/types/election";
 
-const ENRICHED_DISTRICTS = attachDistrictPanchayatTallies(AP_DISTRICTS);
+/** Districts with SEEDED (illustrative) panchayat tallies — sample mode only. */
+const SAMPLE_DISTRICTS = attachDistrictPanchayatTallies(AP_DISTRICTS);
+
+/**
+ * Seeded races. Every local-body record (Panchayat / Municipal / MPTC-ZPTC, 2021 & 2026)
+ * is hand-written demo data and is flagged isSampleData so it can be filtered out.
+ * Assembly & Lok Sabha constituency records are real ECI results (spot-checked margins).
+ */
 const ALL_SEED_RACES: ElectionRace[] = [
   ...INITIAL_RACES.filter((r) => r.type !== "municipal" && r.type !== "mptc_zptc"),
-  ...buildMunicipal2026Races(ENRICHED_DISTRICTS),
-  ...buildParishad2026Races(ENRICHED_DISTRICTS),
-  ...buildAllDistrictPanchayatRaces(ENRICHED_DISTRICTS),
+  ...buildMunicipal2026Races(SAMPLE_DISTRICTS),
+  ...buildParishad2026Races(SAMPLE_DISTRICTS),
+  ...buildAllDistrictPanchayatRaces(SAMPLE_DISTRICTS),
   ...HISTORICAL_RACES,
-];
+].map((r) => ({
+  ...r,
+  isSampleData: LOCAL_BODY_TYPES.has(r.type) ? true : Boolean(r.isSampleData),
+}));
 
 export const RACES_CACHE_TAG = "races";
 
@@ -71,10 +100,14 @@ function getSupabaseReadClient(): SupabaseClient | null {
 
 function getSupabaseAdminClient(): SupabaseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
+  if (!url) return null;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) {
+    // The anon key is read-only under RLS, so writes would silently fail. Say so clearly.
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is not set — the Counting Room cannot save results. Add it in Vercel → Settings → Environment Variables."
+    );
+  }
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
@@ -163,6 +196,11 @@ async function fetchAllRacesUncached(): Promise<ElectionRace[]> {
     races = Array.from(merged.values());
   }
 
+  // Data honesty gate: demo records never reach the public site unless explicitly enabled.
+  if (!isSampleMode()) {
+    races = races.filter((r) => !r.isSampleData);
+  }
+
   return races;
 }
 
@@ -170,7 +208,7 @@ async function fetchAllRacesUncached(): Promise<ElectionRace[]> {
 // Immediately invalidated via revalidateTag(RACES_CACHE_TAG) when Admin publishes an update!
 const getCachedAllRaces = unstable_cache(
   fetchAllRacesUncached,
-  ["apverdict-all-races-v1"],
+  ["apverdict-all-races-v2", isSampleMode() ? "sample" : "live"],
   {
     revalidate: 30,
     tags: [RACES_CACHE_TAG],
@@ -358,20 +396,159 @@ export async function upsertRacesBulk(races: ElectionRace[]): Promise<{
   };
 }
 
+/**
+ * Districts. In live mode these carry NO panchayat tallies — callers derive them from
+ * recorded races via lib/tally.ts. In sample mode they carry the seeded demo tallies.
+ */
 export function getAllDistricts(): DistrictInfo[] {
-  return ENRICHED_DISTRICTS;
+  return isSampleMode() ? SAMPLE_DISTRICTS : AP_DISTRICTS;
+}
+
+/** Districts with panchayat2026 tallies: seeded in sample mode, derived from `races` otherwise. */
+export function getDistrictsWithResults(races: ElectionRace[]): DistrictInfo[] {
+  return isSampleMode() ? SAMPLE_DISTRICTS : attachDerivedPanchayatTallies(AP_DISTRICTS, races);
 }
 
 export function getDistrictBySlug(slug: string): DistrictInfo | null {
-  return ENRICHED_DISTRICTS.find((d) => d.slug === slug) ?? null;
+  return getAllDistricts().find((d) => d.slug === slug) ?? null;
 }
 
-export function getStatewideTallies(): Record<ElectionType, StatewideTally> {
-  return STATEWIDE_TALLIES;
+const LIVE_SUBTITLE = {
+  en: "Tallied only from results recorded on APVerdict · Cross-check on sec.ap.gov.in",
+  te: "APVerdictలో నమోదైన ఫలితాల ఆధారంగా మాత్రమే లెక్కించబడింది · sec.ap.gov.in లో సరిచూసుకోండి",
+};
+
+/** Strip seeded numbers from a 2026 local-body tally, keeping only its titles & seat totals. */
+function toLiveTemplate(t: StatewideTally): StatewideTally {
+  return {
+    ...t,
+    subtitleEn: LIVE_SUBTITLE.en,
+    subtitleTe: LIVE_SUBTITLE.te,
+    declaredSeats: 0,
+    turnoutPct: 0,
+    standings: [],
+    isLivePreview: true,
+    isSample: false,
+    deriveFromRaces: true,
+    hasBaseline: false,
+  };
 }
 
-export function getLiveBulletins() {
-  return LIVE_BULLETINS;
+function markSample(t: StatewideTally): StatewideTally {
+  return { ...t, isSample: true, hasBaseline: false };
+}
+
+function mapValues<K extends string | number, V>(
+  obj: Record<K, V>,
+  fn: (v: V) => V
+): Record<K, V> {
+  const out = {} as Record<K, V>;
+  for (const k of Object.keys(obj) as K[]) out[k] = fn(obj[k]);
+  return out;
+}
+
+/**
+ * Statewide tallies. Assembly & Lok Sabha 2024 are certified ECI totals. Local-body 2026
+ * tallies are derived from `races` (pass the result of getAllRaces()) in live mode.
+ */
+export function getStatewideTallies(
+  races: ElectionRace[] = []
+): Record<ElectionType, StatewideTally> {
+  if (isSampleMode()) {
+    return mapValues(STATEWIDE_TALLIES, (t) =>
+      LOCAL_BODY_TYPES.has(t.type) ? markSample(t) : t
+    );
+  }
+  return mapValues(STATEWIDE_TALLIES, (t) => {
+    if (!LOCAL_BODY_TYPES.has(t.type)) return { ...t, hasBaseline: true };
+    return deriveTally(
+      toLiveTemplate(t),
+      races.filter((r) => r.type === t.type && r.year === t.year)
+    );
+  });
+}
+
+/** Everything the home page needs to render tallies for every tab / year / sub-tab. */
+export function getTallyBook(): TallyBook {
+  const sample = isSampleMode();
+  const historical: TallyBook["historical"] = {};
+  for (const [key, t] of Object.entries(HISTORICAL_TALLIES)) {
+    if (!t) continue;
+    if (LOCAL_BODY_TYPES.has(t.type)) {
+      // 2021 local-body archive numbers are unsourced estimates → sample only.
+      if (sample) historical[key] = markSample(t);
+    } else {
+      historical[key] = { ...t, hasBaseline: true };
+    }
+  }
+
+  const availableYears = { ...AVAILABLE_YEARS_BY_TAB };
+  if (!sample) {
+    for (const type of Object.keys(availableYears) as ElectionType[]) {
+      if (LOCAL_BODY_TYPES.has(type)) availableYears[type] = [2026];
+    }
+  }
+
+  const prep = sample ? markSample : toLiveTemplate;
+  return {
+    sampleMode: sample,
+    panchayatPhases: mapValues(PANCHAYAT_PHASE_TALLIES, prep),
+    municipalSubs: mapValues(MUNICIPAL_SUB_TALLIES, prep),
+    parishadSubs: mapValues(PARISHAD_SUB_TALLIES, prep),
+    historical,
+    availableYears,
+  };
+}
+
+/**
+ * Ticker bulletins. In live mode they are generated from the most recently updated
+ * real results — nothing is hand-written.
+ */
+export function getLiveBulletins(races: ElectionRace[] = []) {
+  if (isSampleMode()) return LIVE_BULLETINS;
+
+  const recent = races
+    .filter((r) => r.year === 2026 && r.status !== "upcoming")
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, 6);
+
+  const bulletins = recent.flatMap((r) => {
+    const leader = raceLeader(r);
+    if (!leader) return [];
+    const { margin } = getRaceMargin(r);
+    const final = isFinalStatus(r.status);
+    const verbEn = r.status === "unopposed" ? "elected unopposed" : final ? "won" : "leading";
+    const verbTe = r.status === "unopposed" ? "ఏకగ్రీవం" : final ? "విజయం" : "ఆధిక్యం";
+    const marginEn = r.status === "unopposed" || margin <= 0 ? "" : ` by ${margin.toLocaleString("en-IN")} votes`;
+    const marginTe = r.status === "unopposed" || margin <= 0 ? "" : ` (${margin.toLocaleString("en-IN")} ఓట్లు)`;
+    return [
+      {
+        id: `live-${r.slug}`,
+        textEn: `${r.titleEn}: ${leader.nameEn} (${leader.party}) ${verbEn}${marginEn}`,
+        textTe: `${r.titleTe}: ${leader.nameTe} (${leader.party}) ${verbTe}${marginTe}`,
+        raceSlug: r.slug,
+      },
+    ];
+  });
+
+  if (bulletins.length > 0) return bulletins;
+
+  return [
+    {
+      id: "live-awaiting",
+      textEn:
+        "Panchayat Phase 3 polling on 2 Dec (7 AM–1 PM), counting from 2 PM · Results appear here only after they are officially declared",
+      textTe:
+        "పంచాయతీ 3వ దశ పోలింగ్ డిసెం 2 (ఉ. 7 – మ. 1), మధ్యాహ్నం 2 నుండి కౌంటింగ్ · అధికారికంగా ప్రకటించిన ఫలితాలు మాత్రమే ఇక్కడ కనిపిస్తాయి",
+      raceSlug: undefined,
+    },
+    {
+      id: "live-archive",
+      textEn: "2024 Assembly & Lok Sabha: certified ECI party tallies and key constituency results",
+      textTe: "2024 అసెంబ్లీ & లోక్‌సభ: ఈసీఐ ధృవీకరించిన పార్టీ ఫలితాలు & ముఖ్య నియోజకవర్గాలు",
+      raceSlug: "mangalagiri-assembly-2024",
+    },
+  ];
 }
 
 export function getRaceMargin(race: ElectionRace): {

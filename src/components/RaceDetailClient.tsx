@@ -93,6 +93,17 @@ export function RaceDetailClient({
           </span>
         </div>
 
+        {race.isSampleData && (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border-2 border-rose-600 bg-rose-50 px-4 py-2.5 text-sm font-extrabold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+          >
+            {isTe
+              ? "నమూనా (డెమో) రికార్డు — ఇవి నిజమైన ఎన్నికల ఫలితాలు కావు. షేర్ చేయవద్దు."
+              : "SAMPLE / DEMO RECORD — these are not real election results. Do not share."}
+          </div>
+        )}
+
         <h1 className="mt-4 text-2xl font-black tracking-tight text-slate-950 dark:text-white sm:text-4xl">
           {isTe ? race.titleTe : race.titleEn}
         </h1>
@@ -114,7 +125,11 @@ export function RaceDetailClient({
                 className="text-xs font-extrabold uppercase tracking-wider"
                 style={{ color: leaderParty.color }}
               >
-                {race.status === "declared"
+                {race.status === "unopposed"
+                  ? isTe
+                    ? "ఏకగ్రీవ విజేత"
+                    : "Elected Unopposed"
+                  : race.status === "declared"
                   ? isTe
                     ? "విజేత"
                     : "Declared Winner"
@@ -122,6 +137,7 @@ export function RaceDetailClient({
                     ? "ప్రస్తుత ఆధిక్యం"
                     : "Currently Leading"}{" "}
                 · {isTe ? leaderParty.nameTe : leaderParty.nameEn}
+                {race.type === "panchayat" ? (isTe ? " మద్దతు" : "-backed") : ""}
               </div>
               <div className="mt-1 text-2xl font-black text-slate-950 dark:text-white">
                 {isTe ? leader.nameTe : leader.nameEn}
@@ -245,13 +261,22 @@ export function RaceDetailClient({
                       <span className="font-mono-num flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs font-black text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                         {idx + 1}
                       </span>
-                      <PartyFlag party={cand.party} size="md" />
+                      {race.type === "panchayat" ? (
+                        <span
+                          className="h-3.5 w-3.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: p.color }}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <PartyFlag party={cand.party} size="md" />
+                      )}
                       <div>
                         <div className="text-sm font-extrabold text-slate-900 dark:text-white">
                           {isTe ? cand.nameTe : cand.nameEn}
                         </div>
                         <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                           {isTe ? p.nameTe : p.nameEn} ({isTe ? p.shortTe : p.shortEn})
+                          {race.type === "panchayat" ? (isTe ? " మద్దతు" : " — backed") : ""}
                         </div>
                       </div>
                     </div>

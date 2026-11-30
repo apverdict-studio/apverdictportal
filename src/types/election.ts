@@ -139,6 +139,14 @@ export interface StatewideTally {
   majorityMark: number;
   turnoutPct: number;
   isLivePreview?: boolean;
+  /** Seeded/illustrative numbers — never real results. Only served when SHOW_SAMPLE_DATA is on. */
+  isSample?: boolean;
+  /** Standings must be computed from recorded races (see lib/tally.ts) rather than read from this object. */
+  deriveFromRaces?: boolean;
+  /** False when prevSeats has no verified baseline, so the UI hides the swing column. */
+  hasBaseline?: boolean;
+  /** Number of non-upcoming races the derived tally was built from. */
+  recordedCount?: number;
   standings: Array<{
     party: PartyCode;
     won: number;
@@ -146,4 +154,15 @@ export interface StatewideTally {
     voteShare: number;
     prevSeats: number;
   }>;
+}
+
+/** Server-prepared tally set for the home page (see lib/db.ts getTallyBook). */
+export interface TallyBook {
+  sampleMode: boolean;
+  panchayatPhases: Record<0 | 1 | 2 | 3, StatewideTally>;
+  municipalSubs: Record<"all" | MunicipalSubType, StatewideTally>;
+  parishadSubs: Record<"all" | ParishadSubType, StatewideTally>;
+  /** Keyed `${type}:${year}` */
+  historical: Partial<Record<string, StatewideTally>>;
+  availableYears: Record<ElectionType, number[]>;
 }

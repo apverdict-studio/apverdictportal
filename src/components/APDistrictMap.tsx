@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import { Download, Map as MapIcon } from "lucide-react";
-import { formatNumber, PARTIES } from "@/lib/parties";
+import { ELECTION_TYPE_LABELS, formatNumber, PARTIES } from "@/lib/parties";
 import type { DistrictInfo, ElectionType, PartyCode } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
+import { topParty, type DistrictLeadMap, type LeadBasis } from "@/lib/tally";
+
+/** Neutral tile style for districts with no recorded results. */
+const NO_DATA_STYLE = { badgeBg: "#CBD5E1", badgeText: "#334155" };
 
 /**
  * Geographic Hex-Tile Cartogram of Andhra Pradesh's 26 Districts
@@ -46,32 +50,31 @@ export function APDistrictMap({
   districts,
   selectedSlug,
   activeTab,
+  year,
+  districtLeads,
+  leadBasis,
+  isSample,
   onSelect,
 }: {
   districts: DistrictInfo[];
   selectedSlug: string;
   activeTab: ElectionType;
+  year: number;
+  districtLeads: DistrictLeadMap;
+  leadBasis: LeadBasis;
+  isSample: boolean;
   onSelect: (slug: string) => void;
 }) {
   const { lang } = usePortal();
   const isTe = lang === "te";
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
-  const getLeadParty = (d: DistrictInfo): PartyCode => {
-    if (activeTab === "panchayat" && d.panchayat2026) {
-      const pt = d.panchayat2026;
-      const entries: Array<[PartyCode, number]> = [
-        ["TDP", pt.TDP],
-        ["YSRCP", pt.YSRCP],
-        ["JSP", pt.JSP],
-        ["BJP", pt.BJP],
-        ["IND", pt.IND],
-      ];
-      entries.sort((a, b) => b[1] - a[1]);
-      return entries[0][0];
-    }
-    return d.dominant2024;
+  const getLeadParty = (d: DistrictInfo): PartyCode | null => topParty(districtLeads[d.slug]);
+  const tileStyle = (d: DistrictInfo) => {
+    const lead = getLeadParty(d);
+    return lead ? PARTIES[lead] : NO_DATA_STYLE;
   };
+  const mapTitleEn = `Andhra Pradesh 26 Districts · ${ELECTION_TYPE_LABELS[activeTab].en} ${year}`;
 
   const activeDistrict =
     districts.find((d) => d.slug === hoveredSlug) ??
@@ -98,12 +101,13 @@ export function APDistrictMap({
     ctx.fillText("APVerdict.com · ప్రజాతీర్పు", 56, 72);
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "700 22px system-ui, sans-serif";
+    ctx.fillText(mapTitleEn, 56, 108);
+    ctx.fillStyle = isSample ? "#f87171" : "#94a3b8";
+    ctx.font = "600 16px system-ui, sans-serif";
     ctx.fillText(
-      activeTab === "panchayat"
-        ? "Andhra Pradesh 26 Districts · Gram Panchayat 2026 Lead Map"
-        : "Andhra Pradesh 26 Districts · Election Results Map",
+      isSample ? "SAMPLE DATA — NOT REAL RESULTS" : `${leadBasis.en} · Grey = no results yet or tied`,
       56,
-      108
+      134
     );
 
     const tileW = 124;
@@ -115,7 +119,7 @@ export function APDistrictMap({
     for (const d of districts) {
       const pos = AP_MAP_POSITIONS[d.slug];
       if (!pos) continue;
-      const party = PARTIES[getLeadParty(d)];
+      const party = tileStyle(d);
       const x = startX + pos.col * (tileW + gap);
       const y = startY + pos.row * (tileH + gap);
 
@@ -198,7 +202,7 @@ export function APDistrictMap({
                 }
 
                 const pos = AP_MAP_POSITIONS[match.slug];
-                const leadParty = PARTIES[getLeadParty(match)];
+                const leadParty = tileStyle(match);
                 const isSelected = selectedSlug === match.slug;
 
                 return (
@@ -248,50 +252,40 @@ export function APDistrictMap({
                 {activeDistrict.assemblySeats} {isTe ? "అసెంబ్లీ" : "MLAs"}
               </p>
 
-              {activeTab === "panchayat" && activeDistrict.panchayat2026 ? (
+              {(districtLeads[activeDistrict.slug]?.counted ?? 0) > 0 ? (
                 <div className="mt-4 space-y-2">
-                  {(["TDP", "YSRCP", "JSP", "BJP", "IND"] as const).map((code) => {
-                    const p = PARTIES[code];
-                    const count = activeDistrict.panchayat2026![code];
-                    const pct =
-                      (count / Math.max(activeDistrict.panchayat2026!.declared, 1)) * 100;
-                    return (
-                      <div key={code}>
-                        <div className="mb-0.5 flex justify-between text-xs font-bold">
-                          <span className="text-slate-700 dark:text-slate-200">
-                            {isTe ? p.shortTe : p.shortEn}
-                          </span>
-                          <span className="font-mono-num text-slate-900 dark:text-white">
-                            {formatNumber(count)} ({pct.toFixed(0)}%)
-                          </span>
+                  {(Object.entries(districtLeads[activeDistrict.slug].counts) as Array<[PartyCode, number]>)
+                    .filter(([, n]) => n > 0)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([code, count]) => {
+                      const p = PARTIES[code];
+                      const pct = (count / Math.max(districtLeads[activeDistrict.slug].counted, 1)) * 100;
+                      return (
+                        <div key={code}>
+                          <div className="mb-0.5 flex justify-between text-xs font-bold">
+                            <span className="text-slate-700 dark:text-slate-200">
+                              {isTe ? p.shortTe : p.shortEn}
+                            </span>
+                            <span className="font-mono-num text-slate-900 dark:text-white">
+                              {formatNumber(count)} ({pct.toFixed(0)}%)
+                            </span>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                            <div
+                              className="h-full rounded-full"
+                              style={{ width: `${pct}%`, backgroundColor: p.color }}
+                            />
+                          </div>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                          <div
-                            className="h-full rounded-full"
-                            style={{ width: `${pct}%`, backgroundColor: p.color }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               ) : (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {(
-                    Object.entries(activeDistrict.seats2024) as Array<[PartyCode, number]>
-                  ).map(([party, cnt]) => (
-                    <span
-                      key={party}
-                      className="rounded-lg px-2.5 py-1 text-xs font-black"
-                      style={{
-                        backgroundColor: PARTIES[party].badgeBg,
-                        color: PARTIES[party].badgeText,
-                      }}
-                    >
-                      {isTe ? PARTIES[party].shortTe : PARTIES[party].shortEn}: {cnt}
-                    </span>
-                  ))}
-                </div>
+                <p className="mt-4 rounded-lg bg-white/70 px-3 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-950/50 dark:text-slate-400">
+                  {isTe
+                    ? "ఈ జిల్లాకు ఇంకా ఫలితాలు నమోదు కాలేదు."
+                    : "No results recorded for this district yet."}
+                </p>
               )}
             </div>
           ) : (
@@ -310,7 +304,20 @@ export function APDistrictMap({
           )}
 
           {/* Legend */}
-          <div className="mt-5 flex flex-wrap gap-1.5 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <p
+            className={`mt-5 border-t border-slate-200 pt-3 text-[11px] font-semibold dark:border-slate-800 ${
+              isSample ? "text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"
+            }`}
+          >
+            {isTe ? leadBasis.te : leadBasis.en}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span
+              className="rounded px-2 py-0.5 text-[10px] font-black"
+              style={{ backgroundColor: NO_DATA_STYLE.badgeBg, color: NO_DATA_STYLE.badgeText }}
+            >
+              {isTe ? "ఫలితాలు లేవు / సమానం" : "No results / tied"}
+            </span>
             {(["TDP", "YSRCP", "JSP", "BJP", "IND"] as const).map((code) => (
               <span
                 key={code}

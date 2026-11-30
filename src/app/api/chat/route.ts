@@ -61,6 +61,8 @@ Rules:
 3. If the user asks in Telugu, reply in clean natural Telugu. If in English, reply in concise English (prefer ${lang === "te" ? "Telugu" : "English"} when ambiguous).
 4. Keep responses crisp (3–6 short markdown bullet points). Highlight winner, party, votes, margin, turnout, and previous comparison if present.
 5. If a specific village is not in GROUNDING_DATA, say so honestly and point to the district summary or sec.ap.gov.in.
+6. If a tally has empty standings or 0 declared seats, say results have not been recorded yet. NEVER predict, project or estimate outcomes.
+7. If any record has isSampleData=true or isSample=true, state clearly that it is demo data and not a real result.
 
 GROUNDING_DATA:
 ${groundingContext}`,
@@ -153,7 +155,7 @@ export async function POST(req: Request) {
     matchedTool: localReply.toolName,
     matchedData: localReply.toolResult,
     fallbackSummary: localReply.text,
-    statewideTallies: getStatewideTallies(),
+    statewideTallies: getStatewideTallies(allRaces),
     totalDistricts: getAllDistricts().length,
     sampleMatchedRaces:
       localReply.toolName === "none"

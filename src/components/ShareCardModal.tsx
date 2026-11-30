@@ -174,6 +174,18 @@ export function ShareCardModal({ race, onClose }: Props) {
     ctx.font = "800 24px system-ui, sans-serif";
     const wm = "APVerdict.com";
     ctx.fillText(wm, W - 64 - ctx.measureText(wm).width, 1018);
+
+    if (race.isSampleData) {
+      // Unmissable diagonal watermark so a demo card can never pass as a real result.
+      ctx.save();
+      ctx.translate(W / 2, 540);
+      ctx.rotate(-Math.PI / 6);
+      ctx.fillStyle = "rgba(225, 29, 72, 0.82)";
+      ctx.font = "900 96px system-ui, sans-serif";
+      const t = "SAMPLE · NOT REAL";
+      ctx.fillText(t, -ctx.measureText(t).width / 2, 32);
+      ctx.restore();
+    }
   }, [race, isTe, leader, leaderParty, margin, sorted]);
 
   const handleDownload = () => {
