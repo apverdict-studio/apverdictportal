@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Sparkles,
+  MapPin,
+  Home,
+  SlidersHorizontal,
+  Sun,
+  Moon,
+  Languages,
+} from "lucide-react";
+import { usePortal } from "@/components/PortalProvider";
+
+export function Navbar() {
+  const pathname = usePathname();
+  const { lang, toggleLang, theme, toggleTheme, openAI } = usePortal();
+  const isTe = lang === "te";
+
+  const navItems = [
+    { href: "/", labelEn: "Live Results", labelTe: "లైవ్ ఫలితాలు", icon: Home },
+    { href: "/districts", labelEn: "26 Districts", labelTe: "26 జిల్లాలు", icon: MapPin },
+    { href: "/ai", labelEn: "Verdict AI", labelTe: "తీర్పు AI", icon: Sparkles },
+    {
+      href: "/admin",
+      labelEn: "Counting Room",
+      labelTe: "కౌంటింగ్ రూమ్",
+      icon: SlidersHorizontal,
+    },
+  ];
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#070b14]/85">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Brand Logo */}
+          <Link href="/" className="group flex items-center gap-2.5">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-slate-950 shadow-sm shadow-amber-500/25 transition-transform group-hover:scale-105">
+              <span className="text-sm font-black tracking-tight">AP</span>
+              <span className="live-dot absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#070b14]" />
+            </div>
+            <div className="leading-tight">
+              <div className="flex items-center gap-1.5">
+                <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  APVerdict
+                </span>
+                <span className="hidden rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 sm:inline-block">
+                  .com
+                </span>
+              </div>
+              <div className="font-telugu text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                ప్రజాతీర్పు · {isTe ? "మీ ఊరి ఫలితం" : "AP Election Portal"}
+              </div>
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+            {navItems.map((item) => {
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                    active
+                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{isTe ? item.labelTe : item.labelEn}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openAI()}
+              className="hidden items-center gap-1.5 rounded-full border border-amber-500/40 bg-gradient-to-r from-amber-500/15 to-orange-500/15 px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:from-amber-500/25 hover:to-orange-500/25 dark:text-amber-300 sm:inline-flex"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{isTe ? "AI విశ్లేషణ" : "Ask Verdict AI"}</span>
+            </button>
+
+            {/* 1-Tap Bilingual Toggle */}
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+              aria-label="Toggle Telugu and English"
+            >
+              <Languages className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <span>{isTe ? "EN" : "తెలుగు"}</span>
+            </button>
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              aria-label="Toggle dark mode"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-slate-200/90 bg-white/95 px-2 py-1.5 backdrop-blur-lg dark:border-slate-800 dark:bg-[#070b14]/95 md:hidden"
+        aria-label="Mobile Navigation"
+      >
+        {navItems.map((item) => {
+          const active =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname.startsWith(item.href);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[11px] font-semibold ${
+                active
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-slate-500 dark:text-slate-400"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{isTe ? item.labelTe : item.labelEn}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}

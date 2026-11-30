@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+data/live-overrides.json
+*.tsbuildinfo
+next-env.d.ts
