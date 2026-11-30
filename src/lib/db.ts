@@ -14,6 +14,7 @@ import {
 } from "@/data/panchayat-villages";
 import { buildMunicipal2026Races } from "@/data/municipal-2026";
 import { buildParishad2026Races } from "@/data/parishad-2026";
+import { HISTORICAL_RACES } from "@/data/historical-elections";
 import type {
   DistrictInfo,
   ElectionRace,
@@ -27,6 +28,7 @@ const ALL_SEED_RACES: ElectionRace[] = [
   ...buildMunicipal2026Races(ENRICHED_DISTRICTS),
   ...buildParishad2026Races(ENRICHED_DISTRICTS),
   ...buildAllDistrictPanchayatRaces(ENRICHED_DISTRICTS),
+  ...HISTORICAL_RACES,
 ];
 
 export const RACES_CACHE_TAG = "races";

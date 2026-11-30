@@ -26,6 +26,10 @@ import {
 import { PANCHAYAT_PHASE_TALLIES } from "@/data/panchayat-villages";
 import { MUNICIPAL_SUB_TALLIES } from "@/data/municipal-2026";
 import { PARISHAD_SUB_TALLIES } from "@/data/parishad-2026";
+import {
+  AVAILABLE_YEARS_BY_TAB,
+  HISTORICAL_TALLIES,
+} from "@/data/historical-elections";
 import type { LiveWebUpdate } from "@/lib/live-feed";
 import type {
   DistrictInfo,
@@ -94,6 +98,7 @@ export function HomeClient({
 
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
+  const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [municipalSubTab, setMunicipalSubTab] = useState<"all" | MunicipalSubType>("all");
   const [parishadSubTab, setParishadSubTab] = useState<"all" | ParishadSubType>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
@@ -176,14 +181,18 @@ export function HomeClient({
       .slice(0, 7);
   }, [query, races]);
 
-  const activeTally =
-    activeTab === "panchayat"
-      ? PANCHAYAT_PHASE_TALLIES[phaseFilter]
-      : activeTab === "municipal"
-        ? MUNICIPAL_SUB_TALLIES[municipalSubTab]
-        : activeTab === "mptc_zptc"
-          ? PARISHAD_SUB_TALLIES[parishadSubTab]
-          : tallies[activeTab];
+  const availableYears = AVAILABLE_YEARS_BY_TAB[activeTab];
+
+  const activeTally = useMemo(() => {
+    const histKey = `${activeTab}:${selectedYear}` as const;
+    if (HISTORICAL_TALLIES[histKey]) {
+      return HISTORICAL_TALLIES[histKey]!;
+    }
+    if (activeTab === "panchayat") return PANCHAYAT_PHASE_TALLIES[phaseFilter];
+    if (activeTab === "municipal") return MUNICIPAL_SUB_TALLIES[municipalSubTab];
+    if (activeTab === "mptc_zptc") return PARISHAD_SUB_TALLIES[parishadSubTab];
+    return tallies[activeTab];
+  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies]);
 
   // All Mandals available inside the currently selected district (for selected phase)
   const districtMandals = useMemo(() => {
@@ -229,8 +238,10 @@ export function HomeClient({
   const filteredRaces = useMemo(() => {
     return races.filter((r) => {
       if (r.type !== activeTab) return false;
+      if (r.year !== selectedYear) return false;
       if (
         activeTab === "municipal" &&
+        selectedYear === 2026 &&
         municipalSubTab !== "all" &&
         r.subType !== municipalSubTab
       ) {
@@ -238,6 +249,7 @@ export function HomeClient({
       }
       if (
         activeTab === "mptc_zptc" &&
+        selectedYear === 2026 &&
         parishadSubTab !== "all" &&
         r.subType !== parishadSubTab
       ) {
@@ -246,7 +258,12 @@ export function HomeClient({
       if (districtFilter !== "all" && r.districtSlug !== districtFilter) {
         return false;
       }
-      if (activeTab === "panchayat" && phaseFilter !== 0 && r.phase !== phaseFilter) {
+      if (
+        activeTab === "panchayat" &&
+        selectedYear === 2026 &&
+        phaseFilter !== 0 &&
+        r.phase !== phaseFilter
+      ) {
         return false;
       }
       if (mandalFilter !== "all") {
@@ -259,7 +276,7 @@ export function HomeClient({
       }
       return true;
     });
-  }, [races, activeTab, municipalSubTab, parishadSubTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
+  }, [races, activeTab, selectedYear, municipalSubTab, parishadSubTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
 
   // Group filtered panchayat races by Mandal for crisp Mandal -> Village/Sarpanch viewing
   const mandalGroups = useMemo(() => {
@@ -576,6 +593,7 @@ export function HomeClient({
                   type="button"
                   onClick={() => {
                     setActiveTab(tab);
+                    setSelectedYear(AVAILABLE_YEARS_BY_TAB[tab][0]);
                     setMunicipalSubTab("all");
                     setParishadSubTab("all");
                     setDistrictFilter("all");
@@ -607,24 +625,59 @@ export function HomeClient({
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={refreshLiveData}
-            disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-500/20 dark:text-emerald-300"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 ${refreshing ? "animate-spin" : ""}`}
-            />
-            <span>
-              {isTe ? "లైవ్ ఆటో-అప్‌డేట్" : "Live Auto-Refresh"}
-              {lastSyncedLabel ? ` · ${lastSyncedLabel}` : ""}
-            </span>
-          </button>
+          {/* Election Year Switcher (2024 · 2019 · 2014 or 2026 · 2021) + Live Refresh */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]"
+              role="tablist"
+              aria-label="Election Year"
+            >
+              <span className="pl-2 pr-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                {isTe ? "సంవత్సరం" : "Year"}
+              </span>
+              {availableYears.map((yr) => {
+                const active = selectedYear === yr;
+                return (
+                  <button
+                    key={yr}
+                    type="button"
+                    onClick={() => {
+                      setSelectedYear(yr);
+                      setPhaseFilter(0);
+                      setMandalFilter("all");
+                      setPartyFilter("all");
+                    }}
+                    className={`font-mono-num rounded-full px-3 py-1 text-xs font-black transition ${
+                      active
+                        ? "bg-slate-900 text-white shadow-2xs dark:bg-[#F5C400] dark:text-slate-950"
+                        : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    {yr}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={refreshLiveData}
+              disabled={refreshing}
+              className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 ${refreshing ? "animate-spin" : ""}`}
+              />
+              <span>
+                {isTe ? "లైవ్ అప్‌డేట్" : "Live Refresh"}
+                {lastSyncedLabel ? ` · ${lastSyncedLabel}` : ""}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* TOP-LEVEL PANCHAYAT PHASE 1 / 2 / 3 SELECTOR */}
-        {activeTab === "panchayat" && (
+        {activeTab === "panchayat" && selectedYear === 2026 && (
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {[
               {
@@ -711,7 +764,7 @@ export function HomeClient({
         )}
 
         {/* TOP-LEVEL MUNICIPAL SUB-SECTIONS: MAYOR · CORPORATOR · WARD (STRICTLY 2026) */}
-        {activeTab === "municipal" && (
+        {activeTab === "municipal" && selectedYear === 2026 && (
           <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {[
               {
@@ -796,10 +849,12 @@ export function HomeClient({
         )}
 
         {/* LIVE PHASE 3 COUNTDOWN (Dec 2, 2026) */}
-        {activeTab === "panchayat" && <Phase3Countdown isTe={isTe} />}
+        {activeTab === "panchayat" && selectedYear === 2026 && (
+          <Phase3Countdown isTe={isTe} />
+        )}
 
         {/* TOP-LEVEL MPTC / ZPTC SUB-SECTIONS (STRICTLY 2026) */}
-        {activeTab === "mptc_zptc" && (
+        {activeTab === "mptc_zptc" && selectedYear === 2026 && (
           <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {[
               {
@@ -1027,7 +1082,7 @@ export function HomeClient({
         {/* ANALYTICS SUITE: PIE/DONUT CHARTS, REGIONAL BARS & KEY INSIGHTS */}
         <AnalyticsSuite
           tally={activeTally}
-          races={races}
+          races={filteredRaces}
           districts={districts}
           activeTab={activeTab}
         />
@@ -1041,7 +1096,7 @@ export function HomeClient({
         />
 
         {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (Panchayat / All Districts at a Glance!) */}
-        {activeTab === "panchayat" && (
+        {activeTab === "panchayat" && selectedYear === 2026 && (
           <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1134,8 +1189,8 @@ export function HomeClient({
           </section>
         )}
 
-        {/* SELECTED DISTRICT SUMMARY BANNER (Strictly matches activeTab — ZERO 2026/2024 mixing!) */}
-        {selectedDistrict && activeTab === "panchayat" && (
+        {/* SELECTED DISTRICT SUMMARY BANNER (Strictly matches activeTab & selectedYear — ZERO mixing!) */}
+        {selectedDistrict && activeTab === "panchayat" && selectedYear === 2026 && (
           <section
             id="results-explorer"
             className="mt-6 rounded-2xl border-2 border-[#F5C400]/60 bg-white p-5 shadow-sm dark:bg-[#0e1525]"
