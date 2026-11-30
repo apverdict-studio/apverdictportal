@@ -75,9 +75,9 @@ export function RaceDetailClient({
             <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
               {isTe ? typeInfo.te : typeInfo.en} · {race.year}
             </span>
-            {race.isSampleData && (
-              <span className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
-                {isTe ? "2026 నమూనా లైవ్ డేటా" : "2026 Live Preview Data"}
+            {race.phase && (
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                {isTe ? `${race.phase}వ దశ` : `Phase ${race.phase}`}
               </span>
             )}
           </div>

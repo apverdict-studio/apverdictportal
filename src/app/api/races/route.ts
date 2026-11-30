@@ -1,80 +1,78 @@
-import crypto from "crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
   getAllDistricts,
   getAllRaces,
-  getDbMode,
   getLiveBulletins,
   getStatewideTallies,
   RACES_CACHE_TAG,
   upsertRace,
 } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { safeText, verifyAdminPin, verifySameOrigin } from "@/lib/security";
 import type { ElectionType } from "@/types/election";
 
 export const dynamic = "force-dynamic";
 
 const candidateSchema = z.object({
-  id: z.string().min(1),
-  nameEn: z.string().min(1),
-  nameTe: z.string().min(1),
+  id: z.string().min(1).max(64),
+  nameEn: safeText(1, 120),
+  nameTe: safeText(1, 120),
   party: z.enum(["TDP", "YSRCP", "JSP", "BJP", "INC", "CPM", "IND", "OTH"]),
-  votes: z.number().int().min(0),
+  votes: z.number().int().min(0).max(50_000_000),
   voteShare: z.number().min(0).max(100),
   isWinner: z.boolean().optional(),
   isLeading: z.boolean().optional(),
-  noteEn: z.string().optional(),
-  noteTe: z.string().optional(),
+  noteEn: safeText(1, 200).optional(),
+  noteTe: safeText(1, 200).optional(),
 });
 
 const upsertSchema = z.object({
-  pin: z.string().min(1),
+  pin: z.string().min(1).max(64),
   race: z.object({
-    id: z.string().min(1),
+    id: z.string().min(1).max(100),
     slug: z
       .string()
       .min(2)
+      .max(96)
       .regex(/^[a-z0-9-]+$/),
     type: z.enum(["panchayat", "municipal", "mptc_zptc", "assembly", "loksabha"]),
     year: z.number().int().min(2009).max(2035),
-    titleEn: z.string().min(2),
-    titleTe: z.string().min(2),
-    subtitleEn: z.string().min(2),
-    subtitleTe: z.string().min(2),
-    districtSlug: z.string().min(1),
-    districtEn: z.string().min(1),
-    districtTe: z.string().min(1),
-    mandalEn: z.string().optional(),
-    mandalTe: z.string().optional(),
-    villageEn: z.string().optional(),
-    villageTe: z.string().optional(),
-    totalVoters: z.number().int().min(1),
-    votesPolled: z.number().int().min(0),
+    phase: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    titleEn: safeText(2, 140),
+    titleTe: safeText(2, 140),
+    subtitleEn: safeText(2, 180),
+    subtitleTe: safeText(2, 180),
+    districtSlug: z
+      .string()
+      .min(1)
+      .max(60)
+      .regex(/^[a-z0-9-]+$/),
+    districtEn: safeText(1, 80),
+    districtTe: safeText(1, 80),
+    mandalEn: safeText(1, 80).optional(),
+    mandalTe: safeText(1, 80).optional(),
+    villageEn: safeText(1, 120).optional(),
+    villageTe: safeText(1, 120).optional(),
+    totalVoters: z.number().int().min(1).max(50_000_000),
+    votesPolled: z.number().int().min(0).max(50_000_000),
     turnout: z.number().min(0).max(100),
     status: z.enum(["declared", "leading", "counting", "unopposed", "upcoming"]),
-    roundsCounted: z.number().int().min(0).optional(),
-    totalRounds: z.number().int().min(1).optional(),
+    roundsCounted: z.number().int().min(0).max(200).optional(),
+    totalRounds: z.number().int().min(1).max(200).optional(),
     isSampleData: z.boolean().optional(),
-    candidates: z.array(candidateSchema).min(1),
-    highlightsEn: z.array(z.string()).optional(),
-    highlightsTe: z.array(z.string()).optional(),
+    candidates: z.array(candidateSchema).min(1).max(25),
+    highlightsEn: z.array(safeText(1, 240)).max(6).optional(),
+    highlightsTe: z.array(safeText(1, 240)).max(6).optional(),
   }),
 });
-
-function safePinMatch(provided: string, expected: string): boolean {
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") as ElectionType | null;
   const district = searchParams.get("district") ?? undefined;
-  const q = searchParams.get("q") ?? undefined;
+  const q = (searchParams.get("q") ?? "").slice(0, 80) || undefined;
 
   const races = await getAllRaces({
     type: type || undefined,
@@ -84,7 +82,6 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json(
     {
-      dbMode: getDbMode(),
       races,
       tallies: getStatewideTallies(),
       districts: getAllDistricts(),
@@ -92,8 +89,8 @@ export async function GET(req: NextRequest) {
     },
     {
       headers: {
-        // CDN edge cache for 30s + serve stale up to 5 min while refreshing in background
-        "Cache-Control": "public, max-age=15, s-maxage=30, stale-while-revalidate=300",
+        "Cache-Control":
+          "public, max-age=15, s-maxage=30, stale-while-revalidate=300",
       },
     }
   );
@@ -101,16 +98,37 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifySameOrigin(req)) {
+      return NextResponse.json(
+        { error: "Cross-origin write blocked" },
+        { status: 403 }
+      );
+    }
+
     const ip = getClientIp(req);
-    const limit = checkRateLimit(`admin-post:${ip}`, 15, 10 * 60 * 1000);
-    if (!limit.allowed) {
+    const failCheck = checkRateLimit(`admin-pin-fail-check:${ip}`, 30, 10 * 60 * 1000);
+    if (!failCheck.allowed) {
       return NextResponse.json(
         { error: "Too many admin requests. Please wait a few minutes." },
         { status: 429 }
       );
     }
 
-    const body = await req.json();
+    const rawText = await req.text();
+    if (rawText.length > 64_000) {
+      return NextResponse.json(
+        { error: "Payload too large" },
+        { status: 413 }
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = JSON.parse(rawText);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+
     const parsed = upsertSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -119,12 +137,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const expectedPin = process.env.ADMIN_PIN || "2026";
-    if (!safePinMatch(parsed.data.pin, expectedPin)) {
-      return NextResponse.json(
-        { error: "Invalid Counting Room PIN" },
-        { status: 401 }
-      );
+    const pinRes = verifyAdminPin(parsed.data.pin);
+    if (!pinRes.ok) {
+      if (pinRes.status === 401) {
+        const lock = checkRateLimit(`admin-bad-pin:${ip}`, 5, 15 * 60 * 1000);
+        if (!lock.allowed) {
+          return NextResponse.json(
+            { error: "Too many failed PIN attempts. Locked for 15 minutes." },
+            { status: 429 }
+          );
+        }
+      }
+      return NextResponse.json({ error: pinRes.error }, { status: pinRes.status });
     }
 
     const result = await upsertRace({
@@ -132,7 +156,6 @@ export async function POST(req: NextRequest) {
       updatedAt: new Date().toISOString(),
     });
 
-    // Immediately bust ISR & Edge caches so 100K users see the new count within seconds
     revalidateTag(RACES_CACHE_TAG);
     revalidatePath("/");
     revalidatePath(`/result/${result.race.slug}`);

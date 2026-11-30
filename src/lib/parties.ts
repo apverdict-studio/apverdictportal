@@ -1,5 +1,15 @@
 import type { ElectionType, PartyCode, PartyInfo, ResultStatus } from "@/types/election";
 
+/**
+ * Authentic Andhra Pradesh political party colors with accessible light/dark contrast.
+ * - TDP: Iconic Cycle Yellow (#F5C400) with crisp dark charcoal ink on solid badges
+ * - YSRCP: Iconic Royal Blue (#0B5ED7)
+ * - JSP: Iconic Glass Crimson Red (#D91E2A)
+ * - BJP: Iconic Lotus Saffron (#FF6B00)
+ * - INC: Congress Sky Blue (#0284C7)
+ * - CPM: Left Deep Red (#991B1B)
+ * - IND: Independent Emerald (#059669)
+ */
 export const PARTIES: Record<PartyCode, PartyInfo> = {
   TDP: {
     code: "TDP",
@@ -7,8 +17,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "తెలుగుదేశం పార్టీ",
     shortEn: "TDP",
     shortTe: "టీడీపీ",
-    color: "#EAB308",
-    softBg: "rgba(234, 179, 8, 0.14)",
+    color: "#F5C400",
+    badgeBg: "#F5C400",
+    badgeText: "#111827",
+    softBg: "rgba(245, 196, 0, 0.16)",
+    tintText: "#854D0E",
     alliance: "NDA",
   },
   YSRCP: {
@@ -17,8 +30,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "వైఎస్ఆర్ కాంగ్రెస్ పార్టీ",
     shortEn: "YSRCP",
     shortTe: "వైఎస్ఆర్సీపీ",
-    color: "#2563EB",
-    softBg: "rgba(37, 99, 235, 0.14)",
+    color: "#0B5ED7",
+    badgeBg: "#0B5ED7",
+    badgeText: "#FFFFFF",
+    softBg: "rgba(11, 94, 215, 0.14)",
+    tintText: "#1E40AF",
     alliance: "YSRCP",
   },
   JSP: {
@@ -27,8 +43,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "జనసేన పార్టీ",
     shortEn: "JSP",
     shortTe: "జనసేన",
-    color: "#DC2626",
-    softBg: "rgba(220, 38, 38, 0.14)",
+    color: "#D91E2A",
+    badgeBg: "#D91E2A",
+    badgeText: "#FFFFFF",
+    softBg: "rgba(217, 30, 42, 0.13)",
+    tintText: "#991B1B",
     alliance: "NDA",
   },
   BJP: {
@@ -37,8 +56,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "భారతీయ జనతా పార్టీ",
     shortEn: "BJP",
     shortTe: "బీజేపీ",
-    color: "#F97316",
-    softBg: "rgba(249, 115, 22, 0.14)",
+    color: "#FF6B00",
+    badgeBg: "#FF6B00",
+    badgeText: "#FFFFFF",
+    softBg: "rgba(255, 107, 0, 0.14)",
+    tintText: "#9A3412",
     alliance: "NDA",
   },
   INC: {
@@ -47,8 +69,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "భారత జాతీయ కాంగ్రెస్",
     shortEn: "INC",
     shortTe: "కాంగ్రెస్",
-    color: "#0EA5E9",
-    softBg: "rgba(14, 165, 233, 0.14)",
+    color: "#0284C7",
+    badgeBg: "#0284C7",
+    badgeText: "#FFFFFF",
+    softBg: "rgba(2, 132, 199, 0.14)",
+    tintText: "#0369A1",
     alliance: "INDIA",
   },
   CPM: {
@@ -57,8 +82,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "సీపీఎం",
     shortEn: "CPM",
     shortTe: "సీపీఎం",
-    color: "#B91C1C",
-    softBg: "rgba(185, 28, 28, 0.14)",
+    color: "#991B1B",
+    badgeBg: "#991B1B",
+    badgeText: "#FFFFFF",
+    softBg: "rgba(153, 27, 27, 0.14)",
+    tintText: "#7F1D1D",
     alliance: "INDIA",
   },
   IND: {
@@ -67,8 +95,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "స్వతంత్ర అభ్యర్థి",
     shortEn: "IND",
     shortTe: "స్వతంత్ర",
-    color: "#10B981",
-    softBg: "rgba(16, 185, 129, 0.14)",
+    color: "#059669",
+    badgeBg: "#059669",
+    badgeText: "#FFFFFF",
+    softBg: "rgba(5, 150, 105, 0.14)",
+    tintText: "#065F46",
     alliance: "IND",
   },
   OTH: {
@@ -77,8 +108,11 @@ export const PARTIES: Record<PartyCode, PartyInfo> = {
     nameTe: "ఇతరులు",
     shortEn: "OTH",
     shortTe: "ఇతరులు",
-    color: "#64748B",
-    softBg: "rgba(100, 116, 139, 0.14)",
+    color: "#475569",
+    badgeBg: "#475569",
+    badgeText: "#FFFFFF",
+    softBg: "rgba(71, 85, 105, 0.14)",
+    tintText: "#334155",
     alliance: "IND",
   },
 };
@@ -88,19 +122,19 @@ export const ELECTION_TYPE_LABELS: Record<
   { en: string; te: string; badgeEn: string; badgeTe: string }
 > = {
   panchayat: {
-    en: "Panchayat & Sarpanch",
+    en: "Panchayat · Sarpanch",
     te: "పంచాయతీ · సర్పంచ్",
     badgeEn: "Sarpanch",
     badgeTe: "సర్పంచ్",
   },
   municipal: {
-    en: "Municipal & Mayor",
+    en: "Municipal · Mayor",
     te: "మున్సిపల్ · మేయర్",
     badgeEn: "Municipal",
     badgeTe: "మున్సిపల్",
   },
   mptc_zptc: {
-    en: "MPTC & ZPTC",
+    en: "MPTC · ZPTC",
     te: "ఎంపీటీసీ · జెడ్పీటీసీ",
     badgeEn: "Parishad",
     badgeTe: "పరిషత్",
@@ -126,32 +160,37 @@ export const STATUS_LABELS: Record<
   declared: {
     en: "Declared",
     te: "ఫలితం వెల్లడి",
-    dotColor: "#10B981",
-    pillClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+    dotColor: "#059669",
+    pillClass:
+      "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30",
   },
   leading: {
     en: "Leading · Live",
     te: "ఆధిక్యం · లైవ్",
-    dotColor: "#EF4444",
-    pillClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+    dotColor: "#DC2626",
+    pillClass:
+      "bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30",
   },
   counting: {
     en: "Counting Live",
     te: "లెక్కింపు లైవ్",
-    dotColor: "#F59E0B",
-    pillClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+    dotColor: "#D97706",
+    pillClass:
+      "bg-amber-500/15 text-amber-900 dark:text-amber-300 border-amber-500/30",
   },
   unopposed: {
     en: "Unopposed",
     te: "ఏకగ్రీవం",
-    dotColor: "#8B5CF6",
-    pillClass: "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30",
+    dotColor: "#7C3AED",
+    pillClass:
+      "bg-violet-500/15 text-violet-800 dark:text-violet-300 border-violet-500/30",
   },
   upcoming: {
-    en: "Upcoming",
-    te: "రాబోయే ఎన్నిక",
-    dotColor: "#64748B",
-    pillClass: "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",
+    en: "Phase 3 · 2 Dec",
+    te: "3వ దశ · డిసెం 2",
+    dotColor: "#475569",
+    pillClass:
+      "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",
   },
 };
 

@@ -8,7 +8,9 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const slug = searchParams.get("slug");
+  const rawSlug = searchParams.get("slug");
+  const slug =
+    rawSlug && /^[a-z0-9-]{1,96}$/.test(rawSlug) ? rawSlug : null;
   const race = slug ? await getRaceBySlug(slug) : null;
 
   if (!race) {

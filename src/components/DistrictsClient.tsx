@@ -139,10 +139,10 @@ export function DistrictsClient({ districts }: { districts: DistrictInfo[] }) {
                 {seatEntries.map(([party, count]) => (
                   <span
                     key={party}
-                    className="rounded-md px-1.5 py-0.5 text-[10px] font-extrabold"
+                    className="rounded-md px-1.5 py-0.5 text-[10px] font-black"
                     style={{
-                      backgroundColor: PARTIES[party].softBg,
-                      color: PARTIES[party].color,
+                      backgroundColor: PARTIES[party].badgeBg,
+                      color: PARTIES[party].badgeText,
                     }}
                   >
                     {isTe ? PARTIES[party].shortTe : PARTIES[party].shortEn} {count}

@@ -7,20 +7,23 @@ import {
   Sparkles,
   MapPin,
   ArrowRight,
-  Database,
   CheckCircle2,
-  SlidersHorizontal,
-  TrendingUp,
+  Info,
+  LayoutGrid,
+  TableProperties,
+  X,
 } from "lucide-react";
 import {
   ELECTION_TYPE_LABELS,
   formatNumber,
   PARTIES,
+  STATUS_LABELS,
 } from "@/lib/parties";
 import type {
   DistrictInfo,
   ElectionRace,
   ElectionType,
+  PartyCode,
   StatewideTally,
 } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
@@ -38,7 +41,6 @@ interface Props {
     textTe: string;
     raceSlug?: string;
   }>;
-  dbMode: "supabase" | "local-json";
 }
 
 const ELECTION_TABS: ElectionType[] = [
@@ -48,6 +50,8 @@ const ELECTION_TABS: ElectionType[] = [
   "assembly",
   "loksabha",
 ];
+
+const PARTY_FILTER_LIST: PartyCode[] = ["TDP", "YSRCP", "JSP", "BJP", "IND"];
 
 const QUICK_SEARCH_CHIPS = [
   { en: "Undavalli", te: "ఉండవల్లి", q: "Undavalli" },
@@ -59,22 +63,24 @@ const QUICK_SEARCH_CHIPS = [
   { en: "Renigunta", te: "రేణిగుంట", q: "Renigunta" },
 ];
 
-export function HomeClient({
-  races,
-  tallies,
-  districts,
-  bulletins,
-  dbMode,
-}: Props) {
+export function HomeClient({ races, tallies, districts, bulletins }: Props) {
   const { lang, openAI } = usePortal();
   const isTe = lang === "te";
 
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
+  const [partyFilter, setPartyFilter] = useState<PartyCode | "all">("all");
+  const [phaseFilter, setPhaseFilter] = useState<0 | 1 | 2 | 3>(0);
+  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [combineAlliance, setCombineAlliance] = useState(false);
 
-  // Instant 1-box search across all races (villages, wards, mandals, districts, constituencies, candidates)
+  const selectedDistrict = useMemo(
+    () => districts.find((d) => d.slug === districtFilter) ?? null,
+    [districts, districtFilter]
+  );
+
+  // Instant 1-box search across all villages, mandals, districts, constituencies & candidates
   const searchMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
@@ -98,7 +104,7 @@ export function HomeClient({
           .toLowerCase();
         return hay.includes(q);
       })
-      .slice(0, 6);
+      .slice(0, 7);
   }, [query, races]);
 
   const activeTally = tallies[activeTab];
@@ -109,19 +115,29 @@ export function HomeClient({
       if (districtFilter !== "all" && r.districtSlug !== districtFilter) {
         return false;
       }
+      if (activeTab === "panchayat" && phaseFilter !== 0 && r.phase !== phaseFilter) {
+        return false;
+      }
+      if (partyFilter !== "all") {
+        const top = [...r.candidates].sort((a, b) => b.votes - a.votes)[0];
+        if (!top || top.party !== partyFilter) return false;
+      }
       return true;
     });
-  }, [races, activeTab, districtFilter]);
+  }, [races, activeTab, districtFilter, phaseFilter, partyFilter]);
 
   const standingsDisplay = useMemo(() => {
     if (!combineAlliance) {
       return activeTally.standings.map((s) => ({
         key: s.party,
+        party: s.party,
         labelEn: PARTIES[s.party].nameEn,
         labelTe: PARTIES[s.party].nameTe,
         shortEn: PARTIES[s.party].shortEn,
         shortTe: PARTIES[s.party].shortTe,
         color: PARTIES[s.party].color,
+        badgeBg: PARTIES[s.party].badgeBg,
+        badgeText: PARTIES[s.party].badgeText,
         won: s.won,
         leading: s.leading,
         voteShare: s.voteShare,
@@ -132,11 +148,14 @@ export function HomeClient({
     const groups = {
       NDA: {
         key: "NDA",
+        party: "TDP" as PartyCode,
         labelEn: "NDA Alliance (TDP + JSP + BJP)",
         labelTe: "ఎన్డీఏ కూటమి (టీడీపీ + జనసేన + బీజేపీ)",
-        shortEn: "NDA",
-        shortTe: "ఎన్డీఏ",
-        color: "#EAB308",
+        shortEn: "Kutami · NDA",
+        shortTe: "కూటమి (NDA)",
+        color: "#F5C400",
+        badgeBg: "#F5C400",
+        badgeText: "#111827",
         won: 0,
         leading: 0,
         voteShare: 0,
@@ -144,11 +163,14 @@ export function HomeClient({
       },
       YSRCP: {
         key: "YSRCP",
+        party: "YSRCP" as PartyCode,
         labelEn: "YSR Congress Party",
         labelTe: "వైఎస్ఆర్ కాంగ్రెస్ పార్టీ",
         shortEn: "YSRCP",
         shortTe: "వైఎస్ఆర్సీపీ",
-        color: "#2563EB",
+        color: "#0B5ED7",
+        badgeBg: "#0B5ED7",
+        badgeText: "#FFFFFF",
         won: 0,
         leading: 0,
         voteShare: 0,
@@ -156,11 +178,14 @@ export function HomeClient({
       },
       OTH: {
         key: "OTH",
+        party: "IND" as PartyCode,
         labelEn: "Others & Independents",
         labelTe: "ఇతరులు & స్వతంత్రులు",
-        shortEn: "OTH",
-        shortTe: "ఇతరులు",
-        color: "#10B981",
+        shortEn: "IND / OTH",
+        shortTe: "స్వతంత్రులు",
+        color: "#059669",
+        badgeBg: "#059669",
+        badgeText: "#FFFFFF",
         won: 0,
         leading: 0,
         voteShare: 0,
@@ -190,21 +215,30 @@ export function HomeClient({
       }));
   }, [activeTally, combineAlliance]);
 
+  const handleSelectDistrict = (slug: string) => {
+    setDistrictFilter(slug);
+    setPartyFilter("all");
+    const el = document.getElementById("results-explorer");
+    if (el && slug !== "all") {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <div>
       <BreakingTicker bulletins={bulletins} />
 
       {/* HERO + INSTANT 1-BOX VILLAGE SEARCH */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-amber-50/70 via-white to-slate-50/70 py-10 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-14">
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-amber-400/15 blur-3xl dark:bg-amber-500/10" />
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-amber-50/70 via-white to-slate-50/70 py-9 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-13">
+        <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-[#F5C400]/15 blur-3xl dark:bg-[#F5C400]/10" />
 
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-white/80 px-3.5 py-1 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-sm dark:bg-slate-900/80 dark:text-slate-200">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-white/90 px-3.5 py-1 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-sm dark:bg-slate-900/80 dark:text-slate-200">
             <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
             <span>
               {isTe
-                ? "పంచాయతీ నుండి పార్లమెంట్ వరకు · 100% స్వతంత్ర పోర్టల్"
-                : "Panchayat to Parliament · 100% Independent AP Portal"}
+                ? "పంచాయతీ నుండి పార్లమెంట్ వరకు · 100% స్వతంత్ర ఫలితాల పోర్టల్"
+                : "Panchayat to Parliament · 100% Independent AP Results Portal"}
             </span>
           </div>
 
@@ -212,14 +246,14 @@ export function HomeClient({
             {isTe ? (
               <>
                 <span className="font-telugu">ప్రజల తీర్పు — </span>
-                <span className="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent dark:from-amber-400 dark:to-orange-400">
+                <span className="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent dark:from-[#F5C400] dark:to-orange-400">
                   మీ ఊరి ఫలితం
                 </span>
               </>
             ) : (
               <>
                 Andhra Pradesh{" "}
-                <span className="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent dark:from-amber-400 dark:to-orange-400">
+                <span className="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent dark:from-[#F5C400] dark:to-orange-400">
                   Election Verdict
                 </span>
               </>
@@ -228,22 +262,22 @@ export function HomeClient({
 
           <p className="mx-auto mt-3 max-w-2xl text-sm font-medium text-slate-600 dark:text-slate-300 sm:text-base">
             {isTe
-              ? "మీ గ్రామం, సర్పంచ్, వార్డు, మున్సిపాలిటీ లేదా అసెంబ్లీ నియోజకవర్గం ఫలితాన్ని సెకన్లలో చూడండి — ఓట్లు, మెజారిటీ, గత ఎన్నికల పోలిక & AI విశ్లేషణ."
-              : "Find your village Sarpanch, Municipal Mayor, ZPTC, MLA, or MP result in seconds — live margins, turnout, 2019–2024 comparisons & instant WhatsApp cards."}
+              ? "మీ గ్రామం, సర్పంచ్, మండలం, మున్సిపాలిటీ లేదా నియోజకవర్గం ఫలితాన్ని సెకన్లలో చూడండి — పార్టీల వారీగా ఓట్లు, మెజారిటీ & WhatsApp రిజల్ట్ కార్డ్."
+              : "Search your village Sarpanch, Municipal Mayor, ZPTC, MLA, or MP result in seconds — authentic party tallies, margins & WhatsApp result cards."}
           </p>
 
           {/* 1-Box Instant Search Bar */}
           <div className="relative mx-auto mt-7 max-w-2xl text-left">
-            <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/5 transition focus-within:border-amber-500 focus-within:ring-4 focus-within:ring-amber-500/15 dark:border-slate-700 dark:bg-[#0e1525] dark:shadow-black/30">
-              <Search className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/5 transition focus-within:border-[#F5C400] focus-within:ring-4 focus-within:ring-[#F5C400]/20 dark:border-slate-700 dark:bg-[#0e1525] dark:shadow-black/30">
+              <Search className="h-5 w-5 shrink-0 text-amber-600 dark:text-[#F5C400]" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={
                   isTe
-                    ? "మీ ఊరు, మండలం, జిల్లా లేదా అభ్యర్థి పేరు టైప్ చేయండి (ఉదా: ఉండవల్లి, మంగళగిరి)..."
-                    : "Search village, Sarpanch, mandal, Mayor, or constituency (e.g. Undavalli, Mangalagiri)..."
+                    ? "మీ ఊరు, మండలం, జిల్లా లేదా అభ్యర్థి పేరు టైప్ చేయండి (ఉదా: ఉండవల్లి, కుప్పం, మంగళగిరి)..."
+                    : "Search village, Sarpanch, mandal, district, or constituency (e.g. Undavalli, Kuppam)..."
                 }
                 className="w-full bg-transparent py-1 text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white sm:text-base"
                 aria-label="Search village or constituency"
@@ -251,7 +285,7 @@ export function HomeClient({
               <button
                 type="button"
                 onClick={() => openAI(query.trim() || undefined)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-[#F5C400] dark:text-slate-950 dark:hover:bg-amber-400"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">
@@ -281,19 +315,18 @@ export function HomeClient({
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span
-                                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                                style={{ backgroundColor: p.color }}
-                              />
+                                className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black"
+                                style={{ backgroundColor: p.badgeBg, color: p.badgeText }}
+                              >
+                                {isTe ? p.shortTe : p.shortEn}
+                              </span>
                               <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
                                 {isTe ? r.titleTe : r.titleEn}
-                              </span>
-                              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                                {r.year}
                               </span>
                             </div>
                             <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
                               {leader
-                                ? `${isTe ? leader.nameTe : leader.nameEn} (${isTe ? p.shortTe : p.shortEn}) · ${isTe ? r.subtitleTe : r.subtitleEn}`
+                                ? `${isTe ? leader.nameTe : leader.nameEn} · ${isTe ? r.subtitleTe : r.subtitleEn}`
                                 : isTe
                                   ? r.subtitleTe
                                   : r.subtitleEn}
@@ -315,8 +348,8 @@ export function HomeClient({
                   <div className="flex items-center justify-between px-4 py-4 text-xs text-slate-500">
                     <span>
                       {isTe
-                        ? `"${query}" కోసం డైరెక్ట్ మ్యాచ్ లేదు — AI విశ్లేషకుడిని అడగండి.`
-                        : `No exact local match for "${query}" — try asking Verdict AI.`}
+                        ? `"${query}" కోసం డైరెక్ట్ మ్యాచ్ లేదు — తీర్పు AI ని అడగండి.`
+                        : `No exact match for "${query}" — try asking Verdict AI.`}
                     </span>
                     <button
                       type="button"
@@ -325,7 +358,7 @@ export function HomeClient({
                         setQuery("");
                         openAI(prompt);
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1.5 font-bold text-slate-950"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#F5C400] px-2.5 py-1.5 font-bold text-slate-950"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>{isTe ? "AI లో వెతకండి" : "Ask Verdict AI"}</span>
@@ -345,7 +378,7 @@ export function HomeClient({
                   key={chip.q}
                   type="button"
                   onClick={() => setQuery(chip.q)}
-                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-amber-400 hover:text-amber-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-amber-500/60"
+                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#F5C400] hover:text-amber-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                 >
                   {isTe ? chip.te : chip.en}
                 </button>
@@ -370,10 +403,12 @@ export function HomeClient({
                   onClick={() => {
                     setActiveTab(tab);
                     setDistrictFilter("all");
+                    setPartyFilter("all");
+                    setPhaseFilter(0);
                   }}
                   className={`rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                     active
-                      ? "bg-slate-900 text-white shadow-xs dark:bg-amber-500 dark:text-slate-950"
+                      ? "bg-slate-900 text-white shadow-xs dark:bg-[#F5C400] dark:text-slate-950"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -383,15 +418,9 @@ export function HomeClient({
             })}
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
-            <Database className="h-3.5 w-3.5 text-emerald-500" />
-            <span>
-              {dbMode === "supabase"
-                ? "Supabase PostgreSQL · Live"
-                : isTe
-                  ? "ఫ్రీ లోకల్ DB · Supabase రెడీ"
-                  : "Free Local DB · Supabase Ready"}
-            </span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+            <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
+            <span>{isTe ? "లైవ్ అప్‌డేట్స్ · 26 జిల్లాలు" : "Live Results · All 26 Districts"}</span>
           </div>
         </div>
 
@@ -400,29 +429,25 @@ export function HomeClient({
           {/* Left: Hemicycle Visualization */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-5">
             <div>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                    {activeTally.isLivePreview ? (
-                      <>
-                        <span className="live-dot h-2 w-2 rounded-full bg-rose-500" />
-                        {isTe ? "2026 లైవ్ ప్రివ్యూ" : "2026 Live Preview"}
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                        {isTe ? "అధికారిక ఈసీఐ డేటా" : "Certified ECI Archive"}
-                      </>
-                    )}
-                  </span>
-                  <h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
-                    {isTe ? activeTally.titleTe : activeTally.titleEn}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    {isTe ? activeTally.subtitleTe : activeTally.subtitleEn}
-                  </p>
-                </div>
-              </div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+                {activeTally.isLivePreview ? (
+                  <>
+                    <span className="live-dot h-2 w-2 rounded-full bg-rose-500" />
+                    {isTe ? "2026 లైవ్ కౌంటింగ్" : "2026 Live Counting"}
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                    {isTe ? "2024 అధికారిక ఫలితాలు" : "2024 Certified Results"}
+                  </>
+                )}
+              </span>
+              <h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
+                {isTe ? activeTally.titleTe : activeTally.titleEn}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {isTe ? activeTally.subtitleTe : activeTally.subtitleEn}
+              </p>
 
               <div className="mt-6">
                 <HemicycleChart
@@ -446,12 +471,12 @@ export function HomeClient({
                   onChange={(e) => setCombineAlliance(e.target.checked)}
                   className="h-4 w-4 accent-amber-500"
                 />
-                <span>{isTe ? "ఎన్డీఏ కూటమి కలిపి" : "Group NDA Alliance"}</span>
+                <span>{isTe ? "కూటమి (NDA) కలిపి" : "Combine Kutami (NDA)"}</span>
               </label>
             </div>
           </div>
 
-          {/* Right: Party Standings Table */}
+          {/* Right: Party Standings Table with Authentic AP Party Badges */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-7">
             <div>
               <div className="mb-4 flex items-center justify-between">
@@ -467,7 +492,7 @@ export function HomeClient({
                         : `Summarize ${activeTally.titleEn}`
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-900 transition hover:bg-amber-500/25 dark:text-amber-300"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>{isTe ? "AI విశ్లేషణ" : "AI Summary"}</span>
@@ -494,27 +519,27 @@ export function HomeClient({
                         (total / Math.max(activeTally.totalSeats, 1)) * 100
                       );
                       return (
-                        <tr key={row.key} className="group">
+                        <tr key={row.key}>
                           <td className="py-3 pr-3">
                             <div className="flex items-center gap-2.5">
                               <span
-                                className="h-3 w-3 shrink-0 rounded-full"
-                                style={{ backgroundColor: row.color }}
-                              />
-                              <div>
-                                <div className="font-bold text-slate-900 dark:text-white">
-                                  {isTe ? row.shortTe : row.shortEn}
-                                </div>
-                                <div className="hidden text-[11px] text-slate-500 dark:text-slate-400 sm:block">
-                                  {isTe ? row.labelTe : row.labelEn}
-                                </div>
-                              </div>
+                                className="inline-flex min-w-[68px] items-center justify-center rounded-md px-2 py-0.5 text-[11px] font-black shadow-2xs"
+                                style={{
+                                  backgroundColor: row.badgeBg,
+                                  color: row.badgeText,
+                                }}
+                              >
+                                {isTe ? row.shortTe : row.shortEn}
+                              </span>
+                              <span className="hidden text-xs font-semibold text-slate-600 dark:text-slate-300 sm:inline">
+                                {isTe ? row.labelTe : row.labelEn}
+                              </span>
                             </div>
-                            <div className="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:w-44">
+                            <div className="mt-2 h-2 w-36 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:w-48">
                               <div
                                 className="h-full rounded-full"
                                 style={{
-                                  width: `${Math.max(3, barPct)}%`,
+                                  width: `${Math.max(4, barPct)}%`,
                                   backgroundColor: row.color,
                                 }}
                               />
@@ -553,48 +578,220 @@ export function HomeClient({
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs dark:bg-slate-900/80">
-              <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                <TrendingUp className="h-4 w-4 text-amber-500" />
-                <span>
-                  {isTe
-                    ? "మీ గ్రామ ఫలితం లేదా లైవ్ ఓట్లు అప్‌డేట్ చేయాలా?"
-                    : "Want to publish live village or ward counts yourself?"}
-                </span>
-              </div>
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-1 font-bold text-amber-700 hover:underline dark:text-amber-400"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>{isTe ? "కౌంటింగ్ రూమ్ ఓపెన్ చేయండి" : "Open Counting Room"}</span>
-              </Link>
+            {/* Authentic AP Civic Disclaimer (Zero tech jargon!) */}
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:bg-slate-900/80 dark:text-slate-300">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                {activeTab === "panchayat"
+                  ? isTe
+                    ? "గమనిక: పంచాయతీ ఎన్నికలు పార్టీ గుర్తులపై జరగవు — ఇక్కడ రంగులు విజేత సర్పంచ్ అభ్యర్థికి మద్దతు ఇచ్చిన పార్టీ / కూటమిని సూచిస్తాయి."
+                    : "Note: Gram Panchayat polls are non-party symbol elections; party colours indicate the political party or alliance backing the winning Sarpanch."
+                  : isTe
+                    ? "పైన చూపిన రంగులు ఆంధ్రప్రదేశ్ రాజకీయ పార్టీల అధికారిక రంగుల ఆధారంగా రూపొందించబడ్డాయి. ఏ జిల్లానైనా ఎంచుకుని పూర్తి వివరాలు చూడండి."
+                    : "Tap any district below to inspect party-wise standings, mandal winners, and downloadable WhatsApp result cards."}
+              </span>
             </div>
           </div>
         </section>
 
-        {/* FILTERED RACE CARDS SECTION */}
-        <section className="mt-10">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (Panchayat / All Districts at a Glance!) */}
+        {activeTab === "panchayat" && (
+          <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>{isTe ? "జిల్లా వారీగా పంచాయతీ ఫలితాలు" : "District-Wise Panchayat Standings"}</span>
+                </div>
+                <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
+                  {isTe
+                    ? "మీ జిల్లాపై క్లిక్ చేసి సర్పంచ్ విజేతలను చూడండి (26 జిల్లాలు)"
+                    : "Tap Your District to View Village Sarpanch Winners (All 26 Districts)"}
+                </h2>
+              </div>
+              {districtFilter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setDistrictFilter("all")}
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  <span>{isTe ? "అన్ని జిల్లాలు చూపించు" : "Show All 26 Districts"}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              {districts.map((d) => {
+                const pt = d.panchayat2026;
+                const isSelected = districtFilter === d.slug;
+                const totalDecl = Math.max(pt?.declared ?? 1, 1);
+                const tdpPct = pt ? (pt.TDP / totalDecl) * 100 : 0;
+                const jspPct = pt ? (pt.JSP / totalDecl) * 100 : 0;
+                const bjpPct = pt ? (pt.BJP / totalDecl) * 100 : 0;
+                const ysrcpPct = pt ? (pt.YSRCP / totalDecl) * 100 : 0;
+                const indPct = pt ? (pt.IND / totalDecl) * 100 : 0;
+
+                const leadParty: PartyCode =
+                  pt && pt.YSRCP > pt.TDP ? "YSRCP" : "TDP";
+
+                return (
+                  <button
+                    key={d.slug}
+                    type="button"
+                    onClick={() => handleSelectDistrict(isSelected ? "all" : d.slug)}
+                    className={`rounded-xl border p-3 text-left transition ${
+                      isSelected
+                        ? "border-slate-900 bg-amber-50/70 ring-2 ring-[#F5C400] dark:border-[#F5C400] dark:bg-slate-900"
+                        : "border-slate-200/80 bg-slate-50/70 hover:border-slate-400 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-600"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                        {isTe ? d.nameTe : d.nameEn}
+                      </span>
+                      <span
+                        className="shrink-0 rounded px-1 py-0.5 text-[9px] font-black"
+                        style={{
+                          backgroundColor: PARTIES[leadParty].badgeBg,
+                          color: PARTIES[leadParty].badgeText,
+                        }}
+                      >
+                        {isTe ? PARTIES[leadParty].shortTe : PARTIES[leadParty].shortEn}
+                      </span>
+                    </div>
+
+                    {/* Stacked Authentic Party Bar */}
+                    {pt && (
+                      <>
+                        <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div style={{ width: `${tdpPct}%`, backgroundColor: PARTIES.TDP.color }} />
+                          <div style={{ width: `${jspPct}%`, backgroundColor: PARTIES.JSP.color }} />
+                          <div style={{ width: `${bjpPct}%`, backgroundColor: PARTIES.BJP.color }} />
+                          <div style={{ width: `${ysrcpPct}%`, backgroundColor: PARTIES.YSRCP.color }} />
+                          <div style={{ width: `${indPct}%`, backgroundColor: PARTIES.IND.color }} />
+                        </div>
+                        <div className="font-mono-num mt-1.5 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                          <span>
+                            {pt.declared}/{pt.total}
+                          </span>
+                          <span>
+                            {isTe ? "టీడీపీ" : "TDP"} {pt.TDP} · {isTe ? "వైఎస్" : "YSR"} {pt.YSRCP}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* SELECTED DISTRICT PARTY SUMMARY BANNER */}
+        {selectedDistrict && (
+          <section
+            id="results-explorer"
+            className="mt-6 rounded-2xl border-2 border-[#F5C400]/60 bg-white p-5 shadow-sm dark:bg-[#0e1525]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+                  {isTe ? selectedDistrict.regionTe : selectedDistrict.regionEn} ·{" "}
+                  {selectedDistrict.mandals} {isTe ? "మండలాలు" : "Mandals"} ·{" "}
+                  {selectedDistrict.panchayats} {isTe ? "పంచాయతీలు" : "Gram Panchayats"}
+                </div>
+                <h3 className="mt-0.5 text-xl font-black text-slate-950 dark:text-white">
+                  {isTe
+                    ? `${selectedDistrict.nameTe} జిల్లా — పార్టీల వారీగా సర్పంచ్ ఫలితాలు`
+                    : `${selectedDistrict.nameEn} District — Party-Wise Sarpanch Breakdown`}
+                </h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/districts/${selectedDistrict.slug}`}
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                >
+                  {isTe ? "జిల్లా పూర్తి పేజీ →" : "Full District Page →"}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setDistrictFilter("all")}
+                  className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  {isTe ? "అన్ని జిల్లాలు" : "All Districts"}
+                </button>
+              </div>
+            </div>
+
+            {selectedDistrict.panchayat2026 && (
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                {(["TDP", "YSRCP", "JSP", "BJP", "IND"] as const).map((code) => {
+                  const p = PARTIES[code];
+                  const val = selectedDistrict.panchayat2026![code];
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() =>
+                        setPartyFilter(partyFilter === code ? "all" : code)
+                      }
+                      className={`rounded-xl border p-3 text-left transition ${
+                        partyFilter === code
+                          ? "ring-2 ring-slate-900 dark:ring-white"
+                          : "border-slate-200/80 dark:border-slate-800"
+                      }`}
+                      style={{ backgroundColor: p.softBg }}
+                    >
+                      <span
+                        className="inline-block rounded px-1.5 py-0.5 text-[10px] font-black"
+                        style={{ backgroundColor: p.badgeBg, color: p.badgeText }}
+                      >
+                        {isTe ? p.shortTe : p.shortEn}
+                      </span>
+                      <div className="font-mono-num mt-1.5 text-2xl font-black text-slate-950 dark:text-white">
+                        {formatNumber(val)}
+                      </div>
+                      <div className="text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                        {isTe ? "పంచాయతీలు" : "Panchayats"}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* RESULTS EXPLORER (Filters + Party Pills + Phase Pills + Card/Table Switcher) */}
+        <section id={selectedDistrict ? undefined : "results-explorer"} className="mt-8">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-                {isTe
-                  ? `${ELECTION_TYPE_LABELS[activeTab].te} — తాజా ఫలితాలు`
-                  : `${ELECTION_TYPE_LABELS[activeTab].en} Scorecards`}
+                {selectedDistrict
+                  ? isTe
+                    ? `${selectedDistrict.nameTe} జిల్లా — ${ELECTION_TYPE_LABELS[activeTab].te}`
+                    : `${selectedDistrict.nameEn} District — ${ELECTION_TYPE_LABELS[activeTab].en}`
+                  : isTe
+                    ? `${ELECTION_TYPE_LABELS[activeTab].te} — గ్రామ & స్థానాల ఫలితాలు`
+                    : `${ELECTION_TYPE_LABELS[activeTab].en} — Village & Seat Results`}
               </h2>
               <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                 {isTe
-                  ? "ప్రతి కార్డుకు ప్రత్యేక SEO పేజీ, AI విశ్లేషణ & WhatsApp HD కార్డ్ అందుబాటులో ఉంది."
-                  : "Every race has a dedicated SEO URL, dynamic WhatsApp preview, and downloadable PNG card."}
+                  ? `${filteredRaces.length} ఫలితాలు చూపబడుతున్నాయి · ఏ గ్రామాన్నైనా క్లిక్ చేసి పూర్తి ఓట్లు & WhatsApp కార్డ్ చూడండి.`
+                  : `Showing ${filteredRaces.length} result(s) · Tap any village or seat for full votes & WhatsApp card.`}
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={districtFilter}
-                onChange={(e) => setDistrictFilter(e.target.value)}
+                onChange={(e) => {
+                  setDistrictFilter(e.target.value);
+                  setPartyFilter("all");
+                }}
                 aria-label="Filter by district"
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-[#F5C400] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
                 <option value="all">
                   {isTe ? "అన్ని 26 జిల్లాలు" : "All 26 Districts"}
@@ -605,115 +802,227 @@ export function HomeClient({
                   </option>
                 ))}
               </select>
+
+              {/* Cards vs Compact Table Toggle */}
+              <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("cards")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
+                    viewMode === "cards"
+                      ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <span>{isTe ? "కార్డులు" : "Cards"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
+                    viewMode === "table"
+                      ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                      : "text-slate-600 dark:text-slate-300"
+                  }`}
+                >
+                  <TableProperties className="h-3.5 w-3.5" />
+                  <span>{isTe ? "పట్టిక" : "Table"}</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {filteredRaces.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredRaces.map((race) => (
-                <RaceCard key={race.slug} race={race} />
-              ))}
+          {/* Party Filter Pills + Phase Filter Pills */}
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPartyFilter("all")}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                  partyFilter === "all"
+                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
+                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                }`}
+              >
+                {isTe ? "అన్ని పార్టీలు" : "All Parties"}
+              </button>
+              {PARTY_FILTER_LIST.map((code) => {
+                const p = PARTIES[code];
+                const active = partyFilter === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setPartyFilter(active ? "all" : code)}
+                    className={`rounded-full px-3 py-1 text-xs font-black transition ${
+                      active ? "scale-105 ring-2 ring-slate-900 dark:ring-white" : "opacity-85 hover:opacity-100"
+                    }`}
+                    style={{
+                      backgroundColor: active ? p.badgeBg : p.softBg,
+                      color: active ? p.badgeText : p.tintText,
+                    }}
+                  >
+                    {isTe ? p.shortTe : p.shortEn}
+                  </button>
+                );
+              })}
             </div>
+
+            {activeTab === "panchayat" && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 0 as const, en: "All Phases", te: "అన్ని దశలు" },
+                  { id: 1 as const, en: "Phase 1 · 26 Nov", te: "1వ దశ · నవం 26" },
+                  { id: 2 as const, en: "Phase 2 · 29 Nov", te: "2వ దశ · నవం 29" },
+                  { id: 3 as const, en: "Phase 3 · 2 Dec", te: "3వ దశ · డిసెం 2" },
+                ].map((ph) => (
+                  <button
+                    key={ph.id}
+                    type="button"
+                    onClick={() => setPhaseFilter(ph.id)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                      phaseFilter === ph.id
+                        ? "bg-amber-500 text-slate-950"
+                        : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                    }`}
+                  >
+                    {isTe ? ph.te : ph.en}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Results Display: Cards OR Fast Table */}
+          {filteredRaces.length > 0 ? (
+            viewMode === "cards" ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredRaces.map((race) => (
+                  <RaceCard key={race.slug} race={race} />
+                ))}
+              </div>
+            ) : (
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-900/70">
+                    <tr>
+                      <th className="px-4 py-3">{isTe ? "గ్రామం / స్థానం" : "Village / Seat"}</th>
+                      <th className="px-4 py-3">{isTe ? "జిల్లా · మండలం" : "District · Mandal"}</th>
+                      <th className="px-4 py-3">{isTe ? "విజేత / ఆధిక్యం" : "Winner / Leader"}</th>
+                      <th className="px-4 py-3">{isTe ? "పార్టీ" : "Party"}</th>
+                      <th className="px-4 py-3 text-right">{isTe ? "ఓట్లు" : "Votes"}</th>
+                      <th className="px-4 py-3 text-right">{isTe ? "మెజారిటీ" : "Margin"}</th>
+                      <th className="px-4 py-3 text-right">{isTe ? "స్థితి" : "Status"}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {filteredRaces.map((r) => {
+                      const sorted = [...r.candidates].sort((a, b) => b.votes - a.votes);
+                      const leader = sorted[0];
+                      const runner = sorted[1];
+                      const margin = leader && runner ? leader.votes - runner.votes : leader?.votes ?? 0;
+                      const p = leader ? PARTIES[leader.party] : PARTIES.OTH;
+                      const st = STATUS_LABELS[r.status];
+                      return (
+                        <tr
+                          key={r.slug}
+                          className="transition hover:bg-slate-50 dark:hover:bg-slate-900/50"
+                        >
+                          <td className="px-4 py-3 font-extrabold text-slate-900 dark:text-white">
+                            <Link
+                              href={`/result/${r.slug}`}
+                              className="hover:text-amber-600 dark:hover:text-[#F5C400]"
+                            >
+                              {isTe ? r.titleTe : r.titleEn}
+                            </Link>
+                          </td>
+                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                            {isTe ? r.districtTe : r.districtEn}
+                            {r.mandalEn && (
+                              <span className="text-slate-400">
+                                {" "}
+                                · {isTe ? r.mandalTe ?? r.mandalEn : r.mandalEn}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-100">
+                            {leader ? (isTe ? leader.nameTe : leader.nameEn) : "—"}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className="inline-block rounded-md px-2 py-0.5 text-[11px] font-black"
+                              style={{ backgroundColor: p.badgeBg, color: p.badgeText }}
+                            >
+                              {isTe ? p.shortTe : p.shortEn}
+                            </span>
+                          </td>
+                          <td className="font-mono-num px-4 py-3 text-right font-bold text-slate-800 dark:text-slate-100">
+                            {formatNumber(leader?.votes ?? 0)}
+                          </td>
+                          <td className="font-mono-num px-4 py-3 text-right font-black text-emerald-600 dark:text-emerald-400">
+                            +{formatNumber(margin)}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <span
+                              className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${st.pillClass}`}
+                            >
+                              {isTe ? st.te : st.en}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )
           ) : (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0e1525]">
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
                 {isTe
-                  ? "ఈ జిల్లాకు ఈ విభాగంలో ఫలితాలు ఇంకా జోడించబడలేదు."
-                  : "No races added yet for this district in this category."}
+                  ? "ఈ ఫిల్టర్‌కు సరిపోయే ఫలితాలు ప్రస్తుతం లేవు."
+                  : "No matching results for this combination of filters."}
               </p>
-              <div className="mt-4 flex justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDistrictFilter("all")}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200"
-                >
-                  {isTe ? "అన్ని జిల్లాలు చూపించు" : "Show All Districts"}
-                </button>
-                <Link
-                  href="/admin"
-                  className="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950"
-                >
-                  {isTe ? "+ కొత్త గ్రామం జోడించండి" : "+ Add Village Result"}
-                </Link>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDistrictFilter("all");
+                  setPartyFilter("all");
+                  setPhaseFilter(0);
+                }}
+                className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
+              >
+                {isTe ? "అన్ని ఫిల్టర్లు తొలగించు" : "Reset All Filters"}
+              </button>
             </div>
           )}
         </section>
 
-        {/* 26 DISTRICTS QUICK EXPLORER */}
-        <section className="mt-12 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-8">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                <MapPin className="h-3.5 w-3.5" />
-                <span>{isTe ? "జిల్లాల వారీగా" : "District Explorer"}</span>
-              </div>
-              <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white">
-                {isTe
-                  ? "ఆంధ్రప్రదేశ్ 26 జిల్లాల ఫలితాలు"
-                  : "All 26 Districts of Andhra Pradesh"}
-              </h2>
-            </div>
-            <Link
-              href="/districts"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950"
-            >
-              <span>{isTe ? "అన్ని జిల్లాలు చూడండి" : "Explore All 26"}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            {districts.slice(0, 12).map((d) => (
-              <Link
-                key={d.slug}
-                href={`/districts/${d.slug}`}
-                className="group rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition hover:border-amber-400 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-amber-500/60"
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: PARTIES[d.dominant2024].color }}
-                  />
-                  <span className="font-mono-num text-[10px] font-bold text-slate-400">
-                    {d.assemblySeats} MLA
-                  </span>
-                </div>
-                <div className="mt-1.5 truncate text-xs font-extrabold text-slate-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-amber-400">
-                  {isTe ? d.nameTe : d.nameEn}
-                </div>
-                <div className="mt-0.5 text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                  {d.panchayats} {isTe ? "పంచాయతీలు" : "GPs"}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* VERDICT AI SPOTLIGHT BANNER */}
+        {/* VERDICT AI SPOTLIGHT BANNER (Zero tech jargon!) */}
         <section className="mt-10 overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-6 text-white shadow-xl sm:p-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-300">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C400]/20 px-3 py-1 text-xs font-bold text-[#F5C400]">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>Vercel AI SDK · Generative UI</span>
+                <span>{isTe ? "తీర్పు AI అసిస్టెంట్" : "Verdict AI Assistant"}</span>
               </div>
               <h2 className="mt-3 text-2xl font-black tracking-tight">
                 {isTe
-                  ? "తీర్పు AI — ఏ నియోజకవర్గానైనా సెకన్లలో విశ్లేషించండి"
-                  : "Meet Verdict AI — Your Personal AP Election Analyst"}
+                  ? "ఏ గ్రామం, మండలం లేదా నియోజకవర్గానైనా సెకన్లలో అడగండి"
+                  : "Ask Anything About Andhra Pradesh Election Results"}
               </h2>
               <p className="mt-1.5 text-sm text-slate-300">
                 {isTe
-                  ? "తెలుగు లేదా ఇంగ్లీషులో అడగండి: 2019 vs 2024 ఓటు శాతం మార్పులు, అతి తక్కువ మెజారిటీ స్థానాలు, మీ మండల సర్పంచ్ వివరాలు — లైవ్ ఇంటరాక్టివ్ కార్డులతో."
-                  : "Ask natural questions in Telugu or English — compare 2019 vs 2024 margins, spot close fights, or inspect any village with live interactive result cards."}
+                  ? "తెలుగు లేదా ఇంగ్లీషులో అడగండి: మీ ఊరి సర్పంచ్ ఫలితం, 2019 vs 2024 ఓటు మార్పులు, అతి తక్కువ మెజారిటీ స్థానాలు."
+                  : "Ask naturally in Telugu or English — village Sarpanch results, 2019 vs 2024 swings, biggest margins, and district trends."}
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={() => openAI()}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-amber-400"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F5C400] px-5 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-amber-400"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>{isTe ? "AI చాట్ ప్రారంభించండి" : "Open Verdict AI"}</span>
@@ -722,7 +1031,7 @@ export function HomeClient({
                 href="/ai"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
               >
-                <span>{isTe ? "ఫుల్ స్టూడియో" : "Full AI Workspace"}</span>
+                <span>{isTe ? "ఫుల్ పేజీ" : "Full AI View"}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

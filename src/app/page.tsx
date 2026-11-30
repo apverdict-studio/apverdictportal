@@ -1,7 +1,6 @@
 import {
   getAllDistricts,
   getAllRaces,
-  getDbMode,
   getLiveBulletins,
   getStatewideTallies,
 } from "@/lib/db";
@@ -25,7 +24,6 @@ export default async function HomePage() {
       districts={districts}
       tallies={tallies}
       bulletins={bulletins}
-      dbMode={getDbMode()}
     />
   );
 }

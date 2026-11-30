@@ -8,12 +8,22 @@ import {
   LIVE_BULLETINS,
   STATEWIDE_TALLIES,
 } from "@/data/ap-elections";
+import {
+  attachDistrictPanchayatTallies,
+  buildAllDistrictPanchayatRaces,
+} from "@/data/panchayat-villages";
 import type {
   DistrictInfo,
   ElectionRace,
   ElectionType,
   StatewideTally,
 } from "@/types/election";
+
+const ENRICHED_DISTRICTS = attachDistrictPanchayatTallies(AP_DISTRICTS);
+const ALL_SEED_RACES: ElectionRace[] = [
+  ...INITIAL_RACES,
+  ...buildAllDistrictPanchayatRaces(ENRICHED_DISTRICTS),
+];
 
 export const RACES_CACHE_TAG = "races";
 
@@ -116,7 +126,7 @@ function mapSupabaseRow(row: any): ElectionRace {
 }
 
 async function fetchAllRacesUncached(): Promise<ElectionRace[]> {
-  let races: ElectionRace[] = INITIAL_RACES.map(normalizeRace);
+  let races: ElectionRace[] = ALL_SEED_RACES.map(normalizeRace);
 
   const sb = getSupabaseReadClient();
   if (sb) {
@@ -343,11 +353,11 @@ export async function upsertRacesBulk(races: ElectionRace[]): Promise<{
 }
 
 export function getAllDistricts(): DistrictInfo[] {
-  return AP_DISTRICTS;
+  return ENRICHED_DISTRICTS;
 }
 
 export function getDistrictBySlug(slug: string): DistrictInfo | null {
-  return AP_DISTRICTS.find((d) => d.slug === slug) ?? null;
+  return ENRICHED_DISTRICTS.find((d) => d.slug === slug) ?? null;
 }
 
 export function getStatewideTallies(): Record<ElectionType, StatewideTally> {

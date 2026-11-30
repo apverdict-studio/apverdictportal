@@ -30,8 +30,16 @@ export interface PartyInfo {
   nameTe: string;
   shortEn: string;
   shortTe: string;
+  /** Authentic primary brand hex color */
   color: string;
+  /** Solid badge background */
+  badgeBg: string;
+  /** High-contrast text color on solid badge */
+  badgeText: string;
+  /** Soft translucent tint for cards/pills */
   softBg: string;
+  /** Readable text color on light-mode soft tint */
+  tintText: string;
   alliance: "NDA" | "YSRCP" | "INDIA" | "IND";
 }
 
@@ -62,6 +70,7 @@ export interface ElectionRace {
   slug: string;
   type: ElectionType;
   year: number;
+  phase?: 1 | 2 | 3;
   titleEn: string;
   titleTe: string;
   subtitleEn: string;
@@ -87,6 +96,16 @@ export interface ElectionRace {
   highlightsTe?: string[];
 }
 
+export interface DistrictPanchayatTally {
+  total: number;
+  declared: number;
+  TDP: number;
+  YSRCP: number;
+  JSP: number;
+  BJP: number;
+  IND: number;
+}
+
 export interface DistrictInfo {
   slug: string;
   nameEn: string;
@@ -101,6 +120,7 @@ export interface DistrictInfo {
   votersLakhs: number;
   dominant2024: PartyCode;
   seats2024: Partial<Record<PartyCode, number>>;
+  panchayat2026?: DistrictPanchayatTally;
 }
 
 export interface StatewideTally {

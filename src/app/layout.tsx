@@ -92,6 +92,13 @@ export default function RootLayout({
                 <span>175 Assembly</span>
                 <span>·</span>
                 <span>25 Lok Sabha</span>
+                <span>·</span>
+                <a
+                  href="/admin"
+                  className="text-slate-400 transition hover:text-amber-600 dark:hover:text-amber-400"
+                >
+                  Admin
+                </a>
               </div>
             </div>
           </footer>

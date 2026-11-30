@@ -205,8 +205,8 @@ function buildLocalAnalystReply(
       : "";
 
     const text = isTe
-      ? `**${top.titleTe}** (${top.subtitleTe}) ఫలితం:\n\n- **ముందంజ / విజేత:** **${leader?.nameTe}** (${party?.shortTe}) — **${formatNumber(leader?.votes ?? 0)}** ఓట్లు (${leader?.voteShare}%)\n- **సమీప ప్రత్యర్థి:** ${runnerUp?.nameTe ?? "—"} — ${formatNumber(runnerUp?.votes ?? 0)} ఓట్లు\n- **మెజారిటీ:** **${formatNumber(margin)} ఓట్లు** · **పోలింగ్:** ${top.turnout}%${prevLineTe}\n\n${top.isSampleData ? "_గమనిక: 2026 స్థానిక సంస్థల డేటా నమూనా లైవ్ ప్రివ్యూ._" : "_2024 అధికారిక ఈసీఐ రికార్డ్._"}`
-      : `**${top.titleEn}** (${top.subtitleEn}):\n\n- **Winner / Leader:** **${leader?.nameEn}** (${party?.shortEn}) with **${formatNumber(leader?.votes ?? 0)}** votes (${leader?.voteShare}%)\n- **Runner-up:** ${runnerUp?.nameEn ?? "—"} with ${formatNumber(runnerUp?.votes ?? 0)} votes\n- **Margin:** **${formatNumber(margin)} votes** · **Turnout:** ${top.turnout}%${prevLineEn}\n\n${top.isSampleData ? "_Note: 2026 local body numbers are live-editable preview data._" : "_Certified 2024 ECI record._"}`;
+      ? `**${top.titleTe}** (${top.subtitleTe}) ఫలితం:\n\n- **ముందంజ / విజేత:** **${leader?.nameTe}** (${party?.shortTe}) — **${formatNumber(leader?.votes ?? 0)}** ఓట్లు (${leader?.voteShare}%)\n- **సమీప ప్రత్యర్థి:** ${runnerUp?.nameTe ?? "—"} — ${formatNumber(runnerUp?.votes ?? 0)} ఓట్లు\n- **మెజారిటీ:** **${formatNumber(margin)} ఓట్లు** · **పోలింగ్:** ${top.turnout}%${prevLineTe}`
+      : `**${top.titleEn}** (${top.subtitleEn}):\n\n- **Winner / Leader:** **${leader?.nameEn}** (${party?.shortEn}) with **${formatNumber(leader?.votes ?? 0)}** votes (${leader?.voteShare}%)\n- **Runner-up:** ${runnerUp?.nameEn ?? "—"} with ${formatNumber(runnerUp?.votes ?? 0)} votes\n- **Margin:** **${formatNumber(margin)} votes** · **Turnout:** ${top.turnout}%${prevLineEn}`;
 
     return {
       text,
@@ -268,6 +268,19 @@ function buildLocalAnalystReply(
   };
 }
 
+const chatRequestSchema = z.object({
+  lang: z.enum(["te", "en"]).optional(),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().min(1).max(500),
+      })
+    )
+    .min(1)
+    .max(20),
+});
+
 export async function POST(req: Request) {
   const ip = getClientIp(req);
   const rl = checkRateLimit(`chat:${ip}`, 18, 60 * 1000);
@@ -280,9 +293,34 @@ export async function POST(req: Request) {
     );
   }
 
-  const body = await req.json();
-  const messages = Array.isArray(body.messages) ? body.messages.slice(-8) : [];
-  const lang: "te" | "en" = body.lang === "te" ? "te" : "en";
+  const rawBody = await req.text();
+  if (rawBody.length > 12_000) {
+    return new Response(JSON.stringify({ error: "Request body too large" }), {
+      status: 413,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  let rawJson: unknown;
+  try {
+    rawJson = JSON.parse(rawBody);
+  } catch {
+    return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const parsedChat = chatRequestSchema.safeParse(rawJson);
+  if (!parsedChat.success) {
+    return new Response(
+      JSON.stringify({ error: "Invalid chat message payload" }),
+      { status: 400, headers: { "Content-Type": "application/json" } }
+    );
+  }
+
+  const messages = parsedChat.data.messages.slice(-8);
+  const lang: "te" | "en" = parsedChat.data.lang === "te" ? "te" : "en";
   const allRaces = await getAllRaces();
 
   const hasGeminiKey = Boolean(

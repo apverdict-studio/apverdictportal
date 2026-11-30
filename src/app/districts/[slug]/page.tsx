@@ -79,13 +79,6 @@ export default async function DistrictDetailPage({
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
             Races in {district.nameEn} ({races.length})
           </h2>
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400"
-          >
-            <PlusCircle className="h-4 w-4" />
-            <span>Add Village / Ward Result</span>
-          </Link>
         </div>
 
         {races.length > 0 ? (

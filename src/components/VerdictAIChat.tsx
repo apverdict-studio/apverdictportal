@@ -243,7 +243,7 @@ export function VerdictAIChat({
                 {isTe ? "తీర్పు AI విశ్లేషకుడు" : "Verdict AI Analyst"}
               </h2>
               <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                Vercel AI SDK
+                {isTe ? "లైవ్ AI" : "Live AI"}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -295,7 +295,7 @@ export function VerdictAIChat({
             <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
               {isTe
                 ? "గ్రామ పంచాయతీ నుండి పార్లమెంట్ వరకు — ఏ ఊరి ఫలితమైనా తెలుగు లేదా ఇంగ్లీషులో అడగండి."
-                : "Powered by Vercel AI SDK with Generative UI cards — query Sarpanch, Mayor, ZPTC, MLA, or MP data live."}
+                : "Ask about any AP village Sarpanch, Municipal Mayor, ZPTC, MLA, or MP result in Telugu or English."}
             </p>
             <div className="mt-5 flex max-w-md flex-wrap justify-center gap-2">
               {prompts.map((p) => (
@@ -340,7 +340,7 @@ export function VerdictAIChat({
                       >
                         <Loader2 className="h-3 w-3 animate-spin" />
                         <span>
-                          {isTe ? "డేటాబేస్ పరిశీలిస్తోంది..." : "Querying APVerdict DB..."}
+                          {isTe ? "ఫలితాలు పరిశీలిస్తోంది..." : "Fetching election results..."}
                         </span>
                       </div>
                     );
