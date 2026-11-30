@@ -11,6 +11,7 @@ import {
   AlertCircle,
   ExternalLink,
   RefreshCw,
+  FileSpreadsheet,
 } from "lucide-react";
 import { ELECTION_TYPE_LABELS, formatNumber, PARTIES } from "@/lib/parties";
 import type {
@@ -21,6 +22,7 @@ import type {
   ResultStatus,
 } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
+import { BulkCsvUploader } from "@/components/BulkCsvUploader";
 
 interface Props {
   initialRaces: ElectionRace[];
@@ -52,6 +54,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
 
   const [races, setRaces] = useState<ElectionRace[]>(initialRaces);
   const [pin, setPin] = useState("2026");
+  const [adminTab, setAdminTab] = useState<"single" | "bulk">("single");
   const [selectedSlug, setSelectedSlug] = useState<string>("__new__");
 
   // Editable race fields
@@ -292,7 +295,64 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      {/* Mode Switcher: Single Live Editor vs Bulk CSV Upload */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+          <button
+            type="button"
+            onClick={() => setAdminTab("single")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+              adminTab === "single"
+                ? "bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950"
+                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            }`}
+          >
+            <PlusCircle className="h-3.5 w-3.5" />
+            <span>{isTe ? "సింగిల్ ఎడిటర్" : "Single Live Editor"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAdminTab("bulk")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+              adminTab === "bulk"
+                ? "bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950"
+                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            }`}
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" />
+            <span>{isTe ? "బల్క్ CSV అప్‌లోడ్ (500 గ్రామాలు)" : "Bulk CSV / Excel Upload"}</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 dark:border-slate-800 dark:bg-[#0e1525]">
+          <label className="text-xs font-bold text-slate-500">Admin PIN:</label>
+          <input
+            type="password"
+            value={pin}
+            onChange={(e) => setPin(e.target.value)}
+            className="w-24 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          />
+        </div>
+      </div>
+
+      {adminTab === "bulk" ? (
+        <div className="mt-6">
+          <BulkCsvUploader
+            districts={districts}
+            pin={pin}
+            onImported={async () => {
+              try {
+                const r = await fetch("/api/races");
+                const j = await r.json();
+                if (Array.isArray(j.races)) setRaces(j.races);
+              } catch {
+                // Ignore refresh failure
+              }
+            }}
+          />
+        </div>
+      ) : (
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Left: Race Selector List */}
         <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-4">
           <button
@@ -641,6 +701,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
           </div>
         </form>
       </div>
+      )}
 
       {/* Free Cloud DB Setup Instructions */}
       <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0e1525]">

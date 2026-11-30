@@ -262,6 +262,86 @@ export async function upsertRace(race: ElectionRace): Promise<{
   return { savedTo: "local-json", race: normalized };
 }
 
+export async function upsertRacesBulk(races: ElectionRace[]): Promise<{
+  savedTo: "supabase" | "local-json";
+  count: number;
+  slugs: string[];
+}> {
+  const now = new Date().toISOString();
+  const normalized = races.map((r) =>
+    normalizeRace({
+      ...r,
+      updatedAt: now,
+    })
+  );
+
+  const sb = getSupabaseAdminClient();
+  if (sb) {
+    const rows = normalized.map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      type: r.type,
+      year: r.year,
+      title_en: r.titleEn,
+      title_te: r.titleTe,
+      subtitle_en: r.subtitleEn,
+      subtitle_te: r.subtitleTe,
+      district_slug: r.districtSlug,
+      district_en: r.districtEn,
+      district_te: r.districtTe,
+      mandal_en: r.mandalEn ?? null,
+      mandal_te: r.mandalTe ?? null,
+      village_en: r.villageEn ?? null,
+      village_te: r.villageTe ?? null,
+      total_voters: r.totalVoters,
+      votes_polled: r.votesPolled,
+      turnout: r.turnout,
+      status: r.status,
+      rounds_counted: r.roundsCounted ?? null,
+      total_rounds: r.totalRounds ?? null,
+      is_sample_data: Boolean(r.isSampleData),
+      candidates: r.candidates,
+      previous: r.previous ?? null,
+      highlights_en: r.highlightsEn ?? [],
+      highlights_te: r.highlightsTe ?? [],
+      updated_at: r.updatedAt,
+    }));
+
+    const { error } = await sb.from("election_races").upsert(rows);
+    if (error) {
+      throw new Error(`Supabase bulk upsert failed: ${error.message}`);
+    }
+    return {
+      savedTo: "supabase",
+      count: normalized.length,
+      slugs: normalized.map((r) => r.slug),
+    };
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error(
+      "Connect Supabase (NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) in Vercel Environment Variables to save bulk updates in production."
+    );
+  }
+
+  const existing = await readLocalOverrides();
+  for (const r of normalized) {
+    existing[r.slug] = r;
+  }
+  await fs.mkdir(path.dirname(LOCAL_OVERRIDE_PATH), { recursive: true });
+  await fs.writeFile(
+    LOCAL_OVERRIDE_PATH,
+    JSON.stringify(existing, null, 2),
+    "utf-8"
+  );
+
+  return {
+    savedTo: "local-json",
+    count: normalized.length,
+    slugs: normalized.map((r) => r.slug),
+  };
+}
+
 export function getAllDistricts(): DistrictInfo[] {
   return AP_DISTRICTS;
 }
