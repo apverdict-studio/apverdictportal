@@ -152,12 +152,16 @@ export function HomeClient({
     setRefreshing(true);
     try {
       const [racesRes, feedRes] = await Promise.all([
-        fetch("/api/races"),
+        fetch("/api/races?year=2026"),
         fetch("/api/live-feed"),
       ]);
       if (racesRes.ok) {
         const j = await racesRes.json();
-        if (Array.isArray(j.races)) setRaces(j.races);
+        if (Array.isArray(j.races)) {
+          // Historical results never change; replace only the live 2026 records.
+          const live: ElectionRace[] = j.races;
+          setRaces((prev) => [...prev.filter((r) => r.year !== 2026), ...live]);
+        }
       }
       if (feedRes.ok) {
         const f = await feedRes.json();

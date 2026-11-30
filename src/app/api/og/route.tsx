@@ -217,8 +217,8 @@ export async function GET(req: NextRequest) {
           }}
         >
           <span>
-            Turnout: <strong style={{ color: "#fff" }}>{race.turnout}%</strong> · Votes Polled:{" "}
-            <strong style={{ color: "#fff" }}>{formatNumber(race.votesPolled)}</strong>
+            Turnout: <strong style={{ color: "#fff" }}>{race.turnout > 0 ? `${race.turnout}%` : "—"}</strong> · Votes Polled:{" "}
+            <strong style={{ color: "#fff" }}>{race.votesPolled > 0 ? formatNumber(race.votesPolled) : "—"}</strong>
           </span>
           <span style={{ color: "#f59e0b", fontWeight: 800 }}>
             Check your village at APVerdict.com

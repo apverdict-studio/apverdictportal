@@ -193,7 +193,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
               <TrendingUp className="h-3.5 w-3.5 text-amber-500" />
               {isTe ? "పోలింగ్:" : "Turnout:"}{" "}
               <strong className="font-mono-num text-slate-800 dark:text-slate-200">
-                {race.turnout}%
+                {race.turnout > 0 ? `${race.turnout}%` : "—"}
               </strong>
             </span>
             {race.previous && (

@@ -73,19 +73,20 @@ export async function GET(req: NextRequest) {
   const type = searchParams.get("type") as ElectionType | null;
   const district = searchParams.get("district") ?? undefined;
   const q = (searchParams.get("q") ?? "").slice(0, 80) || undefined;
+  const yearRaw = Number(searchParams.get("year"));
+  const year = Number.isInteger(yearRaw) && yearRaw >= 2000 && yearRaw <= 2100 ? yearRaw : undefined;
 
-  const races = await getAllRaces({
-    type: type || undefined,
-    districtSlug: district,
-    query: q,
-  });
+  const [races, allRaces] = await Promise.all([
+    getAllRaces({ type: type || undefined, year, districtSlug: district, query: q }),
+    getAllRaces(),
+  ]);
 
   return NextResponse.json(
     {
       races,
-      tallies: getStatewideTallies(),
+      tallies: getStatewideTallies(allRaces),
       districts: getAllDistricts(),
-      bulletins: getLiveBulletins(),
+      bulletins: getLiveBulletins(allRaces),
     },
     {
       headers: {

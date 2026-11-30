@@ -19,7 +19,7 @@ export async function generateMetadata({
   const { leader, margin } = getRaceMargin(race);
   const title = `${race.titleEn} (${race.year}) · ${race.titleTe}`;
   const description = leader
-    ? `${leader.nameEn} (${leader.party}) leads/won ${race.titleEn} by +${formatNumber(margin)} votes (${race.turnout}% turnout). Live stats & historical comparison on APVerdict.com.`
+    ? `${leader.nameEn} (${leader.party}) leads/won ${race.titleEn} by +${formatNumber(margin)} votes${race.turnout > 0 ? ` (${race.turnout}% turnout)` : ""}. Live stats & historical comparison on APVerdict.com.`
     : `${race.titleEn} election result on APVerdict.com.`;
 
   return {

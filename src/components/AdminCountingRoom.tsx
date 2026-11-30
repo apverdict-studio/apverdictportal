@@ -28,6 +28,7 @@ interface Props {
   initialRaces: ElectionRace[];
   districts: DistrictInfo[];
   dbMode: "supabase" | "local-json";
+  dbHealth: { ok: boolean; rows: number | null; error: string | null };
 }
 
 const PARTY_OPTIONS: PartyCode[] = [
@@ -48,7 +49,7 @@ function slugify(str: string) {
     .replace(/(^-|-$)/g, "");
 }
 
-export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
+export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }: Props) {
   const { lang } = usePortal();
   const isTe = lang === "te";
 
@@ -298,6 +299,19 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
               ? "Realtime PostgreSQL persistence enabled."
               : "Add NEXT_PUBLIC_SUPABASE_URL in .env.local anytime to switch to free cloud PostgreSQL."}
           </p>
+          {dbMode === "supabase" && (
+            <p
+              className={`mt-1.5 rounded-lg px-2 py-1 text-[11px] font-bold ${
+                dbHealth.ok
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "bg-rose-600 text-white"
+              }`}
+            >
+              {dbHealth.ok
+                ? `Public site can read results ✓ (${dbHealth.rows ?? 0} rows)`
+                : `PUBLIC SITE CANNOT READ RESULTS — saved results will not appear. ${dbHealth.error ?? ""} Fix: run supabase/fix-public-read.sql in the Supabase SQL Editor.`}
+            </p>
+          )}
         </div>
       </div>
 

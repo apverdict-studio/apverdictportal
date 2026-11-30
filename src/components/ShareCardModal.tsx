@@ -165,7 +165,7 @@ export function ShareCardModal({ race, onClose }: Props) {
     ctx.fillStyle = "#94a3b8";
     ctx.font = "700 22px system-ui, sans-serif";
     ctx.fillText(
-      `Turnout: ${race.turnout}%  ·  Votes Polled: ${formatNumber(race.votesPolled)}`,
+      [race.turnout > 0 ? `Turnout: ${race.turnout}%` : "", race.votesPolled > 0 ? `Votes Polled: ${formatNumber(race.votesPolled)}` : ""].filter(Boolean).join("  ·  ") || "Official ECI result",
       64,
       1018
     );

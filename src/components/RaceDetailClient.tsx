@@ -209,7 +209,7 @@ export function RaceDetailClient({
               <span>{isTe ? "మొత్తం ఓటర్లు" : "Total Voters"}</span>
             </div>
             <div className="font-mono-num mt-1 text-lg font-black text-slate-900 dark:text-white">
-              {formatNumber(race.totalVoters)}
+              {race.totalVoters > 0 ? formatNumber(race.totalVoters) : "—"}
             </div>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/70">
@@ -218,7 +218,7 @@ export function RaceDetailClient({
               <span>{isTe ? "పోలైన ఓట్లు" : "Votes Polled"}</span>
             </div>
             <div className="font-mono-num mt-1 text-lg font-black text-slate-900 dark:text-white">
-              {formatNumber(race.votesPolled)}
+              {race.votesPolled > 0 ? formatNumber(race.votesPolled) : "—"}
             </div>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/70">
@@ -227,7 +227,7 @@ export function RaceDetailClient({
               <span>{isTe ? "పోలింగ్ శాతం" : "Turnout"}</span>
             </div>
             <div className="font-mono-num mt-1 text-lg font-black text-slate-900 dark:text-white">
-              {race.turnout}%
+              {race.turnout > 0 ? `${race.turnout}%` : "—"}
             </div>
           </div>
           <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900/70">
@@ -343,7 +343,7 @@ export function RaceDetailClient({
                 <div className="flex justify-between">
                   <span className="text-slate-500">{isTe ? "పోలింగ్" : "Turnout"}</span>
                   <span className="font-mono-num font-bold text-slate-900 dark:text-white">
-                    {race.previous.turnout}%
+                    {race.previous.turnout > 0 ? `${race.previous.turnout}%` : "—"}
                   </span>
                 </div>
                 <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-200">

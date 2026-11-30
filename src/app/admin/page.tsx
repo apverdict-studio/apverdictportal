@@ -1,4 +1,4 @@
-import { getAllDistricts, getAllRaces, getDbMode } from "@/lib/db";
+import { getAllDistricts, getAllRaces, getDbMode, getDbReadHealth } from "@/lib/db";
 import { AdminCountingRoom } from "@/components/AdminCountingRoom";
 
 export const dynamic = "force-dynamic";
@@ -10,12 +10,13 @@ export const metadata = {
 };
 
 export default async function AdminPage() {
-  const races = await getAllRaces();
+  const [races, dbHealth] = await Promise.all([getAllRaces(), getDbReadHealth()]);
   return (
     <AdminCountingRoom
       initialRaces={races}
       districts={getAllDistricts()}
       dbMode={getDbMode()}
+      dbHealth={dbHealth}
     />
   );
 }
