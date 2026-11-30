@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anek_Telugu, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { PortalProvider } from "@/components/PortalProvider";
+import { SupportBanner } from "@/components/SupportBanner";
 import { Navbar } from "@/components/Navbar";
 import { VerdictAIDrawer } from "@/components/VerdictAIChat";
 
@@ -72,6 +73,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen pb-16 md:pb-0">
         <PortalProvider>
+          <SupportBanner />
           <Navbar />
           <main>{children}</main>
           <footer className="mt-16 border-t border-slate-200/80 bg-white/60 py-8 dark:border-slate-800/80 dark:bg-[#070b14]">
