@@ -1,6 +1,6 @@
 "use client";
 
-import { Coffee } from "lucide-react";
+import { Heart } from "lucide-react";
 import { usePortal } from "@/components/PortalProvider";
 
 const SUPPORT_URL =
@@ -16,13 +16,13 @@ export function SupportBanner() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-xs sm:text-sm">
         <span className="font-semibold">
           <strong className="font-extrabold text-white">
-            {isTe ? "అందరికీ ఉచితం" : "Free for everyone"}
+            {isTe ? "అందరికీ ఉచితం · స్వతంత్ర పోర్టల్" : "Free & Independent"}
           </strong>
           <span className="hidden text-slate-300 sm:inline">
             {" · "}
             {isTe
               ? "మీ సహకారంతో నడుస్తుంది"
-              : "keeps running on your support"}
+              : "Powered by reader support"}
           </span>
         </span>
         <a
@@ -31,8 +31,8 @@ export function SupportBanner() {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 rounded-full bg-[#FFDD00] px-3.5 py-1 text-xs font-black text-slate-950 shadow-[0_2px_0_#b89b00] transition hover:-translate-y-0.5 hover:bg-[#ffe433]"
         >
-          <Coffee className="h-3.5 w-3.5 stroke-[2.5]" />
-          <span>{isTe ? "Buy me a coffee" : "Buy me a coffee"}</span>
+          <Heart className="h-3.5 w-3.5 fill-rose-600 text-rose-600" />
+          <span>{isTe ? "మద్దతు ఇవ్వండి" : "Support APVerdict"}</span>
         </a>
       </div>
     </div>
