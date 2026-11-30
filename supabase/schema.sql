@@ -51,7 +51,13 @@ create table if not exists public.live_bulletins (
   created_at timestamptz not null default now()
 );
 
--- 3. Row Level Security (Public read-only; write via service role in Next.js Admin API)
+-- 3. Explicit Role Grants + Row Level Security (Public read-only; write via service role)
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.election_races to anon, authenticated;
+grant select on public.live_bulletins to anon, authenticated;
+grant all on public.election_races to service_role;
+grant all on public.live_bulletins to service_role;
+
 alter table public.election_races enable row level security;
 alter table public.live_bulletins enable row level security;
 
@@ -65,6 +71,19 @@ create policy "Public read live_bulletins"
   on public.live_bulletins for select
   using (true);
 
--- 4. Enable Realtime so live counting updates push automatically to connected browsers
-alter publication supabase_realtime add table public.election_races;
-alter publication supabase_realtime add table public.live_bulletins;
+-- 4. Enable Realtime (idempotent)
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'election_races'
+  ) then
+    alter publication supabase_realtime add table public.election_races;
+  end if;
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'live_bulletins'
+  ) then
+    alter publication supabase_realtime add table public.live_bulletins;
+  end if;
+end $$;
