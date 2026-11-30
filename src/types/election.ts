@@ -66,12 +66,13 @@ export interface PreviousComparison {
 }
 
 export type MunicipalSubType = "mayor" | "corporator" | "ward";
+export type ParishadSubType = "zptc" | "mptc";
 
 export interface ElectionRace {
   id: string;
   slug: string;
   type: ElectionType;
-  subType?: MunicipalSubType;
+  subType?: MunicipalSubType | ParishadSubType;
   year: number;
   phase?: 1 | 2 | 3;
   titleEn: string;

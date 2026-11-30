@@ -38,9 +38,17 @@ export function RaceCard({ race }: { race: ElectionRace }) {
           ? isTe
             ? "వార్డు సభ్యుడు"
             : "Ward Member"
-          : isTe
-            ? typeInfo.badgeTe
-            : typeInfo.badgeEn;
+          : race.subType === "zptc"
+            ? isTe
+              ? "జెడ్పీటీసీ"
+              : "ZPTC"
+            : race.subType === "mptc"
+              ? isTe
+                ? "ఎంపీటీసీ"
+                : "MPTC"
+              : isTe
+                ? typeInfo.badgeTe
+                : typeInfo.badgeEn;
 
   return (
     <>

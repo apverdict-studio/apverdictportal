@@ -25,12 +25,14 @@ import {
 } from "@/lib/parties";
 import { PANCHAYAT_PHASE_TALLIES } from "@/data/panchayat-villages";
 import { MUNICIPAL_SUB_TALLIES } from "@/data/municipal-2026";
+import { PARISHAD_SUB_TALLIES } from "@/data/parishad-2026";
 import type { LiveWebUpdate } from "@/lib/live-feed";
 import type {
   DistrictInfo,
   ElectionRace,
   ElectionType,
   MunicipalSubType,
+  ParishadSubType,
   PartyCode,
   StatewideTally,
 } from "@/types/election";
@@ -38,6 +40,8 @@ import { usePortal } from "@/components/PortalProvider";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
+import { AnalyticsSuite, Phase3Countdown } from "@/components/AnalyticsSuite";
+import { APDistrictMap } from "@/components/APDistrictMap";
 
 interface Props {
   races: ElectionRace[];
@@ -90,6 +94,7 @@ export function HomeClient({
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
   const [municipalSubTab, setMunicipalSubTab] = useState<"all" | MunicipalSubType>("all");
+  const [parishadSubTab, setParishadSubTab] = useState<"all" | ParishadSubType>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   const [mandalFilter, setMandalFilter] = useState<string>("all");
   const [partyFilter, setPartyFilter] = useState<PartyCode | "all">("all");
@@ -175,7 +180,9 @@ export function HomeClient({
       ? PANCHAYAT_PHASE_TALLIES[phaseFilter]
       : activeTab === "municipal"
         ? MUNICIPAL_SUB_TALLIES[municipalSubTab]
-        : tallies[activeTab];
+        : activeTab === "mptc_zptc"
+          ? PARISHAD_SUB_TALLIES[parishadSubTab]
+          : tallies[activeTab];
 
   // All Mandals available inside the currently selected district (for selected phase)
   const districtMandals = useMemo(() => {
@@ -228,6 +235,13 @@ export function HomeClient({
       ) {
         return false;
       }
+      if (
+        activeTab === "mptc_zptc" &&
+        parishadSubTab !== "all" &&
+        r.subType !== parishadSubTab
+      ) {
+        return false;
+      }
       if (districtFilter !== "all" && r.districtSlug !== districtFilter) {
         return false;
       }
@@ -244,7 +258,7 @@ export function HomeClient({
       }
       return true;
     });
-  }, [races, activeTab, municipalSubTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
+  }, [races, activeTab, municipalSubTab, parishadSubTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
 
   // Group filtered panchayat races by Mandal for crisp Mandal -> Village/Sarpanch viewing
   const mandalGroups = useMemo(() => {
@@ -562,6 +576,7 @@ export function HomeClient({
                   onClick={() => {
                     setActiveTab(tab);
                     setMunicipalSubTab("all");
+                    setParishadSubTab("all");
                     setDistrictFilter("all");
                     setMandalFilter("all");
                     setPartyFilter("all");
@@ -779,6 +794,68 @@ export function HomeClient({
           </div>
         )}
 
+        {/* LIVE PHASE 3 COUNTDOWN (Dec 2, 2026) */}
+        {activeTab === "panchayat" && <Phase3Countdown isTe={isTe} />}
+
+        {/* TOP-LEVEL MPTC / ZPTC SUB-SECTIONS (STRICTLY 2026) */}
+        {activeTab === "mptc_zptc" && (
+          <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {[
+              {
+                id: "all" as const,
+                titleTe: "అన్ని పరిషత్ ఫలితాలు (2026)",
+                titleEn: "All Parishad Polls (2026)",
+                subTe: "659 జెడ్పీటీసీ + 9,829 ఎంపీటీసీ",
+                subEn: "659 ZPTC + 9,829 MPTC",
+              },
+              {
+                id: "zptc" as const,
+                titleTe: "జెడ్పీటీసీ (ZPTC)",
+                titleEn: "ZPTC (Zilla Parishad)",
+                subTe: "659 జిల్లా పరిషత్ స్థానాలు",
+                subEn: "659 District Segments",
+              },
+              {
+                id: "mptc" as const,
+                titleTe: "ఎంపీటీసీ (MPTC)",
+                titleEn: "MPTC (Mandal Parishad)",
+                subTe: "9,829 మండల పరిషత్ స్థానాలు",
+                subEn: "9,829 Mandal Segments",
+              },
+            ].map((sub) => {
+              const active = parishadSubTab === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => {
+                    setParishadSubTab(sub.id);
+                    setPartyFilter("all");
+                  }}
+                  className={`rounded-2xl border p-3.5 text-left transition ${
+                    active
+                      ? "border-slate-900 bg-slate-900 text-white shadow-md dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
+                      : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
+                  }`}
+                >
+                  <div className="text-sm font-black">
+                    {isTe ? sub.titleTe : sub.titleEn}
+                  </div>
+                  <div
+                    className={`mt-1 text-xs font-semibold ${
+                      active
+                        ? "text-slate-300 dark:text-slate-800"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {isTe ? sub.subTe : sub.subEn}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* STATEWIDE SCOREBOARD + HEMICYCLE */}
         <section className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Left: Hemicycle Visualization */}
@@ -948,6 +1025,22 @@ export function HomeClient({
             </div>
           </div>
         </section>
+
+        {/* ANALYTICS SUITE: PIE/DONUT CHARTS, REGIONAL BARS & KEY INSIGHTS */}
+        <AnalyticsSuite
+          tally={activeTally}
+          races={races}
+          districts={districts}
+          activeTab={activeTab}
+        />
+
+        {/* INTERACTIVE 26-DISTRICT AP GEO-MAP + 1-CLICK PNG SHARE */}
+        <APDistrictMap
+          districts={districts}
+          selectedSlug={districtFilter}
+          activeTab={activeTab}
+          onSelect={handleSelectDistrict}
+        />
 
         {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (Panchayat / All Districts at a Glance!) */}
         {activeTab === "panchayat" && (
