@@ -20,6 +20,7 @@ import type {
   StatewideTally,
 } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
+import { PartyFlag } from "@/components/PartyFlag";
 
 interface DonutSlice {
   key: string;
@@ -434,17 +435,14 @@ export function AnalyticsSuite({
                   : "2024 Assembly regional seat distribution across AP's 3 zones"}
             </p>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {(["TDP", "YSRCP", "JSP", "BJP", "IND"] as const).map((p) => (
               <span
                 key={p}
-                className="rounded px-1.5 py-0.5 text-[10px] font-black"
-                style={{
-                  backgroundColor: PARTIES[p].badgeBg,
-                  color: PARTIES[p].badgeText,
-                }}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-black text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               >
-                {isTe ? PARTIES[p].shortTe : PARTIES[p].shortEn}
+                <PartyFlag party={p} size="xs" />
+                <span>{isTe ? PARTIES[p].shortTe : PARTIES[p].shortEn}</span>
               </span>
             ))}
           </div>

@@ -42,6 +42,7 @@ import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
 import { AnalyticsSuite, Phase3Countdown } from "@/components/AnalyticsSuite";
 import { APDistrictMap } from "@/components/APDistrictMap";
+import { PartyFlag } from "@/components/PartyFlag";
 
 interface Props {
   races: ElectionRace[];
@@ -954,18 +955,15 @@ export function HomeClient({
                         <tr key={row.key}>
                           <td className="py-3 pr-3">
                             <div className="flex items-center gap-2.5">
-                              <span
-                                className="inline-flex min-w-[68px] items-center justify-center rounded-md px-2 py-0.5 text-[11px] font-black shadow-2xs"
-                                style={{
-                                  backgroundColor: row.badgeBg,
-                                  color: row.badgeText,
-                                }}
-                              >
-                                {isTe ? row.shortTe : row.shortEn}
-                              </span>
-                              <span className="hidden text-xs font-semibold text-slate-600 dark:text-slate-300 sm:inline">
-                                {isTe ? row.labelTe : row.labelEn}
-                              </span>
+                              <PartyFlag party={row.party} size="md" />
+                              <div>
+                                <div className="text-xs font-black text-slate-900 dark:text-white">
+                                  {isTe ? row.shortTe : row.shortEn}
+                                </div>
+                                <div className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
+                                  {isTe ? row.labelTe : row.labelEn}
+                                </div>
+                              </div>
                             </div>
                             <div className="mt-2 h-2 w-36 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:w-48">
                               <div
@@ -1191,12 +1189,12 @@ export function HomeClient({
                       }`}
                       style={{ backgroundColor: p.softBg }}
                     >
-                      <span
-                        className="inline-block rounded px-1.5 py-0.5 text-[10px] font-black"
-                        style={{ backgroundColor: p.badgeBg, color: p.badgeText }}
-                      >
-                        {isTe ? p.shortTe : p.shortEn}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <PartyFlag party={code} size="md" />
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {isTe ? p.shortTe : p.shortEn}
+                        </span>
+                      </div>
                       <div className="font-mono-num mt-1.5 text-2xl font-black text-slate-950 dark:text-white">
                         {formatNumber(val)}
                       </div>
@@ -1284,9 +1282,13 @@ export function HomeClient({
                     : `${ELECTION_TYPE_LABELS[activeTab].en} — Village & Seat Results`}
               </h2>
               <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                {isTe
-                  ? `${filteredRaces.length} ఫలితాలు చూపబడుతున్నాయి · ఏ గ్రామాన్నైనా క్లిక్ చేసి పూర్తి ఓట్లు & WhatsApp కార్డ్ చూడండి.`
-                  : `Showing ${filteredRaces.length} result(s) · Tap any village or seat for full votes & WhatsApp card.`}
+                {selectedDistrict && activeTab === "panchayat"
+                  ? isTe
+                    ? `${selectedDistrict.nameTe} జిల్లాలో ప్రధాన / తాజాగా నమోదైన ${filteredRaces.length} గ్రామ పంచాయతీలు (మొత్తం ${selectedDistrict.panchayats} పంచాయతీల డేటా లైవ్ అప్‌డేట్ అవుతుంది).`
+                    : `Showing ${filteredRaces.length} live recorded Gram Panchayats across ${districtMandals.length} Mandals in ${selectedDistrict.nameEn} (out of ${selectedDistrict.panchayats} total GPs updated live).`
+                  : isTe
+                    ? `${filteredRaces.length} ఫలితాలు చూపబడుతున్నాయి · ఏ గ్రామాన్నైనా క్లిక్ చేసి పూర్తి ఓట్లు & WhatsApp కార్డ్ చూడండి.`
+                    : `Showing ${filteredRaces.length} result(s) · Tap any village or seat for full votes & WhatsApp card.`}
               </p>
             </div>
 
@@ -1363,15 +1365,14 @@ export function HomeClient({
                     key={code}
                     type="button"
                     onClick={() => setPartyFilter(active ? "all" : code)}
-                    className={`rounded-full px-3 py-1 text-xs font-black transition ${
-                      active ? "scale-105 ring-2 ring-slate-900 dark:ring-white" : "opacity-85 hover:opacity-100"
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold transition ${
+                      active
+                        ? "border-slate-900 bg-slate-900 text-white shadow-xs dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
+                        : "border-slate-200 bg-white text-slate-800 hover:border-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
                     }`}
-                    style={{
-                      backgroundColor: active ? p.badgeBg : p.softBg,
-                      color: active ? p.badgeText : p.tintText,
-                    }}
                   >
-                    {isTe ? p.shortTe : p.shortEn}
+                    <PartyFlag party={code} size="xs" />
+                    <span>{isTe ? p.shortTe : p.shortEn}</span>
                   </button>
                 );
               })}
@@ -1535,11 +1536,9 @@ export function HomeClient({
                             {leader ? (isTe ? leader.nameTe : leader.nameEn) : "—"}
                           </td>
                           <td className="px-4 py-3">
-                            <span
-                              className="inline-block rounded-md px-2 py-0.5 text-[11px] font-black"
-                              style={{ backgroundColor: p.badgeBg, color: p.badgeText }}
-                            >
-                              {isTe ? p.shortTe : p.shortEn}
+                            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                              {leader && <PartyFlag party={leader.party} size="sm" />}
+                              <span>{isTe ? p.shortTe : p.shortEn}</span>
                             </span>
                           </td>
                           <td className="font-mono-num px-4 py-3 text-right font-bold text-slate-800 dark:text-slate-100">

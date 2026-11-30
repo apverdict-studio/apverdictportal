@@ -12,6 +12,7 @@ import {
 import type { ElectionRace } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
 import { ShareCardModal } from "@/components/ShareCardModal";
+import { PartyFlag } from "@/components/PartyFlag";
 
 export function RaceCard({ race }: { race: ElectionRace }) {
   const { lang, openAI } = usePortal();
@@ -94,26 +95,18 @@ export function RaceCard({ race }: { race: ElectionRace }) {
             </p>
           </Link>
 
-          {/* Winner / Leader Banner with Authentic Party Pill */}
+          {/* Winner / Leader Banner with Authentic Party Flag */}
           {leader && (
             <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/90 px-3.5 py-2.5 dark:border-slate-800/80 dark:bg-slate-900/60">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span
-                    className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-black tracking-wide"
-                    style={{
-                      backgroundColor: leaderParty.badgeBg,
-                      color: leaderParty.badgeText,
-                    }}
-                  >
-                    {isTe ? leaderParty.shortTe : leaderParty.shortEn}
-                  </span>
+                  <PartyFlag party={leader.party} size="md" />
                   <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
                     {isTe ? leader.nameTe : leader.nameEn}
                   </span>
                 </div>
                 <span className="mt-0.5 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  {isTe ? leaderParty.nameTe : leaderParty.nameEn}
+                  {isTe ? leaderParty.nameTe : leaderParty.nameEn} ({isTe ? leaderParty.shortTe : leaderParty.shortEn})
                 </span>
               </div>
               <div className="shrink-0 text-right">
@@ -127,7 +120,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
             </div>
           )}
 
-          {/* Candidate Vote Bars */}
+          {/* Candidate Vote Bars with Authentic Party Flags */}
           <div className="mt-3.5 space-y-2.5">
             {sorted.slice(0, 3).map((cand) => {
               const p = PARTIES[cand.party];
@@ -135,17 +128,12 @@ export function RaceCard({ race }: { race: ElectionRace }) {
                 <div key={cand.id}>
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="flex min-w-0 items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+                      <PartyFlag party={cand.party} size="xs" />
                       <span className="truncate">
                         {isTe ? cand.nameTe : cand.nameEn}
                       </span>
-                      <span
-                        className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black"
-                        style={{
-                          backgroundColor: p.badgeBg,
-                          color: p.badgeText,
-                        }}
-                      >
-                        {isTe ? p.shortTe : p.shortEn}
+                      <span className="shrink-0 text-[10px] font-bold text-slate-400">
+                        ({isTe ? p.shortTe : p.shortEn})
                       </span>
                     </span>
                     <span className="font-mono-num shrink-0 pl-2 font-bold text-slate-800 dark:text-slate-100">

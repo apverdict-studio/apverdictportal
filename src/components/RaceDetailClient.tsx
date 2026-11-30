@@ -22,6 +22,7 @@ import type { ElectionRace } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
 import { ShareCardModal } from "@/components/ShareCardModal";
 import { RaceCard } from "@/components/RaceCard";
+import { PartyFlag } from "@/components/PartyFlag";
 
 export function RaceDetailClient({
   race,
@@ -244,11 +245,12 @@ export function RaceDetailClient({
                       <span className="font-mono-num flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-xs font-black text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                         {idx + 1}
                       </span>
+                      <PartyFlag party={cand.party} size="md" />
                       <div>
                         <div className="text-sm font-extrabold text-slate-900 dark:text-white">
                           {isTe ? cand.nameTe : cand.nameEn}
                         </div>
-                        <div className="text-xs font-semibold" style={{ color: p.color }}>
+                        <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                           {isTe ? p.nameTe : p.nameEn} ({isTe ? p.shortTe : p.shortEn})
                         </div>
                       </div>

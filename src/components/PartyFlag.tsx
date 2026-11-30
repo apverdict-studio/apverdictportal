@@ -1,0 +1,149 @@
+"use client";
+
+import type { PartyCode } from "@/types/election";
+
+interface Props {
+  party: PartyCode;
+  size?: "xs" | "sm" | "md" | "lg";
+  className?: string;
+}
+
+const SIZE_MAP = {
+  xs: "h-3.5 w-5",
+  sm: "h-4 w-6",
+  md: "h-5 w-8",
+  lg: "h-6 w-9",
+};
+
+/**
+ * Crisp, authentic Andhra Pradesh political party flags (scalable inline SVGs, zero external image latency).
+ * - TDP: Iconic Yellow (#F5C400) flag with Cycle wheel emblem
+ * - YSRCP: Iconic Blue (#0B5ED7) / White / Green (#15803D) horizontal tricolor flag
+ * - JSP: Iconic Crimson Red (#D91E2A) flag with white 6-point star emblem
+ * - BJP: Iconic Saffron (#FF6B00) + Green (#15803D) flag with white Lotus emblem
+ * - INC: Tricolor flag (Saffron / White / Green)
+ * - CPM: Crimson Red flag with white star
+ * - IND: Independent Emerald flag with white ballot check
+ */
+export function PartyFlag({ party, size = "sm", className = "" }: Props) {
+  const cls = `inline-block shrink-0 rounded-[3px] ring-1 ring-black/15 dark:ring-white/20 ${SIZE_MAP[size]} ${className}`;
+
+  switch (party) {
+    case "TDP":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="TDP Flag" role="img">
+          <rect width="36" height="24" fill="#F5C400" />
+          {/* Stylized Cycle emblem */}
+          <circle cx="11.5" cy="15.5" r="4" fill="none" stroke="#111827" strokeWidth="1.7" />
+          <circle cx="24.5" cy="15.5" r="4" fill="none" stroke="#111827" strokeWidth="1.7" />
+          <path
+            d="M11.5 15.5 L17 9.5 L22.5 9.5 L24.5 15.5 M17 9.5 L19 15.5 L11.5 15.5 M21.5 7.5 L24 7.5 M15.5 8 L18.5 8"
+            fill="none"
+            stroke="#111827"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case "YSRCP":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="YSRCP Flag" role="img">
+          {/* Authentic YSRCP Blue - White - Green horizontal stripes */}
+          <rect width="36" height="8" y="0" fill="#0B5ED7" />
+          <rect width="36" height="8" y="8" fill="#FFFFFF" />
+          <rect width="36" height="8" y="16" fill="#15803D" />
+          {/* Subtle center fan hub */}
+          <circle cx="18" cy="12" r="2.2" fill="#0B5ED7" />
+          <path
+            d="M18 9.2 L19.4 11.2 M20.8 12.8 L18.6 13.4 M15.2 12.8 L17.4 13.4"
+            stroke="#0B5ED7"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case "JSP":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="Jana Sena Flag" role="img">
+          <rect width="36" height="24" fill="#D91E2A" />
+          {/* Iconic white 6-pointed star */}
+          <polygon
+            points="18,4.2 20.1,9.3 25.5,9.3 21.2,12.5 22.8,17.8 18,14.6 13.2,17.8 14.8,12.5 10.5,9.3 15.9,9.3"
+            fill="#FFFFFF"
+          />
+          <circle cx="18" cy="11.8" r="2.1" fill="#D91E2A" />
+        </svg>
+      );
+
+    case "BJP":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="BJP Flag" role="img">
+          <rect width="36" height="24" fill="#FF6B00" />
+          <rect width="10" height="24" x="0" fill="#15803D" />
+          {/* Stylized white lotus petals */}
+          <path
+            d="M23 6.5 C24.8 9.5 24.8 13.2 23 15.8 C21.2 13.2 21.2 9.5 23 6.5 Z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M23 15.5 C20 14.8 18 12.4 18.2 9.4 C20.4 10.6 22 12.6 23 15.5 Z"
+            fill="#FFFFFF"
+            opacity="0.92"
+          />
+          <path
+            d="M23 15.5 C26 14.8 28 12.4 27.8 9.4 C25.6 10.6 24 12.6 23 15.5 Z"
+            fill="#FFFFFF"
+            opacity="0.92"
+          />
+          <rect x="18.5" y="16.4" width="9" height="1.5" rx="0.7" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case "INC":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="Congress Flag" role="img">
+          <rect width="36" height="8" y="0" fill="#FF9933" />
+          <rect width="36" height="8" y="8" fill="#FFFFFF" />
+          <rect width="36" height="8" y="16" fill="#138808" />
+          <circle cx="18" cy="12" r="2.6" fill="none" stroke="#0284C7" strokeWidth="1.4" />
+        </svg>
+      );
+
+    case "CPM":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="CPM Flag" role="img">
+          <rect width="36" height="24" fill="#991B1B" />
+          <polygon
+            points="18,6 19.6,10.5 24.3,10.5 20.5,13.2 22,17.8 18,15 14,17.8 15.5,13.2 11.7,10.5 16.4,10.5"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case "IND":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="Independent Flag" role="img">
+          <rect width="36" height="24" fill="#059669" />
+          <path
+            d="M12.5 12.4 L16.2 16 L24 8.5"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    default:
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="Other Party Flag" role="img">
+          <rect width="36" height="24" fill="#475569" />
+          <circle cx="18" cy="12" r="3.5" fill="#FFFFFF" />
+        </svg>
+      );
+  }
+}
