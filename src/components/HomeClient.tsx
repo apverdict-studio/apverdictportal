@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -12,6 +12,10 @@ import {
   LayoutGrid,
   TableProperties,
   X,
+  RefreshCw,
+  ExternalLink,
+  Newspaper,
+  ShieldCheck,
 } from "lucide-react";
 import {
   ELECTION_TYPE_LABELS,
@@ -19,6 +23,7 @@ import {
   PARTIES,
   STATUS_LABELS,
 } from "@/lib/parties";
+import type { LiveWebUpdate } from "@/lib/live-feed";
 import type {
   DistrictInfo,
   ElectionRace,
@@ -41,6 +46,7 @@ interface Props {
     textTe: string;
     raceSlug?: string;
   }>;
+  liveWebUpdates: LiveWebUpdate[];
 }
 
 const ELECTION_TABS: ElectionType[] = [
@@ -63,9 +69,20 @@ const QUICK_SEARCH_CHIPS = [
   { en: "Renigunta", te: "రేణిగుంట", q: "Renigunta" },
 ];
 
-export function HomeClient({ races, tallies, districts, bulletins }: Props) {
+export function HomeClient({
+  races: initialRaces,
+  tallies,
+  districts,
+  bulletins,
+  liveWebUpdates: initialWebUpdates,
+}: Props) {
   const { lang, openAI } = usePortal();
   const isTe = lang === "te";
+
+  const [races, setRaces] = useState<ElectionRace[]>(initialRaces);
+  const [liveUpdates, setLiveUpdates] = useState<LiveWebUpdate[]>(initialWebUpdates);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastSyncedLabel, setLastSyncedLabel] = useState<string>("");
 
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
@@ -74,6 +91,46 @@ export function HomeClient({ races, tallies, districts, bulletins }: Props) {
   const [phaseFilter, setPhaseFilter] = useState<0 | 1 | 2 | 3>(0);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [combineAlliance, setCombineAlliance] = useState(false);
+
+  // Automatic 60-second background live refresh (hits edge-cached /api/races & /api/live-feed)
+  const refreshLiveData = async () => {
+    setRefreshing(true);
+    try {
+      const [racesRes, feedRes] = await Promise.all([
+        fetch("/api/races"),
+        fetch("/api/live-feed"),
+      ]);
+      if (racesRes.ok) {
+        const j = await racesRes.json();
+        if (Array.isArray(j.races)) setRaces(j.races);
+      }
+      if (feedRes.ok) {
+        const f = await feedRes.json();
+        if (Array.isArray(f.updates) && f.updates.length > 0) {
+          setLiveUpdates(f.updates);
+        }
+      }
+      setLastSyncedLabel(
+        new Date().toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      );
+    } catch {
+      // Keep current rendered data cleanly on transient network blip
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!document.hidden) {
+        refreshLiveData();
+      }
+    }, 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   const selectedDistrict = useMemo(
     () => districts.find((d) => d.slug === districtFilter) ?? null,
@@ -418,10 +475,20 @@ export function HomeClient({ races, tallies, districts, bulletins }: Props) {
             })}
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-            <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
-            <span>{isTe ? "లైవ్ అప్‌డేట్స్ · 26 జిల్లాలు" : "Live Results · All 26 Districts"}</span>
-          </div>
+          <button
+            type="button"
+            onClick={refreshLiveData}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-bold text-emerald-800 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 ${refreshing ? "animate-spin" : ""}`}
+            />
+            <span>
+              {isTe ? "లైవ్ ఆటో-అప్‌డేట్" : "Live Auto-Refresh"}
+              {lastSyncedLabel ? ` · ${lastSyncedLabel}` : ""}
+            </span>
+          </button>
         </div>
 
         {/* STATEWIDE SCOREBOARD + HEMICYCLE */}
@@ -997,6 +1064,134 @@ export function HomeClient({ races, tallies, districts, bulletins }: Props) {
               </button>
             </div>
           )}
+        </section>
+
+        {/* LIVE WEB ELECTION UPDATES & OFFICIAL SOURCES */}
+        <section className="mt-10 grid gap-6 lg:grid-cols-12">
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-8">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                  <Newspaper className="h-3.5 w-3.5" />
+                  <span>{isTe ? "వెబ్ నుండి లైవ్ అప్‌డేట్స్" : "Live Web Election Desk"}</span>
+                </div>
+                <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
+                  {isTe
+                    ? "తాజా ఆంధ్రప్రదేశ్ ఎన్నికల వార్తలు & ఫలితాల అప్‌డేట్స్"
+                    : "Latest Live AP Election & Panchayat Updates"}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={refreshLiveData}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+                <span>{isTe ? "రిఫ్రెష్" : "Refresh"}</span>
+              </button>
+            </div>
+
+            {liveUpdates.length > 0 ? (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {liveUpdates.slice(0, 6).map((u) => (
+                  <a
+                    key={u.id}
+                    href={u.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start justify-between gap-3 py-3 transition hover:text-amber-600 dark:hover:text-[#F5C400]"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-800 group-hover:text-amber-600 dark:text-slate-100 dark:group-hover:text-[#F5C400]">
+                        {u.title}
+                      </p>
+                      <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          {u.source}
+                        </span>
+                        <span>
+                          {new Date(u.publishedAt).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                    </div>
+                    <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-amber-500" />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p className="py-4 text-xs text-slate-500">
+                {isTe
+                  ? "లైవ్ అప్‌డేట్స్ త్వరలో ఇక్కడ కనిపిస్తాయి."
+                  : "Live updates refresh automatically every 3 minutes."}
+              </p>
+            )}
+          </div>
+
+          {/* Official Government Verification Sources */}
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <ShieldCheck className="h-4 w-4" />
+                <span>{isTe ? "అధికారిక వనరులు" : "Official Verification"}</span>
+              </div>
+              <h3 className="mt-1 text-base font-black text-slate-900 dark:text-white">
+                {isTe
+                  ? "ప్రభుత్వ అధికారిక ఎన్నికల పోర్టల్స్"
+                  : "Official Election Commission Portals"}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                {isTe
+                  ? "అధికారిక ధృవీకరించబడిన గెజిట్ ఫలితాల కోసం క్రింది ప్రభుత్వ పోర్టల్స్‌ను నేరుగా పరిశీలించవచ్చు:"
+                  : "Cross-check official certified gazettes directly on Andhra Pradesh and India Election Commission portals:"}
+              </p>
+
+              <div className="mt-4 space-y-2.5">
+                {[
+                  {
+                    nameEn: "AP State Election Commission (APSEC)",
+                    nameTe: "ఏపీ రాష్ట్ర ఎన్నికల సంఘం (sec.ap.gov.in)",
+                    desc: isTe ? "పంచాయతీ, సర్పంచ్, మున్సిపల్, జెడ్పీటీసీ" : "Panchayat, Sarpanch, Municipal & ZPTC",
+                    href: "https://sec.ap.gov.in",
+                  },
+                  {
+                    nameEn: "APSEC Election Management (EMS)",
+                    nameTe: "ఏపీఎస్‌ఈసీ ఈఎంఎస్ పోర్టల్ (sec-ems.ap.gov.in)",
+                    desc: isTe ? "మండల & గ్రామ స్థాయి అధికారిక జాబితాలు" : "District, Mandal & GP official lists",
+                    href: "https://sec-ems.ap.gov.in",
+                  },
+                  {
+                    nameEn: "Election Commission of India (ECI)",
+                    nameTe: "భారత ఎన్నికల సంఘం (results.eci.gov.in)",
+                    desc: isTe ? "అసెంబ్లీ (175) & లోక్‌సభ (25) అధికారిక ఫలితాలు" : "Assembly (175) & Lok Sabha (25) results",
+                    href: "https://results.eci.gov.in",
+                  },
+                ].map((src) => (
+                  <a
+                    key={src.href}
+                    href={src.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 transition hover:border-amber-400 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60"
+                  >
+                    <div className="min-w-0 pr-2">
+                      <div className="truncate text-xs font-extrabold text-slate-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-[#F5C400]">
+                        {isTe ? src.nameTe : src.nameEn}
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {src.desc}
+                      </div>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-amber-500" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* VERDICT AI SPOTLIGHT BANNER (Zero tech jargon!) */}

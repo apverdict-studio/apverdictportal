@@ -54,7 +54,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
 
   const [races, setRaces] = useState<ElectionRace[]>(initialRaces);
   const [pin, setPin] = useState("2026");
-  const [adminTab, setAdminTab] = useState<"single" | "bulk">("single");
+  const [adminTab, setAdminTab] = useState<"single" | "bulk" | "sync">("single");
+  const [syncUrl, setSyncUrl] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [syncFeedback, setSyncFeedback] = useState<{
+    type: "ok" | "err";
+    text: string;
+  } | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string>("__new__");
 
   // Editable race fields
@@ -320,7 +326,19 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
             }`}
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
-            <span>{isTe ? "బల్క్ CSV అప్‌లోడ్ (500 గ్రామాలు)" : "Bulk CSV / Excel Upload"}</span>
+            <span>{isTe ? "బల్క్ CSV అప్‌లోడ్" : "Bulk CSV Upload"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAdminTab("sync")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+              adminTab === "sync"
+                ? "bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950"
+                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            }`}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{isTe ? "లైవ్ ఆటో-సింక్ (Google Sheet)" : "Live Auto-Sync"}</span>
           </button>
         </div>
 
@@ -335,7 +353,77 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode }: Props) {
         </div>
       </div>
 
-      {adminTab === "bulk" ? (
+      {adminTab === "sync" ? (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+            Live Auto-Sync from Google Sheets / Published CSV URL
+          </h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Maintain live counting data with volunteers in Google Sheets (File → Share → Publish to web → CSV), paste the HTTPS link below (or set{" "}
+            <code className="rounded bg-slate-100 px-1 py-0.5 font-mono dark:bg-slate-800">LIVE_SHEET_CSV_URL</code>{" "}
+            in Vercel), and sync straight into Supabase + Edge Cache in 1 click.
+          </p>
+
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+            <input
+              type="url"
+              value={syncUrl}
+              onChange={(e) => setSyncUrl(e.target.value)}
+              placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv (leave blank to refresh live web news & cache)"
+              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900"
+            />
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={async () => {
+                setSyncing(true);
+                setSyncFeedback(null);
+                try {
+                  const res = await fetch("/api/sync", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ pin, url: syncUrl.trim() }),
+                  });
+                  const j = await res.json();
+                  if (!res.ok) {
+                    setSyncFeedback({ type: "err", text: j.error || "Sync failed" });
+                  } else {
+                    setSyncFeedback({ type: "ok", text: j.message || "Synced!" });
+                    const r = await fetch("/api/races");
+                    const d = await r.json();
+                    if (Array.isArray(d.races)) setRaces(d.races);
+                  }
+                } catch {
+                  setSyncFeedback({ type: "err", text: "Network error during sync." });
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-amber-500 dark:text-slate-950"
+            >
+              <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
+              <span>{syncing ? "Syncing..." : "Sync Now"}</span>
+            </button>
+          </div>
+
+          {syncFeedback && (
+            <div
+              className={`mt-4 flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-semibold ${
+                syncFeedback.type === "ok"
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+              }`}
+            >
+              {syncFeedback.type === "ok" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              )}
+              <span>{syncFeedback.text}</span>
+            </div>
+          )}
+        </div>
+      ) : adminTab === "bulk" ? (
         <div className="mt-6">
           <BulkCsvUploader
             districts={districts}
