@@ -23,6 +23,7 @@ import {
   PARTIES,
   STATUS_LABELS,
 } from "@/lib/parties";
+import { PANCHAYAT_PHASE_TALLIES } from "@/data/panchayat-villages";
 import type { LiveWebUpdate } from "@/lib/live-feed";
 import type {
   DistrictInfo,
@@ -87,9 +88,11 @@ export function HomeClient({
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
+  const [mandalFilter, setMandalFilter] = useState<string>("all");
   const [partyFilter, setPartyFilter] = useState<PartyCode | "all">("all");
   const [phaseFilter, setPhaseFilter] = useState<0 | 1 | 2 | 3>(0);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [showAllRaces, setShowAllRaces] = useState(false);
   const [combineAlliance, setCombineAlliance] = useState(false);
 
   // Automatic 60-second background live refresh (hits edge-cached /api/races & /api/live-feed)
@@ -164,7 +167,51 @@ export function HomeClient({
       .slice(0, 7);
   }, [query, races]);
 
-  const activeTally = tallies[activeTab];
+  const activeTally =
+    activeTab === "panchayat"
+      ? PANCHAYAT_PHASE_TALLIES[phaseFilter]
+      : tallies[activeTab];
+
+  // All Mandals available inside the currently selected district (for selected phase)
+  const districtMandals = useMemo(() => {
+    if (districtFilter === "all") return [];
+    const map = new Map<
+      string,
+      {
+        key: string;
+        en: string;
+        te: string;
+        phase?: 1 | 2 | 3;
+        count: number;
+        partyCounts: Partial<Record<PartyCode, number>>;
+      }
+    >();
+    for (const r of races) {
+      if (r.type !== activeTab) continue;
+      if (r.districtSlug !== districtFilter) continue;
+      if (activeTab === "panchayat" && phaseFilter !== 0 && r.phase !== phaseFilter) {
+        continue;
+      }
+      const mEn = r.mandalEn || r.districtEn;
+      const mTe = r.mandalTe || mEn;
+      const key = mEn.toLowerCase();
+      const top = [...r.candidates].sort((a, b) => b.votes - a.votes)[0];
+      const existing = map.get(key) ?? {
+        key,
+        en: mEn,
+        te: mTe,
+        phase: r.phase,
+        count: 0,
+        partyCounts: {},
+      };
+      existing.count += 1;
+      if (top) {
+        existing.partyCounts[top.party] = (existing.partyCounts[top.party] ?? 0) + 1;
+      }
+      map.set(key, existing);
+    }
+    return Array.from(map.values()).sort((a, b) => (a.phase ?? 9) - (b.phase ?? 9));
+  }, [races, activeTab, districtFilter, phaseFilter]);
 
   const filteredRaces = useMemo(() => {
     return races.filter((r) => {
@@ -175,13 +222,53 @@ export function HomeClient({
       if (activeTab === "panchayat" && phaseFilter !== 0 && r.phase !== phaseFilter) {
         return false;
       }
+      if (mandalFilter !== "all") {
+        const mKey = (r.mandalEn || r.districtEn).toLowerCase();
+        if (mKey !== mandalFilter) return false;
+      }
       if (partyFilter !== "all") {
         const top = [...r.candidates].sort((a, b) => b.votes - a.votes)[0];
         if (!top || top.party !== partyFilter) return false;
       }
       return true;
     });
-  }, [races, activeTab, districtFilter, phaseFilter, partyFilter]);
+  }, [races, activeTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
+
+  // Group filtered panchayat races by Mandal for crisp Mandal -> Village/Sarpanch viewing
+  const mandalGroups = useMemo(() => {
+    const groups = new Map<
+      string,
+      {
+        mandalEn: string;
+        mandalTe: string;
+        districtEn: string;
+        districtTe: string;
+        phase?: 1 | 2 | 3;
+        races: ElectionRace[];
+      }
+    >();
+    for (const r of filteredRaces) {
+      const mEn = r.mandalEn || r.districtEn;
+      const mTe = r.mandalTe || mEn;
+      const key = `${r.districtSlug}::${mEn.toLowerCase()}`;
+      const existing = groups.get(key) ?? {
+        mandalEn: mEn,
+        mandalTe: mTe,
+        districtEn: r.districtEn,
+        districtTe: r.districtTe,
+        phase: r.phase,
+        races: [],
+      };
+      existing.races.push(r);
+      groups.set(key, existing);
+    }
+    return Array.from(groups.values());
+  }, [filteredRaces]);
+
+  const visibleRaces = useMemo(() => {
+    if (districtFilter !== "all" || showAllRaces) return filteredRaces;
+    return filteredRaces.slice(0, 12);
+  }, [filteredRaces, districtFilter, showAllRaces]);
 
   const standingsDisplay = useMemo(() => {
     if (!combineAlliance) {
@@ -274,6 +361,7 @@ export function HomeClient({
 
   const handleSelectDistrict = (slug: string) => {
     setDistrictFilter(slug);
+    setMandalFilter("all");
     setPartyFilter("all");
     const el = document.getElementById("results-explorer");
     if (el && slug !== "all") {
@@ -460,8 +548,10 @@ export function HomeClient({
                   onClick={() => {
                     setActiveTab(tab);
                     setDistrictFilter("all");
+                    setMandalFilter("all");
                     setPartyFilter("all");
                     setPhaseFilter(0);
+                    setShowAllRaces(false);
                   }}
                   className={`rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                     active
@@ -490,6 +580,93 @@ export function HomeClient({
             </span>
           </button>
         </div>
+
+        {/* TOP-LEVEL PANCHAYAT PHASE 1 / 2 / 3 SELECTOR */}
+        {activeTab === "panchayat" && (
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {[
+              {
+                id: 0 as const,
+                titleTe: "అన్ని దశలు (1 + 2 + 3)",
+                titleEn: "All 3 Phases",
+                dateTe: "13,313 పంచాయతీలు",
+                dateEn: "13,313 Panchayats",
+                badgeTe: "9,480 వెల్లడి",
+                badgeEn: "9,480 Declared",
+              },
+              {
+                id: 1 as const,
+                titleTe: "1వ దశ · నవం 26",
+                titleEn: "Phase 1 · 26 Nov",
+                dateTe: "4,482 పంచాయతీలు",
+                dateEn: "4,482 Panchayats",
+                badgeTe: "పూర్తయింది",
+                badgeEn: "Completed",
+              },
+              {
+                id: 2 as const,
+                titleTe: "2వ దశ · నవం 29",
+                titleEn: "Phase 2 · 29 Nov",
+                dateTe: "4,998 పంచాయతీలు",
+                dateEn: "4,998 Panchayats",
+                badgeTe: "పూర్తయింది",
+                badgeEn: "Completed",
+              },
+              {
+                id: 3 as const,
+                titleTe: "3వ దశ · డిసెం 2",
+                titleEn: "Phase 3 · 2 Dec",
+                dateTe: "3,833 పంచాయతీలు",
+                dateEn: "3,833 Panchayats",
+                badgeTe: "డిసెం 2 పోలింగ్",
+                badgeEn: "Polling 2 Dec",
+              },
+            ].map((ph) => {
+              const active = phaseFilter === ph.id;
+              return (
+                <button
+                  key={ph.id}
+                  type="button"
+                  onClick={() => {
+                    setPhaseFilter(ph.id);
+                    setMandalFilter("all");
+                  }}
+                  className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
+                    active
+                      ? "border-slate-900 bg-slate-900 text-white shadow-md dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
+                      : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-black sm:text-sm">
+                      {isTe ? ph.titleTe : ph.titleEn}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        active
+                          ? "bg-white/15 text-amber-300 dark:bg-slate-950/15 dark:text-slate-950"
+                          : ph.id === 3
+                            ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                            : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      }`}
+                    >
+                      {isTe ? ph.badgeTe : ph.badgeEn}
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-1 text-[11px] font-semibold ${
+                      active
+                        ? "text-slate-300 dark:text-slate-800"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {isTe ? ph.dateTe : ph.dateEn}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* STATEWIDE SCOREBOARD + HEMICYCLE */}
         <section className="mt-6 grid gap-6 lg:grid-cols-12">
@@ -827,6 +1004,62 @@ export function HomeClient({
                 })}
               </div>
             )}
+            {/* MANDALS DRILL-DOWN BAR INSIDE SELECTED DISTRICT */}
+            {districtMandals.length > 0 && (
+              <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {isTe
+                      ? `${selectedDistrict.nameTe} జిల్లా మండలాలు (${districtMandals.length}) — మండలం ఎంచుకోండి:`
+                      : `${selectedDistrict.nameEn} District Mandals (${districtMandals.length}) — Select Mandal:`}
+                  </span>
+                  {phaseFilter !== 0 && (
+                    <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                      {isTe ? `${phaseFilter}వ దశ మండలాలు` : `Phase ${phaseFilter} Mandals`}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMandalFilter("all")}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                      mandalFilter === "all"
+                        ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                        : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    }`}
+                  >
+                    {isTe ? "అన్ని మండలాలు" : "All Mandals"} ({filteredRaces.length})
+                  </button>
+                  {districtMandals.map((m) => {
+                    const active = mandalFilter === m.key;
+                    return (
+                      <button
+                        key={m.key}
+                        type="button"
+                        onClick={() => setMandalFilter(active ? "all" : m.key)}
+                        className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                          active
+                            ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                            : "border border-slate-200 bg-white text-slate-800 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                        }`}
+                      >
+                        <span>{isTe ? m.te : m.en}</span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
+                            active
+                              ? "bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950"
+                              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
+                        >
+                          {m.count} {isTe ? "గ్రా." : "GPs"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -855,6 +1088,7 @@ export function HomeClient({
                 value={districtFilter}
                 onChange={(e) => {
                   setDistrictFilter(e.target.value);
+                  setMandalFilter("all");
                   setPartyFilter("all");
                 }}
                 aria-label="Filter by district"
@@ -961,14 +1195,91 @@ export function HomeClient({
             )}
           </div>
 
-          {/* Results Display: Cards OR Fast Table */}
+          {/* Results Display: Mandal-Grouped Panchayat View OR Cards OR Fast Table */}
           {filteredRaces.length > 0 ? (
-            viewMode === "cards" ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredRaces.map((race) => (
-                  <RaceCard key={race.slug} race={race} />
-                ))}
+            activeTab === "panchayat" && selectedDistrict && viewMode === "cards" ? (
+              <div className="space-y-6">
+                {mandalGroups.map((grp) => {
+                  const partyTally: Partial<Record<PartyCode, number>> = {};
+                  for (const r of grp.races) {
+                    const top = [...r.candidates].sort((a, b) => b.votes - a.votes)[0];
+                    if (top) {
+                      partyTally[top.party] = (partyTally[top.party] ?? 0) + 1;
+                    }
+                  }
+                  return (
+                    <div
+                      key={`${grp.districtEn}-${grp.mandalEn}`}
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0e1525]"
+                    >
+                      {/* Mandal Header */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900/70">
+                        <div className="flex items-center gap-2.5">
+                          <h3 className="text-base font-black text-slate-900 dark:text-white">
+                            {isTe
+                              ? `${grp.mandalTe} మండలం`
+                              : `${grp.mandalEn} Mandal`}
+                          </h3>
+                          {grp.phase && (
+                            <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                              {isTe ? `${grp.phase}వ దశ` : `Phase ${grp.phase}`}
+                            </span>
+                          )}
+                          <span className="text-xs font-semibold text-slate-500">
+                            · {grp.races.length} {isTe ? "గ్రామ పంచాయతీలు" : "Gram Panchayats"}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {(Object.entries(partyTally) as Array<[PartyCode, number]>).map(
+                            ([party, cnt]) => (
+                              <span
+                                key={party}
+                                className="rounded-md px-2 py-0.5 text-[11px] font-black"
+                                style={{
+                                  backgroundColor: PARTIES[party].badgeBg,
+                                  color: PARTIES[party].badgeText,
+                                }}
+                              >
+                                {isTe ? PARTIES[party].shortTe : PARTIES[party].shortEn}: {cnt}
+                              </span>
+                            )
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Mandal's Gram Panchayats Grid */}
+                      <div className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {grp.races.map((race) => (
+                          <RaceCard key={race.slug} race={race} />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
+            ) : viewMode === "cards" ? (
+              <>
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {visibleRaces.map((race) => (
+                    <RaceCard key={race.slug} race={race} />
+                  ))}
+                </div>
+                {visibleRaces.length < filteredRaces.length && (
+                  <div className="mt-6 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllRaces(true)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-900 shadow-xs transition hover:border-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    >
+                      <span>
+                        {isTe
+                          ? `అన్ని ${filteredRaces.length} ఫలితాలు చూడండి`
+                          : `Show All ${filteredRaces.length} Results`}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
                 <table className="w-full text-left text-xs sm:text-sm">

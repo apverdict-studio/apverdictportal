@@ -200,6 +200,7 @@ export function VerdictAIChat({
     append,
     setMessages,
     status,
+    error,
   } = useChat({
     api: "/api/chat",
     body: { lang },
@@ -369,6 +370,14 @@ export function VerdictAIChat({
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-500" />
             <span>{isTe ? "విశ్లేషిస్తోంది..." : "Streaming verdict..."}</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
+            {isTe
+              ? "తాత్కాలిక లోపం వచ్చింది — దయచేసి మళ్ళీ ప్రయత్నించండి."
+              : `Unable to fetch response (${error.message || "please try again"}).`}
           </div>
         )}
       </div>
