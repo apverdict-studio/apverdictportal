@@ -25,6 +25,22 @@ export function RaceCard({ race }: { race: ElectionRace }) {
   const leaderParty = leader ? PARTIES[leader.party] : PARTIES.OTH;
   const statusInfo = STATUS_LABELS[race.status];
   const typeInfo = ELECTION_TYPE_LABELS[race.type];
+  const subTypeBadge =
+    race.subType === "mayor"
+      ? isTe
+        ? "మేయర్"
+        : "Mayor"
+      : race.subType === "corporator"
+        ? isTe
+          ? "కార్పొరేటర్"
+          : "Corporator"
+        : race.subType === "ward"
+          ? isTe
+            ? "వార్డు సభ్యుడు"
+            : "Ward Member"
+          : isTe
+            ? typeInfo.badgeTe
+            : typeInfo.badgeEn;
 
   return (
     <>
@@ -40,7 +56,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                {isTe ? typeInfo.badgeTe : typeInfo.badgeEn} · {race.year}
+                {subTypeBadge} · {race.year}
               </span>
               {race.phase && (
                 <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">

@@ -24,11 +24,13 @@ import {
   STATUS_LABELS,
 } from "@/lib/parties";
 import { PANCHAYAT_PHASE_TALLIES } from "@/data/panchayat-villages";
+import { MUNICIPAL_SUB_TALLIES } from "@/data/municipal-2026";
 import type { LiveWebUpdate } from "@/lib/live-feed";
 import type {
   DistrictInfo,
   ElectionRace,
   ElectionType,
+  MunicipalSubType,
   PartyCode,
   StatewideTally,
 } from "@/types/election";
@@ -87,6 +89,7 @@ export function HomeClient({
 
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
+  const [municipalSubTab, setMunicipalSubTab] = useState<"all" | MunicipalSubType>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   const [mandalFilter, setMandalFilter] = useState<string>("all");
   const [partyFilter, setPartyFilter] = useState<PartyCode | "all">("all");
@@ -170,7 +173,9 @@ export function HomeClient({
   const activeTally =
     activeTab === "panchayat"
       ? PANCHAYAT_PHASE_TALLIES[phaseFilter]
-      : tallies[activeTab];
+      : activeTab === "municipal"
+        ? MUNICIPAL_SUB_TALLIES[municipalSubTab]
+        : tallies[activeTab];
 
   // All Mandals available inside the currently selected district (for selected phase)
   const districtMandals = useMemo(() => {
@@ -216,6 +221,13 @@ export function HomeClient({
   const filteredRaces = useMemo(() => {
     return races.filter((r) => {
       if (r.type !== activeTab) return false;
+      if (
+        activeTab === "municipal" &&
+        municipalSubTab !== "all" &&
+        r.subType !== municipalSubTab
+      ) {
+        return false;
+      }
       if (districtFilter !== "all" && r.districtSlug !== districtFilter) {
         return false;
       }
@@ -232,7 +244,7 @@ export function HomeClient({
       }
       return true;
     });
-  }, [races, activeTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
+  }, [races, activeTab, municipalSubTab, districtFilter, phaseFilter, mandalFilter, partyFilter]);
 
   // Group filtered panchayat races by Mandal for crisp Mandal -> Village/Sarpanch viewing
   const mandalGroups = useMemo(() => {
@@ -541,25 +553,39 @@ export function HomeClient({
             {ELECTION_TABS.map((tab) => {
               const active = activeTab === tab;
               const label = ELECTION_TYPE_LABELS[tab];
+              const tabYear =
+                tab === "assembly" || tab === "loksabha" ? "2024" : "2026";
               return (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => {
                     setActiveTab(tab);
+                    setMunicipalSubTab("all");
                     setDistrictFilter("all");
                     setMandalFilter("all");
                     setPartyFilter("all");
                     setPhaseFilter(0);
                     setShowAllRaces(false);
                   }}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                     active
                       ? "bg-slate-900 text-white shadow-xs dark:bg-[#F5C400] dark:text-slate-950"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
-                  {isTe ? label.te : label.en}
+                  <span>{isTe ? label.te : label.en}</span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
+                      active
+                        ? "bg-white/20 text-amber-300 dark:bg-slate-950/15 dark:text-slate-950"
+                        : tabYear === "2026"
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                          : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                    }`}
+                  >
+                    {tabYear}
+                  </span>
                 </button>
               );
             })}
@@ -661,6 +687,91 @@ export function HomeClient({
                     }`}
                   >
                     {isTe ? ph.dateTe : ph.dateEn}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* TOP-LEVEL MUNICIPAL SUB-SECTIONS: MAYOR · CORPORATOR · WARD (STRICTLY 2026) */}
+        {activeTab === "municipal" && (
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {[
+              {
+                id: "all" as const,
+                titleTe: "అన్ని విభాగాలు (2026)",
+                titleEn: "All Urban Polls (2026)",
+                subTe: "100 పట్టణ సంస్థలు",
+                subEn: "100 Urban Bodies",
+                badgeTe: "మేయర్ + వార్డులు",
+                badgeEn: "Overview",
+              },
+              {
+                id: "mayor" as const,
+                titleTe: "మేయర్ · ఛైర్‌పర్సన్",
+                titleEn: "Mayor & Chairperson",
+                subTe: "13 కార్పొరేషన్లు + 87 మున్సిపల్",
+                subEn: "13 Corps + 87 Municipalities",
+                badgeTe: "100 స్థానాలు",
+                badgeEn: "100 Posts",
+              },
+              {
+                id: "corporator" as const,
+                titleTe: "కార్పొరేటర్లు (డివిజన్లు)",
+                titleEn: "Corporators (Divisions)",
+                subTe: "13 కార్పొరేషన్ల డివిజన్లు",
+                subEn: "Municipal Corp Divisions",
+                badgeTe: "734 డివిజన్లు",
+                badgeEn: "734 Divisions",
+              },
+              {
+                id: "ward" as const,
+                titleTe: "వార్డు సభ్యులు",
+                titleEn: "Ward Members",
+                subTe: "మున్సిపాలిటీలు & నగర పంచాయతీలు",
+                subEn: "Municipal & Nagar Wards",
+                badgeTe: "3,208 వార్డులు",
+                badgeEn: "3,208 Wards",
+              },
+            ].map((sub) => {
+              const active = municipalSubTab === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => {
+                    setMunicipalSubTab(sub.id);
+                    setPartyFilter("all");
+                  }}
+                  className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
+                    active
+                      ? "border-slate-900 bg-slate-900 text-white shadow-md dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
+                      : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-black sm:text-sm">
+                      {isTe ? sub.titleTe : sub.titleEn}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        active
+                          ? "bg-white/15 text-amber-300 dark:bg-slate-950/15 dark:text-slate-950"
+                          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      }`}
+                    >
+                      {isTe ? sub.badgeTe : sub.badgeEn}
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-1 text-[11px] font-semibold ${
+                      active
+                        ? "text-slate-300 dark:text-slate-800"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {isTe ? sub.subTe : sub.subEn}
                   </div>
                 </button>
               );
@@ -932,8 +1043,8 @@ export function HomeClient({
           </section>
         )}
 
-        {/* SELECTED DISTRICT PARTY SUMMARY BANNER */}
-        {selectedDistrict && (
+        {/* SELECTED DISTRICT SUMMARY BANNER (Strictly matches activeTab — ZERO 2026/2024 mixing!) */}
+        {selectedDistrict && activeTab === "panchayat" && (
           <section
             id="results-explorer"
             className="mt-6 rounded-2xl border-2 border-[#F5C400]/60 bg-white p-5 shadow-sm dark:bg-[#0e1525]"
@@ -1064,7 +1175,10 @@ export function HomeClient({
         )}
 
         {/* RESULTS EXPLORER (Filters + Party Pills + Phase Pills + Card/Table Switcher) */}
-        <section id={selectedDistrict ? undefined : "results-explorer"} className="mt-8">
+        <section
+          id={selectedDistrict && activeTab === "panchayat" ? undefined : "results-explorer"}
+          className="mt-8"
+        >
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">

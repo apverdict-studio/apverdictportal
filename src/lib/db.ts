@@ -12,6 +12,7 @@ import {
   attachDistrictPanchayatTallies,
   buildAllDistrictPanchayatRaces,
 } from "@/data/panchayat-villages";
+import { buildMunicipal2026Races } from "@/data/municipal-2026";
 import type {
   DistrictInfo,
   ElectionRace,
@@ -21,7 +22,8 @@ import type {
 
 const ENRICHED_DISTRICTS = attachDistrictPanchayatTallies(AP_DISTRICTS);
 const ALL_SEED_RACES: ElectionRace[] = [
-  ...INITIAL_RACES,
+  ...INITIAL_RACES.filter((r) => r.type !== "municipal"),
+  ...buildMunicipal2026Races(ENRICHED_DISTRICTS),
   ...buildAllDistrictPanchayatRaces(ENRICHED_DISTRICTS),
 ];
 
