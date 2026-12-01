@@ -12,14 +12,14 @@ import type { PartyCode, ResultSource, WardSummary } from "@/types/election";
 import type { UlbHeadRow, UlbWardRow } from "@/data/municipal-2026.real";
 import { parseTables } from "@/lib/unofficial/html-tables";
 
-const UA = "APVerdict/1.0 (+https://apverdictportal.vercel.app; election results aggregator)";
+const UA = "TeluguElectionResults/1.0 (+https://teluguelectionresults.com; civic election results portal)";
 const FETCH_TIMEOUT_MS = 10_000;
 
 async function fetchWithTimeout(url: string): Promise<Response> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: ctrl.signal, cache: "no-store" });
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: ctrl.signal, next: { revalidate: 300 } });
     if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
     return res;
   } finally {

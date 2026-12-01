@@ -25,9 +25,13 @@ export default async function HomePage() {
     getGpDistrictSummaries().catch(() => ({ updated: null, byDistrict: {} })),
   ]);
 
+  // Keep initial SSR payload lean for rural 4G Android users (~750KB smaller):
+  // send current-cycle (2024 & 2026) races upfront while 2014/2019 historical races load on demand when selected.
+  const initialRaces = races.filter((r) => r.year >= 2024);
+
   return (
     <HomeClient
-      races={races}
+      races={initialRaces}
       districts={getAllDistricts()}
       tallies={getStatewideTallies(races)}
       tallyBook={getTallyBook()}

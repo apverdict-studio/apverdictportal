@@ -7,7 +7,6 @@ import {
   getConstituencyResults,
   getDistrict,
   getMandalsForConstituency,
-  wikipediaUrlForConstituency,
 } from "@/lib/hierarchy";
 import { Breadcrumb, MandalCard, PartyPill, UnofficialNote } from "@/components/HierarchyCards";
 
@@ -29,7 +28,6 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
   if (!c) notFound();
   const district = getDistrict(c.districtSlug);
   const [results, { mandals, towns }] = await Promise.all([getConstituencyResults(c), getMandalsForConstituency(c)]);
-  const wiki = wikipediaUrlForConstituency(c.no);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -111,11 +109,9 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
             This constituency is mostly urban (no rural mandals with ZPTC/MPTC seats are mapped to it).
           </p>
         )}
-        {wiki && (
-          <p className="mt-3 text-[11px] text-slate-400">
-            Mandal composition: ECI 2008 delimitation records.
-          </p>
-        )}
+        <p className="mt-3 text-[11px] text-slate-400">
+          Mandal composition: ECI 2008 delimitation records.
+        </p>
       </section>
     </div>
   );

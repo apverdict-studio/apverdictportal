@@ -46,15 +46,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
-    const parsed = bulkSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: `Batch not saved — ${describeZodError(parsed.error)}` },
-        { status: 400 }
-      );
-    }
-
-    const pinRes = verifyAdminPin(parsed.data.pin);
+    // Authenticate ADMIN_PIN BEFORE parsing up to 2MB of race rows (fail-closed)
+    const rawPin =
+      body && typeof body === "object" && typeof (body as { pin?: unknown }).pin === "string"
+        ? (body as { pin: string }).pin
+        : "";
+    const pinRes = verifyAdminPin(rawPin);
     if (!pinRes.ok) {
       if (pinRes.status === 401) {
         const lock = checkRateLimit(`admin-bad-pin:${ip}`, 5, 15 * 60 * 1000);
@@ -66,6 +63,14 @@ export async function POST(req: NextRequest) {
         }
       }
       return NextResponse.json({ error: pinRes.error }, { status: pinRes.status });
+    }
+
+    const parsed = bulkSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: `Batch not saved — ${describeZodError(parsed.error)}` },
+        { status: 400 }
+      );
     }
 
     const now = new Date().toISOString();

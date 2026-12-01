@@ -85,7 +85,7 @@ function normalizeRace(race: ElectionRace): ElectionRace {
     candidates: race.candidates.map((c) => ({
       ...c,
       party: (
-        ["TDP", "YSRCP", "JSP", "BJP", "INC", "CPM", "IND", "OTH"].includes(
+        ["TDP", "YSRCP", "JSP", "BJP", "INC", "BRS", "AIMIM", "CPI", "CPM", "IND", "OTH"].includes(
           c.party
         )
           ? c.party

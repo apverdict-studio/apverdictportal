@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin } from "lucide-react";
@@ -10,6 +11,20 @@ import { ConstituencyCard, MandalCard, UnofficialNote } from "@/components/Hiera
 
 // ISR: Edge-cached for 60s across all 26 districts.
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const district = getDistrictBySlug(slug);
+  if (!district) return { title: "District Not Found" };
+  return {
+    title: `${district.nameEn} District · ${district.nameTe} – Election Results 2026 & 2024`,
+    description: `${district.nameEn} (${district.nameTe}) election results: ${district.panchayats} Gram Panchayats, ZPTC/MPTC mandals, ${district.assemblySeats} Assembly constituencies and Lok Sabha results.`,
+  };
+}
 
 export default async function DistrictDetailPage({
   params,

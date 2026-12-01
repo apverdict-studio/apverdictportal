@@ -23,7 +23,7 @@ const challenge = (msg: string) =>
   new NextResponse(msg, {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="APVerdict Counting Room", charset="UTF-8"',
+      "WWW-Authenticate": 'Basic realm="TeluguElectionResults Counting Room", charset="UTF-8"',
       "Cache-Control": "no-store",
       "X-Robots-Tag": "noindex, nofollow",
     },

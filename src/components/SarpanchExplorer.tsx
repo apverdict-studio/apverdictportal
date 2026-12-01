@@ -11,6 +11,7 @@ import Link from "next/link";
 import { Check, ChevronRight, Copy, Loader2, MapPin, Search, Share2, X } from "lucide-react";
 import { PartyFlag } from "@/components/PartyFlag";
 import { RaceCard } from "@/components/RaceCard";
+import { VillageShareCardButton } from "@/components/VillageShareCardButton";
 import { PARTIES, formatNumber } from "@/lib/parties";
 import { slugifyRace } from "@/lib/csv-races";
 import type { ElectionRace, PartyCode, SarpanchTreeDistrict } from "@/types/election";
@@ -610,6 +611,21 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                 <Share2 className="h-3.5 w-3.5" />
                 <span>{te ? "WhatsApp లో షేర్ చేయండి" : "Share Village Result on WhatsApp"}</span>
               </a>
+              <VillageShareCardButton
+                stateLabelEn="Andhra Pradesh"
+                stateLabelTe="ఆంధ్రప్రదేశ్"
+                year={2026}
+                phase={selectedGpVillage.phase}
+                villageEn={selectedGpVillage.villageEn}
+                villageTe={selectedGpVillage.villageTe}
+                mandalLabel={`${mNode?.nameEn ?? selectedGpVillage.mandalSlug} ${te ? "మండలం" : "Mandal"}`}
+                districtLabel={dNode ? (te ? dNode.nameTe : dNode.nameEn) : selectedGpVillage.districtSlug}
+                winnerName={selectedGpVillage.winnerTe || ""}
+                party={selectedGpVillage.party}
+                unopposed={selectedGpVillage.status === "unopposed"}
+                margin={selectedGpVillage.margin}
+                isTe={te}
+              />
               <button
                 type="button"
                 onClick={() => {

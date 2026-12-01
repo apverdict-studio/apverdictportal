@@ -83,15 +83,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
-    const parsed = upsertSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: `Not saved — ${describeZodError(parsed.error)}` },
-        { status: 400 }
-      );
-    }
-
-    const pinRes = verifyAdminPin(parsed.data.pin);
+    // Authenticate ADMIN_PIN BEFORE running full schema validation (fail-closed, zero schema leak)
+    const rawPin =
+      body && typeof body === "object" && typeof (body as { pin?: unknown }).pin === "string"
+        ? (body as { pin: string }).pin
+        : "";
+    const pinRes = verifyAdminPin(rawPin);
     if (!pinRes.ok) {
       if (pinRes.status === 401) {
         const lock = checkRateLimit(`admin-bad-pin:${ip}`, 5, 15 * 60 * 1000);
@@ -103,6 +100,14 @@ export async function POST(req: NextRequest) {
         }
       }
       return NextResponse.json({ error: pinRes.error }, { status: pinRes.status });
+    }
+
+    const parsed = upsertSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: `Not saved — ${describeZodError(parsed.error)}` },
+        { status: 400 }
+      );
     }
 
     const result = await upsertRace({

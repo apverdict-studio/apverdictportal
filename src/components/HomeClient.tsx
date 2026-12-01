@@ -157,6 +157,8 @@ export function HomeClient({
   const isTe = lang === "te";
 
   const [races, setRaces] = useState<ElectionRace[]>(initialRaces);
+  const [loadedHistoricalKeys, setLoadedHistoricalKeys] = useState<Record<string, boolean>>({});
+  const [loadingHistorical, setLoadingHistorical] = useState(false);
   const [wardSummaries, setWardSummaries] = useState<WardSummary[]>(initialWardSummaries);
   const [unofficialStatus, setUnofficialStatus] = useState(initialUnofficialStatus);
   const [liveWindow, setLiveWindow] = useState<ReturnType<typeof activeLiveWindow>>(null);
@@ -242,6 +244,41 @@ export function HomeClient({
     () => districts.find((d) => d.slug === districtFilter) ?? null,
     [districts, districtFilter]
   );
+
+  // Lazy-load 2014/2019 historical races on demand when a user picks an older year pill
+  // (keeps initial `/` payload ~750KB lighter on rural 4G mobile networks).
+  useEffect(() => {
+    if (selectedYear >= 2024) return;
+    const key = `${activeTab}:${selectedYear}`;
+    if (loadedHistoricalKeys[key]) return;
+    let cancelled = false;
+    setLoadingHistorical(true);
+    fetch(`/api/races?type=${encodeURIComponent(activeTab)}&year=${selectedYear}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && Array.isArray(j?.races)) {
+          setRaces((prev) => {
+            const seen = new Set(prev.map((x) => x.id));
+            const merged = [...prev];
+            for (const item of j.races as ElectionRace[]) {
+              if (!seen.has(item.id)) {
+                seen.add(item.id);
+                merged.push(item);
+              }
+            }
+            return merged;
+          });
+          setLoadedHistoricalKeys((prev) => ({ ...prev, [key]: true }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingHistorical(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, selectedYear, loadedHistoricalKeys]);
 
   // Debounced live search across all 13,208 Gram Panchayats for the Hero Search box
   useEffect(() => {
@@ -1161,6 +1198,7 @@ export function HomeClient({
             >
               <span className="pl-2 pr-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                 {isTe ? "సంవత్సరం" : "Year"}
+                {loadingHistorical ? " · …" : ""}
               </span>
               {availableYears.map((yr) => {
                 const active = selectedYear === yr;

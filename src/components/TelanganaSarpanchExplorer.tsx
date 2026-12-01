@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Copy, Loader2, MapPin, Search, Share2, X } from "lucide-react";
 import { PartyFlag } from "@/components/PartyFlag";
+import { VillageShareCardButton } from "@/components/VillageShareCardButton";
 import { PARTIES, formatNumber } from "@/lib/parties";
 import { TG_ASSEMBLY_119 } from "@/data/tg-constituencies";
 import type { PartyCode } from "@/types/election";
@@ -683,6 +684,22 @@ export function TelanganaSarpanchExplorer({
                 <Share2 className="h-3.5 w-3.5" />
                 <span>{te ? "WhatsApp లో షేర్ చేయండి" : "Share Village Result on WhatsApp"}</span>
               </a>
+              <VillageShareCardButton
+                stateLabelEn="Telangana"
+                stateLabelTe="తెలంగాణ"
+                year={2025}
+                phase={selectedGpVillage.phase}
+                villageEn={selectedGpVillage.villageEn}
+                villageTe={selectedGpVillage.villageTe}
+                mandalLabel={`${mNode ? (te ? mNode.te : mNode.en) : selectedGpVillage.mandalEn} ${te ? "మండలం" : "Mandal"}`}
+                districtLabel={dNode ? (te ? dNode.nameTe : dNode.nameEn) : selectedGpVillage.districtSlug}
+                winnerName={te ? selectedGpVillage.winnerTe || selectedGpVillage.winnerEn : selectedGpVillage.winnerEn || selectedGpVillage.winnerTe}
+                party={selectedGpVillage.party}
+                unopposed={selectedGpVillage.unopposed}
+                votes={selectedGpVillage.votes}
+                reserved={selectedGpVillage.reserved}
+                isTe={te}
+              />
               <button
                 type="button"
                 onClick={() => {

@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const m = await getMandal((await params).id);
   if (!m) return { title: "Mandal not found" };
   return {
-    title: `${m.nameEn} Mandal · 2026 ZPTC & MPTC Results`,
-    description: `${m.nameEn} mandal: 2026 ZPTC winner and MPTC seats by party (unofficial), with its Assembly constituency.`,
+    title: `${m.nameEn} Mandal · 2026 Sarpanch, ZPTC & MPTC Results`,
+    description: `${m.nameEn} mandal 2026 election results: Gram Panchayat Sarpanch winners, ZPTC winner and MPTC seats by party, with its Assembly constituency.`,
   };
 }
 

@@ -79,6 +79,21 @@ export default function RootLayout({
       className={`${jakarta.variable} ${anekTelugu.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen pb-16 md:pb-0">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "TeluguElectionResults.com · ప్రజాతీర్పు",
+              alternateName: "తెలుగు ఎన్నికల ఫలితాలు",
+              url: siteUrl,
+              inLanguage: ["te", "en"],
+              description:
+                "Independent Andhra Pradesh & Telangana election results portal covering Gram Panchayat Sarpanch, Municipal, GHMC, MPTC/ZPTC, Assembly and Lok Sabha results.",
+            }),
+          }}
+        />
         {hasAdsense && (
           <Script
             id="adsense-init"

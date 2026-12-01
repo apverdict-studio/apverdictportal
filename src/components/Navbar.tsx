@@ -119,9 +119,9 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Tab Bar (4 thumb-friendly >=44px targets including Verdict AI) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-line/90 bg-surface/95 px-2 py-1.5 backdrop-blur-lg md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-line/90 bg-surface/95 px-1.5 py-1.5 backdrop-blur-lg md:hidden"
         aria-label="Mobile Navigation"
       >
         {navItems.map((item) => {
@@ -135,13 +135,13 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-0.5 rounded-lg px-4 py-1 text-[11px] font-semibold ${
+              className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1 text-[11px] font-semibold ${
                 isSupport
                   ? active
                     ? "bg-emerald-600 text-white"
                     : "text-emerald-600 dark:text-emerald-400"
                   : active
-                  ? "text-teal-700 dark:text-teal-400"
+                  ? "text-accent-text"
                   : "text-ink-muted"
               }`}
             >
@@ -150,6 +150,15 @@ export function Navbar() {
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={() => openAI()}
+          className="flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-lg px-3 py-1 text-[11px] font-extrabold text-[#5D36FF] dark:text-[#b48cff]"
+          aria-label={isTe ? "తీర్పు AI తెరవండి" : "Open Verdict AI"}
+        >
+          <Sparkles className="h-4 w-4" />
+          <span>{isTe ? "తీర్పు AI" : "Verdict AI"}</span>
+        </button>
       </nav>
     </>
   );

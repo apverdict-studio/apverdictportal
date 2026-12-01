@@ -29,6 +29,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       const savedLang = localStorage.getItem("apverdict_lang");
       if (savedLang === "en" || savedLang === "te") {
         setLangState(savedLang);
+        document.documentElement.lang = savedLang;
       }
       // ?theme=dark|light in the URL (for sharing / previews) wins over the saved preference, without saving it.
       const urlTheme = new URLSearchParams(window.location.search).get("theme");
@@ -44,6 +45,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
 
   const setLang = (next: Language) => {
     setLangState(next);
+    document.documentElement.lang = next;
     try {
       localStorage.setItem("apverdict_lang", next);
     } catch {
