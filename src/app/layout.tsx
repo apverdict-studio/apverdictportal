@@ -94,6 +94,19 @@ export default function RootLayout({
                 <span>175 Assembly</span>
                 <span>·</span>
                 <span>25 Lok Sabha</span>
+                <span>·</span>
+                <a href="/about" className="text-slate-500 underline-offset-2 hover:text-amber-600 hover:underline dark:text-slate-400">
+                  About · మా గురించి
+                </a>
+                <span>·</span>
+                <a
+                  href="https://x.com/rangasayz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-500 underline-offset-2 hover:text-amber-600 hover:underline dark:text-slate-400"
+                >
+                  @rangasayz
+                </a>
               </div>
             </div>
           </footer>

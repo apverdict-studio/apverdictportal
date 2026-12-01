@@ -23,6 +23,7 @@ import { usePortal } from "@/components/PortalProvider";
 import { ShareCardModal } from "@/components/ShareCardModal";
 import { RaceCard } from "@/components/RaceCard";
 import { PartyFlag } from "@/components/PartyFlag";
+import { PartySymbol } from "@/components/PartySymbol";
 import { SourceBadge } from "@/components/SourceBadge";
 
 export function RaceDetailClient({
@@ -272,7 +273,10 @@ export function RaceDetailClient({
                           aria-hidden="true"
                         />
                       ) : (
-                        <PartyFlag party={cand.party} size="md" />
+                        <>
+                          <PartyFlag party={cand.party} size="md" />
+                          <PartySymbol party={cand.party} size="md" />
+                        </>
                       )}
                       <div>
                         <div className="text-sm font-extrabold text-slate-900 dark:text-white">

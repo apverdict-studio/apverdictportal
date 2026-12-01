@@ -16,17 +16,36 @@ const SIZE_MAP = {
 };
 
 /**
- * Crisp, authentic Andhra Pradesh political party flags (scalable inline SVGs, zero external image latency).
- * - TDP: Iconic Yellow (#F5C400) flag with Cycle wheel emblem
- * - YSRCP: Iconic Blue (#0B5ED7) / White / Green (#15803D) horizontal tricolor flag
- * - JSP: Iconic Crimson Red (#D91E2A) flag with white 6-point star emblem
- * - BJP: Iconic Saffron (#FF6B00) + Green (#15803D) flag with white Lotus emblem
- * - INC: Tricolor flag (Saffron / White / Green)
- * - CPM: Crimson Red flag with white star
- * - IND: Independent Emerald flag with white ballot check
+ * Party flags. Real flag images from Wikimedia Commons (see /about for licences) for TDP, JSP, BJP, INC and
+ * CPI(M). No freely licensed YSRCP flag exists, so YSRCP shows its official ECI election symbol (ceiling fan).
+ * Independents / others keep a neutral drawn marker. Images are small PNG thumbnails in /public/parties.
  */
+const FLAG_IMAGES: Partial<Record<PartyCode, { src: string; alt: string; symbol?: boolean }>> = {
+  TDP: { src: "/parties/tdp-flag.png", alt: "Telugu Desam Party flag" },
+  JSP: { src: "/parties/jsp-flag.png", alt: "Janasena Party flag" },
+  BJP: { src: "/parties/bjp-flag.png", alt: "Bharatiya Janata Party flag" },
+  INC: { src: "/parties/inc-flag.png", alt: "Indian National Congress flag" },
+  CPM: { src: "/parties/cpm-flag.png", alt: "CPI(M) flag" },
+  YSRCP: { src: "/parties/ysrcp-symbol.png", alt: "YSR Congress Party election symbol (ceiling fan)", symbol: true },
+};
+
 export function PartyFlag({ party, size = "sm", className = "" }: Props) {
   const cls = `inline-block shrink-0 rounded-[3px] ring-1 ring-black/15 dark:ring-white/20 ${SIZE_MAP[size]} ${className}`;
+
+  const img = FLAG_IMAGES[party];
+  if (img) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={img.src}
+        alt={img.alt}
+        title={img.alt}
+        loading="lazy"
+        decoding="async"
+        className={`${cls} ${img.symbol ? "bg-white object-contain p-[1px]" : "object-cover"}`}
+      />
+    );
+  }
 
   switch (party) {
     case "TDP":

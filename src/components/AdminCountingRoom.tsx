@@ -27,6 +27,7 @@ import type {
 import { usePortal } from "@/components/PortalProvider";
 import { BulkCsvUploader } from "@/components/BulkCsvUploader";
 import { ReportedTallyForm } from "@/components/ReportedTallyForm";
+import { SecProbe } from "@/components/SecProbe";
 
 interface Props {
   initialRaces: ElectionRace[];
@@ -418,6 +419,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       {adminTab === "tally" ? (
         <div className="mt-6">
           <ReportedTallyForm pin={pin} />
+          <SecProbe pin={pin} />
         </div>
       ) : adminTab === "sync" ? (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
