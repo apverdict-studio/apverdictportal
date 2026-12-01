@@ -29,11 +29,14 @@ export const REPORTED_PANCHAYAT_2026: ReportedPanchayatPhase[] = [
     phase: 1,
     polledOn: "2026-11-26",
     notified: 3_949,
-    counted: 3_944,
-    // NDA 2,540 = TDP 2,326 + JSP 189 + BJP 25
-    won: { TDP: 2_326, JSP: 189, BJP: 25, YSRCP: 1_111, OTH: 293 },
-    asOf: "2026-11-27",
+    counted: 3_949,
+    // Final, all 3,949 declared. NDA 2,544 = TDP 2,330 + JSP 189 + BJP 25.
+    // ETV Bharat live-results page (read from a screenshot, 2026-12-01). The village feed agrees except one
+    // village still marked "reported" (Pasarlapudi, Mamidikuduru): JSP there, TDP in ETV Bharat's count.
+    won: { TDP: 2_330, JSP: 189, BJP: 25, YSRCP: 1_111, OTH: 294 },
+    asOf: "2026-12-01",
     sources: [
+      { label: "ETV Bharat", url: "https://www.etvbharat.com/te/andhra-pradesh/!ap-panchayat-elections-2026-phase-2-results" },
       { label: "ap7am", url: "https://www.ap7am.com/en/140266/tdp-led-nda-sweeps-majority-of-gram-panchayats-in-andhra-polls" },
       { label: "NationPress", url: "https://www.nationpress.com/national/nda-sweeps-andhra-panchayat-polls-phase-1" },
     ],
