@@ -340,8 +340,8 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
               onClick={() => { onPhaseChange(p.id); setVillage("all"); }}
               className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
                 phase === p.id
-                  ? "bg-slate-900 text-white shadow-xs dark:bg-teal-500 dark:text-slate-950"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  ? "bg-gradient-to-r from-[#0070f2] to-[#4b5ef2] text-white shadow-sm shadow-[#0070f2]/25"
+                  : "border border-[#14213a]/15 bg-white text-[#434f68] hover:border-[#0070f2]/40 hover:bg-[#f4f7fc] dark:border-white/15 dark:bg-[#0f203d] dark:text-slate-200"
               }`}
             >
               {te ? p.te : p.en}

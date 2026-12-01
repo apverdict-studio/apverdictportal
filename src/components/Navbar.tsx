@@ -69,8 +69,8 @@ export function Navbar() {
                         ? "bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-400/50"
                         : "border border-emerald-500/50 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
                       : active
-                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
+                      ? "bg-[#0070f2] text-white shadow-sm shadow-[#0070f2]/25 dark:bg-[#2e9bff] dark:text-[#071226]"
+                      : "text-[#434f68] hover:bg-[#e9eef7] hover:text-[#121a2e] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
                   }`}
                 >
                   <Icon className={`h-4 w-4 ${isSupport ? (active ? "fill-white text-white" : "fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400") : ""}`} />

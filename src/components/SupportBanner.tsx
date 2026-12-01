@@ -70,11 +70,11 @@ export function SupportBanner() {
   };
 
   return (
-    <div className="bg-[#071226] px-3 py-2 text-center text-slate-200 border-b border-white/10">
+    <div className="border-b border-[#14213a]/10 bg-[#e9eef7] px-3 py-2 text-center text-[#121a2e] dark:border-white/10 dark:bg-[#0b1a33] dark:text-slate-200">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-xs sm:text-sm">
         <span className="font-semibold">
-          <strong className="font-extrabold text-white">{isTe ? "అందరికీ ఉచితం · స్వతంత్ర పోర్టల్" : "Free & Independent"}</strong>
-          <span className="hidden text-slate-300 sm:inline">
+          <strong className="font-extrabold text-[#121a2e] dark:text-white">{isTe ? "అందరికీ ఉచితం · స్వతంత్ర పోర్టల్" : "Free & Independent"}</strong>
+          <span className="hidden text-[#434f68] dark:text-slate-300 sm:inline">
             {" · "}
             {isTe ? "మీ సహకారంతో నడుస్తుంది — మీరు మద్దతు ఇవ్వాలనుకుంటున్నారా?" : "Runs on reader support — would you like to support?"}
           </span>

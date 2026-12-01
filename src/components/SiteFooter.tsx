@@ -63,8 +63,8 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-20 bg-[#071226] text-[#b2bdd2]">
-      {/* Top gradient civic accent bar (SAP Blue -> Joule Violet -> Magenta) */}
+    <footer className="mt-20 border-t border-[#14213a]/10 bg-[#e9eef7] text-[#434f68] dark:border-white/10 dark:bg-[#071226] dark:text-[#b2bdd2]">
+      {/* Top gradient brand accent bar (SAP Blue -> Joule Violet -> Magenta) */}
       <div className="h-1 w-full bg-gradient-to-r from-[#0070f2] via-[#7a3fe0] to-[#d25bef]" />
 
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6">
@@ -73,12 +73,12 @@ export function SiteFooter() {
           {stats.map((s) => (
             <div
               key={s.en}
-              className="rounded-2xl border border-slate-800/90 bg-slate-900/70 px-4 py-3 text-center"
+              className="rounded-2xl border border-[#14213a]/10 bg-white/90 px-4 py-3 text-center shadow-xs dark:border-white/10 dark:bg-[#0f203d]/80"
             >
-              <div className="font-mono-num text-xl font-black tracking-tight text-white">
+              <div className="font-mono-num text-xl font-black tracking-tight text-[#121a2e] dark:text-white">
                 {s.value}
               </div>
-              <div className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#6b7489] dark:text-[#7f8ba3]">
                 {isTe ? s.te : s.en}
               </div>
             </div>
@@ -86,7 +86,7 @@ export function SiteFooter() {
         </div>
 
         {/* 4-Column Main Footer Grid */}
-        <div className="grid gap-10 border-b border-slate-800/90 pb-10 md:grid-cols-2 lg:grid-cols-12">
+        <div className="grid gap-10 border-b border-[#14213a]/10 pb-10 dark:border-white/10 md:grid-cols-2 lg:grid-cols-12">
           {/* Col 1: Brand & Mission + Support CTA */}
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
@@ -95,18 +95,18 @@ export function SiteFooter() {
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-lg font-black tracking-tight text-white">APVerdict</span>
-                  <span className="rounded-full bg-[#4da6ff]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#4da6ff]">
+                  <span className="text-lg font-black tracking-tight text-[#121a2e] dark:text-white">APVerdict</span>
+                  <span className="rounded-full bg-[#0070f2]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0064d9] dark:bg-[#4da6ff]/15 dark:text-[#4da6ff]">
                     .com
                   </span>
                 </div>
-                <div className="font-telugu text-xs font-semibold text-slate-400">
+                <div className="font-telugu text-xs font-semibold text-[#6b7489] dark:text-[#7f8ba3]">
                   ప్రజాతీర్పు · {isTe ? "పంచాయతీ నుండి పార్లమెంట్ వరకు" : "Panchayat to Parliament"}
                 </div>
               </div>
             </Link>
 
-            <p className="mt-4 text-xs leading-relaxed text-slate-400">
+            <p className="mt-4 text-xs leading-relaxed text-[#434f68] dark:text-[#b2bdd2]">
               {isTe
                 ? "100% స్వతంత్ర & నిష్పక్షపాత ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాల పోర్టల్. గ్రామ పంచాయతీ సర్పంచ్, మున్సిపల్, ఎంపీటీసీ/జెడ్పీటీసీ, అసెంబ్లీ & లోక్‌సభ ఫలితాలను తెలుగు మరియు ఇంగ్లీష్‌లో వేగంగా చూడండి."
                 : "100% independent, non-partisan Andhra Pradesh election results portal — covering Gram Panchayat Sarpanch, Municipal, MPTC/ZPTC, Assembly (175) and Lok Sabha (25) elections in Telugu and English."}
@@ -124,9 +124,9 @@ export function SiteFooter() {
                 href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-200 transition hover:border-emerald-500/60 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#14213a]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#121a2e] transition hover:border-emerald-500/60 hover:text-emerald-700 dark:border-white/15 dark:bg-[#0f203d] dark:text-slate-200 dark:hover:text-white"
               >
-                <Share2 className="h-3.5 w-3.5 text-emerald-400" />
+                <Share2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{isTe ? "WhatsApp షేర్" : "Share on WhatsApp"}</span>
               </a>
             </div>
@@ -134,17 +134,17 @@ export function SiteFooter() {
 
           {/* Col 2: Portal Navigation */}
           <div className="lg:col-span-2">
-            <h3 className="text-xs font-black uppercase tracking-wider text-white">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[#121a2e] dark:text-white">
               {isTe ? "పోర్టల్ విభాగాలు" : "Explore Portal"}
             </h3>
             <ul className="mt-4 space-y-2.5 text-xs font-semibold">
               <li>
-                <Link href="/" className="text-slate-400 transition hover:text-[#F5C400]">
+                <Link href="/" className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]">
                   {isTe ? "లైవ్ ఫలితాలు & స్కోర్‌బోర్డ్" : "Live Results & Scoreboard"}
                 </Link>
               </li>
               <li>
-                <Link href="/districts" className="text-slate-400 transition hover:text-[#F5C400]">
+                <Link href="/districts" className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]">
                   {isTe ? "అన్ని 26 జిల్లాల డైరెక్టరీ" : "All 26 Districts Directory"}
                 </Link>
               </li>
@@ -152,19 +152,19 @@ export function SiteFooter() {
                 <button
                   type="button"
                   onClick={() => openAI()}
-                  className="inline-flex items-center gap-1 text-amber-400 transition hover:text-amber-300"
+                  className="inline-flex items-center gap-1 font-bold text-[#6b3ff0] transition hover:text-[#5D36FF] dark:text-[#b48cff]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>{isTe ? "తీర్పు AI విశ్లేషణ" : "Ask Verdict AI"}</span>
                 </button>
               </li>
               <li>
-                <Link href="/about" className="text-slate-400 transition hover:text-[#F5C400]">
+                <Link href="/about" className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]">
                   {isTe ? "మా గురించి · మూలాలు & లైసెన్సులు" : "About · Sources & Licences"}
                 </Link>
               </li>
               <li>
-                <Link href="/support" className="text-emerald-400 transition hover:text-emerald-300">
+                <Link href="/support" className="font-bold text-emerald-700 transition hover:text-emerald-600 dark:text-emerald-400">
                   {isTe ? "మద్దతు · UPI QR" : "Support · UPI QR"}
                 </Link>
               </li>
@@ -173,8 +173,8 @@ export function SiteFooter() {
 
           {/* Col 3: Quick District Links (great UX + SEO) */}
           <div className="lg:col-span-3">
-            <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white">
-              <MapPin className="h-3.5 w-3.5 text-[#F5C400]" />
+            <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#121a2e] dark:text-white">
+              <MapPin className="h-3.5 w-3.5 text-[#0070f2] dark:text-[#4da6ff]" />
               <span>{isTe ? "ప్రధాన జిల్లాలు" : "Key AP Districts"}</span>
             </h3>
             <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-xs font-semibold">
@@ -182,7 +182,7 @@ export function SiteFooter() {
                 <li key={d.slug}>
                   <Link
                     href={`/districts/${d.slug}`}
-                    className="text-slate-400 transition hover:text-[#F5C400]"
+                    className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]"
                   >
                     {isTe ? d.te : d.en}
                   </Link>
@@ -193,8 +193,8 @@ export function SiteFooter() {
 
           {/* Col 4: Official Verification & Connect */}
           <div className="lg:col-span-3">
-            <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-white">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#121a2e] dark:text-white">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>{isTe ? "అధికారిక వెరిఫికేషన్" : "Official Verification"}</span>
             </h3>
             <ul className="mt-4 space-y-2.5 text-xs font-semibold">
@@ -204,7 +204,7 @@ export function SiteFooter() {
                     href={l.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-slate-400 transition hover:text-white"
+                    className="inline-flex items-center gap-1.5 text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-white"
                   >
                     <span>{isTe ? l.te : l.en}</span>
                     <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
@@ -213,8 +213,8 @@ export function SiteFooter() {
               ))}
             </ul>
 
-            <div className="mt-5 rounded-xl border border-slate-800 bg-slate-900/70 p-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="mt-5 rounded-xl border border-[#14213a]/10 bg-white/90 p-3 shadow-xs dark:border-white/10 dark:bg-[#0f203d]/80">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#6b7489] dark:text-[#7f8ba3]">
                 {isTe ? "కనెక్ట్ & ఎడిటోరియల్" : "Connect & Editorial"}
               </div>
               <div className="mt-2 flex flex-col gap-1.5 text-xs">
@@ -222,13 +222,13 @@ export function SiteFooter() {
                   href="https://x.com/rangasayz"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-bold text-sky-400 hover:text-sky-300"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#0070f2] hover:underline dark:text-[#4da6ff]"
                 >
                   <AtSign className="h-3.5 w-3.5" />
                   <span>@rangasayz on X</span>
                 </a>
-                <span className="text-[11px] text-slate-400">
-                  Co-authored by <strong className="text-slate-200">Sravanth Reddy Kancharla</strong>
+                <span className="text-[11px] text-[#434f68] dark:text-[#b2bdd2]">
+                  Co-authored by <strong className="text-[#121a2e] dark:text-white">Sravanth Reddy Kancharla</strong>
                 </span>
               </div>
             </div>
@@ -237,24 +237,24 @@ export function SiteFooter() {
 
         {/* Bottom Civic Integrity Disclaimer & Copyright */}
         <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-400 lg:max-w-3xl">
-            <Scale className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <div className="flex items-start gap-2.5 text-[11px] leading-relaxed text-[#434f68] dark:text-[#7f8ba3] lg:max-w-3xl">
+            <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[#0070f2] dark:text-[#4da6ff]" />
             <p>
               {isTe
                 ? "నిష్పక్షపాత ప్రకటన: APVerdict ఏ రాజకీయ పార్టీతో లేదా రాష్ట్ర ఎన్నికల సంఘంతో అనుబంధం కలిగి లేదు. పంచాయతీ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; మీడియా నివేదికల లెక్కలు అనధికారికం — రిటర్నింగ్ అధికారి / APSEC / ECI ప్రకటనే తుది."
                 : "Civic Disclaimer: APVerdict is an independent public-interest portal with no affiliation to any political party or election authority. Gram Panchayat polls are non-party symbol elections; media-reported counts are unofficial and the Returning Officer / APSEC / ECI declaration is final."}
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-400">
-            <Link href="/privacy" className="hover:text-[#F5C400]">
+          <div className="flex shrink-0 flex-wrap items-center gap-3 text-[11px] font-semibold text-[#434f68] dark:text-[#b2bdd2]">
+            <Link href="/privacy" className="hover:text-[#0070f2] dark:hover:text-[#4da6ff]">
               {isTe ? "గోప్యతా విధానం" : "Privacy"}
             </Link>
             <span>·</span>
-            <Link href="/terms" className="hover:text-[#F5C400]">
+            <Link href="/terms" className="hover:text-[#0070f2] dark:hover:text-[#4da6ff]">
               {isTe ? "నిబంధనలు" : "Terms"}
             </Link>
             <span>·</span>
-            <span className="text-slate-500">© 2026 APVerdict · ప్రజాతీర్పు</span>
+            <span className="text-[#6b7489] dark:text-[#7f8ba3]">© 2026 APVerdict · ప్రజాతీర్పు</span>
           </div>
         </div>
       </div>

@@ -1138,7 +1138,7 @@ export function HomeClient({
                           }}
                           className={`rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                             active
-                              ? "bg-slate-900 text-white shadow-xs dark:bg-[#F5C400] dark:text-slate-950"
+                              ? "bg-[#0070f2] text-white shadow-sm shadow-[#0070f2]/25 dark:bg-[#2e9bff] dark:text-[#071226]"
                               : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                           }`}
                         >
@@ -1176,7 +1176,7 @@ export function HomeClient({
                     }}
                     className={`font-mono-num rounded-full px-3 py-1 text-xs font-black transition ${
                       active
-                        ? "bg-slate-900 text-white shadow-2xs dark:bg-[#F5C400] dark:text-slate-950"
+                        ? "bg-[#0070f2] text-white shadow-2xs dark:bg-[#2e9bff] dark:text-[#071226]"
                         : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                     }`}
                   >
@@ -1251,7 +1251,7 @@ export function HomeClient({
                   }}
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
                     active
-                      ? "border-slate-900 bg-slate-900 text-white shadow-md dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
+                      ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
                       : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
                   }`}
                 >
@@ -1262,7 +1262,7 @@ export function HomeClient({
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         active
-                          ? "bg-white/15 text-amber-300 dark:bg-slate-950/15 dark:text-slate-950"
+                          ? "bg-white/20 text-white"
                           : notPolledYet
                             ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
                             : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
@@ -1338,7 +1338,7 @@ export function HomeClient({
                   }}
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
                     active
-                      ? "border-slate-900 bg-slate-900 text-white shadow-md dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
+                      ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
                       : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
                   }`}
                 >
@@ -1349,7 +1349,7 @@ export function HomeClient({
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         active
-                          ? "bg-white/15 text-amber-300 dark:bg-slate-950/15 dark:text-slate-950"
+                          ? "bg-white/20 text-white"
                           : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                       }`}
                     >
@@ -1413,7 +1413,7 @@ export function HomeClient({
                   }}
                   className={`rounded-2xl border p-3.5 text-left transition ${
                     active
-                      ? "border-slate-900 bg-slate-900 text-white shadow-md dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
+                      ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
                       : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
                   }`}
                 >
@@ -2029,7 +2029,7 @@ export function HomeClient({
                     onClick={() => setMandalFilter("all")}
                     className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
                       mandalFilter === "all"
-                        ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                        ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
                         : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                     }`}
                   >
@@ -2044,7 +2044,7 @@ export function HomeClient({
                         onClick={() => setMandalFilter(active ? "all" : m.key)}
                         className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                           active
-                            ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                            ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
                             : "border border-slate-200 bg-white text-slate-800 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                         }`}
                       >
@@ -2259,7 +2259,7 @@ export function HomeClient({
                   onClick={() => setViewMode("cards")}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
                     viewMode === "cards"
-                      ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                      ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
                       : "text-slate-600 dark:text-slate-300"
                   }`}
                 >
@@ -2271,7 +2271,7 @@ export function HomeClient({
                   onClick={() => setViewMode("table")}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
                     viewMode === "table"
-                      ? "bg-slate-900 text-white dark:bg-[#F5C400] dark:text-slate-950"
+                      ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
                       : "text-slate-600 dark:text-slate-300"
                   }`}
                 >
@@ -2290,7 +2290,7 @@ export function HomeClient({
                 onClick={() => setPartyFilter("all")}
                 className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                   partyFilter === "all"
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
+                    ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
                     : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                 }`}
               >
