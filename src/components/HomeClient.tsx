@@ -875,9 +875,9 @@ export function HomeClient({
               <button
                 type="button"
                 onClick={() => openAI(query.trim() || undefined)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-[#F5C400] dark:text-slate-950 dark:hover:bg-amber-400"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5D36FF] via-[#8A2BE2] to-[#C837AB] px-3.5 py-2 text-xs font-extrabold text-white shadow-sm shadow-purple-600/30 transition hover:brightness-110"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5 text-white" />
                 <span className="hidden sm:inline">
                   {isTe ? "AI అడగండి" : "Ask AI"}
                 </span>
@@ -1625,13 +1625,13 @@ export function HomeClient({
                   onClick={() =>
                     openAI(
                       isTe
-                        ? `${activeTally.titleTe} విశ్లేషణ చూపించు`
-                        : `Summarize ${activeTally.titleEn}`
+                        ? `${activeTally.titleTe} జిల్లాల వారీగా పార్టీల శాతం చూపించు`
+                        : `District-wise party percentages for ${activeTally.titleEn}`
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-900 transition hover:bg-amber-500/25 dark:text-amber-300"
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#5D36FF] via-[#8A2BE2] to-[#C837AB] px-3 py-1 text-xs font-extrabold text-white shadow-xs shadow-purple-500/30 transition hover:brightness-110"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Sparkles className="h-3.5 w-3.5 text-white" />
                   <span>{isTe ? "AI విశ్లేషణ" : "AI Summary"}</span>
                 </button>
               </div>

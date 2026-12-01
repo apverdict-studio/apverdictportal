@@ -38,45 +38,126 @@ interface ToolRaceItem {
 
 const STARTER_PROMPTS = {
   te: [
-    "పిఠాపురం 2024 ఫలితం చూపించు",
+    "జిల్లాల వారీగా పార్టీల శాతం (2026 పంచాయతీ)",
+    "గాలివీడు సర్పంచ్ ఎవరు గెలిచారు?",
+    "అనంతపురం జిల్లా పంచాయతీ ఫలితాలు",
     "మంగళగిరి 2024 vs 2019 పోలిక",
-    "కుప్పం 2019 vs 2024 పోలిక",
-    "రాష్ట్రంలో అత్యధిక & అతి స్వల్ప మెజారిటీలు",
-    "2024 అసెంబ్లీ మొత్తం సీట్లు",
+    "పిఠాపురం 2024 ఫలితం చూపించు",
   ],
   en: [
-    "Pithapuram 2024 result",
-    "Mangalagiri 2024 vs 2019 swing",
-    "Kuppam 2019 vs 2024",
-    "Biggest and closest margins in AP",
-    "AP Assembly 2024 party tally",
+    "District-wise party percentages (2026 Panchayat)",
+    "Galiveedu sarpanch results",
+    "Which district has highest TDP & YSRCP %?",
+    "Who won Mangalagiri 2024?",
+    "AP Panchayat 2026 statewide summary",
   ],
 };
 
+function renderInlineBold(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, j) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={j} className="font-bold text-slate-900 dark:text-white">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <span key={j}>{part}</span>
+    )
+  );
+}
+
 function renderMarkdownLite(text: string) {
-  return text.split("\n").map((line, i) => {
-    const trimmed = line.trim();
-    if (!trimmed) return <div key={i} className="h-2" />;
-    const parts = trimmed.split(/(\*\*[^*]+\*\*)/g);
-    const rendered = parts.map((part, j) =>
-      part.startsWith("**") && part.endsWith("**") ? (
-        <strong key={j} className="font-bold text-slate-900 dark:text-white">
-          {part.slice(2, -2)}
-        </strong>
-      ) : (
-        <span key={j}>{part}</span>
-      )
-    );
+  const lines = text.split("\n");
+  const blocks: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) {
+      blocks.push(<div key={`sp-${i}`} className="h-1.5" />);
+      i++;
+      continue;
+    }
+
+    // Markdown table block (| col | col |)
+    if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+      const tableLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|")) {
+        tableLines.push(lines[i].trim());
+        i++;
+      }
+      const parseRow = (l: string) =>
+        l
+          .slice(1, -1)
+          .split("|")
+          .map((c) => c.trim());
+      const rows = tableLines
+        .filter((l) => !/^\|[\s:-]+(\|[\s:-]+)*\|$/.test(l))
+        .map(parseRow);
+      if (rows.length > 0) {
+        const [header, ...body] = rows;
+        blocks.push(
+          <div
+            key={`tbl-${i}`}
+            className="my-2 overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950/60"
+          >
+            <table className="w-full text-left text-[11px]">
+              <thead className="bg-slate-50 font-extrabold text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                <tr>
+                  {header.map((h, ci) => (
+                    <th key={ci} className="whitespace-nowrap px-2 py-1.5">
+                      {renderInlineBold(h)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {body.map((r, ri) => (
+                  <tr key={ri} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
+                    {r.map((cell, ci) => (
+                      <td
+                        key={ci}
+                        className={`whitespace-nowrap px-2 py-1 ${ci === 0 ? "font-bold text-slate-900 dark:text-white" : "font-mono-num text-slate-700 dark:text-slate-300"}`}
+                      >
+                        {renderInlineBold(cell)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      }
+      continue;
+    }
+
+    if (trimmed.startsWith("### ")) {
+      blocks.push(
+        <h3 key={`h-${i}`} className="mt-1 text-sm font-black text-slate-950 dark:text-white">
+          {renderInlineBold(trimmed.slice(4))}
+        </h3>
+      );
+      i++;
+      continue;
+    }
+
     if (trimmed.startsWith("- ")) {
-      return (
-        <div key={i} className="flex items-start gap-2 pl-1">
-          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-          <span>{rendered.map((node, k) => (k === 0 && typeof node === "object" ? node : node))}</span>
+      blocks.push(
+        <div key={`b-${i}`} className="flex items-start gap-2 pl-1">
+          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7B2FF7]" />
+          <span>{renderInlineBold(trimmed.slice(2))}</span>
         </div>
       );
+      i++;
+      continue;
     }
-    return <p key={i}>{rendered}</p>;
-  });
+
+    blocks.push(<p key={`p-${i}`}>{renderInlineBold(trimmed)}</p>);
+    i++;
+  }
+
+  return blocks;
 }
 
 function GenerativeElectionCards({
@@ -235,7 +316,7 @@ export function VerdictAIChat({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#5D36FF] via-[#8A2BE2] to-[#C837AB] text-white shadow-md shadow-purple-500/30">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
@@ -243,7 +324,7 @@ export function VerdictAIChat({
               <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
                 {isTe ? "తీర్పు AI విశ్లేషకుడు" : "Verdict AI Analyst"}
               </h2>
-              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+              <span className="rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300">
                 {isTe ? "లైవ్ AI" : "Live AI"}
               </span>
             </div>

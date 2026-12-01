@@ -256,7 +256,7 @@ export async function getGpDistrictSummaries(): Promise<{
 }
 
 export interface GpAiMatch {
-  kind: "district" | "mandal" | "village";
+  kind: "district_table" | "statewide" | "district" | "mandal" | "village";
   text: string;
   data: Record<string, unknown>;
 }
@@ -296,6 +296,114 @@ export async function searchGpForAI(
   const searchStr = terms.length > 0 ? terms.join(" ") : rawClean;
   const searchSlug = searchStr.replace(/\s+/g, "-");
   const isTe = lang === "te";
+  const pctOf = (n: number, denom: number) => (denom > 0 ? `${((n / denom) * 100).toFixed(1)}%` : "0.0%");
+
+  // Detect optional phase filter ("phase 1", "phase 2", "phase 3", "1వ దశ", "2వ దశ", "3వ దశ")
+  const requestedPhase: 0 | 1 | 2 | 3 =
+    /\bphase\s*1\b|1వ\s*దశ|తొలి\s*విడత/i.test(query)
+      ? 1
+      : /\bphase\s*2\b|2వ\s*దశ|రెండో\s*విడత/i.test(query)
+        ? 2
+        : /\bphase\s*3\b|3వ\s*దశ|మూడో\s*విడత/i.test(query)
+          ? 3
+          : 0;
+  const phaseLabelEn = requestedPhase === 0 ? "All 3 Phases" : `Phase ${requestedPhase}`;
+  const phaseLabelTe = requestedPhase === 0 ? "అన్ని 3 దశలు" : `${requestedPhase}వ దశ`;
+
+  // -1. District-wise percentages / standings across all 26 AP districts
+  const wantsDistrictWise =
+    /district[\s-]*wise|by\s+district|each\s+district|all\s+(26\s+)?districts|every\s+district|which\s+district|top\s+district|stronghold|highest.*district|జిల్లాల\s*వారీ|అన్ని\s*జిల్లా|ఏ\s*జిల్లా/i.test(
+      query
+    );
+  const wantsPercentage = /percent|percentage|%|share|శాతం|వాటా/i.test(query);
+
+  if (wantsDistrictWise) {
+    // Detect if user wants sorting by a specific party
+    const sortParty: PartyCode = /\bysrcp|ysr|ycp|వైఎస్ఆర్/i.test(query)
+      ? "YSRCP"
+      : /\bjsp|janasena|jana\s*sena|జనసేన/i.test(query)
+        ? "JSP"
+        : /\bbjp|బీజేపీ/i.test(query)
+          ? "BJP"
+          : /\both|other|ind|ఇతరులు/i.test(query)
+            ? "OTH"
+            : "TDP";
+
+    const rows26 = Object.entries(districtNames)
+      .map(([slug, names]) => {
+        const b = feed.byDistrict[slug]?.[requestedPhase];
+        const declared = b?.declared ?? 0;
+        const total = b?.total ?? 0;
+        const tdp = b?.byParty.TDP ?? 0;
+        const ysrcp = b?.byParty.YSRCP ?? 0;
+        const jsp = b?.byParty.JSP ?? 0;
+        const bjp = b?.byParty.BJP ?? 0;
+        const oth = (b?.byParty.OTH ?? 0) + (b?.byParty.CPM ?? 0) + (b?.byParty.INC ?? 0);
+        const sortVal = declared > 0 ? ((b?.byParty[sortParty] ?? 0) / declared) * 100 : 0;
+        return {
+          slug,
+          nameEn: names.en,
+          nameTe: names.te,
+          declared,
+          total,
+          tdp,
+          ysrcp,
+          jsp,
+          bjp,
+          oth,
+          tdpPct: declared > 0 ? (tdp / declared) * 100 : 0,
+          ysrcpPct: declared > 0 ? (ysrcp / declared) * 100 : 0,
+          jspPct: declared > 0 ? (jsp / declared) * 100 : 0,
+          bjpPct: declared > 0 ? (bjp / declared) * 100 : 0,
+          othPct: declared > 0 ? (oth / declared) * 100 : 0,
+          sortVal,
+        };
+      })
+      .filter((r) => r.declared > 0)
+      .sort((a, b) => b.sortVal - a.sortVal);
+
+    const topTdp = [...rows26].sort((a, b) => b.tdpPct - a.tdpPct)[0];
+    const topYsrcp = [...rows26].sort((a, b) => b.ysrcpPct - a.ysrcpPct)[0];
+    const topJsp = [...rows26].sort((a, b) => b.jspPct - a.jspPct)[0];
+
+    const header = isTe
+      ? "| జిల్లా | వెల్లడి | టీడీపీ % | వైఎస్ఆర్సీపీ % | జనసేన % | బీజేపీ % | ఇతరులు % |\n|---|---:|---:|---:|---:|---:|---:|"
+      : "| District | Declared | TDP % | YSRCP % | JSP % | BJP % | Others % |\n|---|---:|---:|---:|---:|---:|---:|";
+
+    const tableRows = rows26.map((r) =>
+      `| ${isTe ? r.nameTe : r.nameEn} | ${r.declared}/${r.total} | ${r.tdpPct.toFixed(1)}% | ${r.ysrcpPct.toFixed(1)}% | ${r.jspPct.toFixed(1)}% | ${r.bjpPct.toFixed(1)}% | ${r.othPct.toFixed(1)}% |`
+    );
+
+    const highlights = isTe
+      ? `- **టీడీపీ అత్యధికం:** ${topTdp.nameTe} (${topTdp.tdpPct.toFixed(1)}% · ${topTdp.tdp}/${topTdp.declared})\n` +
+        `- **వైఎస్ఆర్సీపీ అత్యధికం:** ${topYsrcp.nameTe} (${topYsrcp.ysrcpPct.toFixed(1)}% · ${topYsrcp.ysrcp}/${topYsrcp.declared})\n` +
+        `- **జనసేన అత్యధికం:** ${topJsp.nameTe} (${topJsp.jspPct.toFixed(1)}% · ${topJsp.jsp}/${topJsp.declared})`
+      : `- **Highest TDP %:** ${topTdp.nameEn} (**${topTdp.tdpPct.toFixed(1)}%** · ${topTdp.tdp}/${topTdp.declared})\n` +
+        `- **Highest YSRCP %:** ${topYsrcp.nameEn} (**${topYsrcp.ysrcpPct.toFixed(1)}%** · ${topYsrcp.ysrcp}/${topYsrcp.declared})\n` +
+        `- **Highest JSP %:** ${topJsp.nameEn} (**${topJsp.jspPct.toFixed(1)}%** · ${topJsp.jsp}/${topJsp.declared})`;
+
+    const text = isTe
+      ? `### జిల్లాల వారీగా పార్టీల శాతం — 2026 పంచాయతీ సర్పంచ్ (${phaseLabelTe})\n\n${highlights}\n\n${header}\n${tableRows.join("\n")}\n\n*గమనిక: మీడియా నివేదికల ఆధారంగా లెక్కించిన శాతాలు (ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
+      : `### District-Wise Party Percentages — 2026 AP Gram Panchayat Sarpanch (${phaseLabelEn})\n\n${highlights}\n\n${header}\n${tableRows.join("\n")}\n\n*Note: Percentages computed from declared media-reported Sarpanch results (ETV Bharat · apelectionresults.com). SEC declaration is final.*`;
+
+    return {
+      kind: "district_table",
+      text,
+      data: {
+        phase: phaseLabelEn,
+        districts: rows26.map((r) => ({
+          district: r.nameEn,
+          declared: r.declared,
+          total: r.total,
+          tdpPct: Number(r.tdpPct.toFixed(1)),
+          ysrcpPct: Number(r.ysrcpPct.toFixed(1)),
+          jspPct: Number(r.jspPct.toFixed(1)),
+          bjpPct: Number(r.bjpPct.toFixed(1)),
+          othPct: Number(r.othPct.toFixed(1)),
+        })),
+      },
+    };
+  }
 
   // 0. Check for a District-level Panchayat query FIRST (e.g. "అనంతపురం జిల్లా పంచాయతీ ఫలితాలు", "Guntur district sarpanch")
   const mentionsDistrict = /district|జిల్లా/i.test(query);
@@ -317,15 +425,15 @@ export async function searchGpForAI(
     }
   }
 
-  if (matchedDistrictSlug && (mentionsDistrict || searchStr === matchedDistrictSlug || searchStr === districtNames[matchedDistrictSlug]?.en.toLowerCase() || searchStr === districtNames[matchedDistrictSlug]?.te.toLowerCase())) {
+  if (matchedDistrictSlug && (mentionsDistrict || wantsPercentage || searchStr === matchedDistrictSlug || searchStr === districtNames[matchedDistrictSlug]?.en.toLowerCase() || searchStr === districtNames[matchedDistrictSlug]?.te.toLowerCase())) {
     const dPhases = feed.byDistrict[matchedDistrictSlug];
-    if (dPhases && dPhases[0].total > 0) {
-      const all = dPhases[0];
+    if (dPhases && dPhases[requestedPhase].total > 0) {
+      const all = dPhases[requestedPhase];
       const dist = districtNames[matchedDistrictSlug];
       const partySummary = Object.entries(all.byParty)
         .filter(([, n]) => (n ?? 0) > 0)
         .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
-        .map(([p, n]) => `**${p}**: ${n}`)
+        .map(([p, n]) => `**${p}**: ${n} (${pctOf(n ?? 0, all.declared)})`)
         .join(" · ");
       const phaseLines = ([1, 2, 3] as const)
         .filter((ph) => dPhases[ph].total > 0)
@@ -336,14 +444,14 @@ export async function searchGpForAI(
         );
 
       const text = isTe
-        ? `### ${dist.te} జిల్లా — 2026 గ్రామ పంచాయతీ సర్పంచ్ ఫలితాలు\n\n` +
+        ? `### ${dist.te} జిల్లా — 2026 గ్రామ పంచాయతీ సర్పంచ్ ఫలితాలు (${phaseLabelTe})\n\n` +
           `- **మొత్తం పంచాయతీలు:** ${all.total} | **ఫలితాలు వెల్లడి:** ${all.declared} (ఏకగ్రీవాలు: ${all.unopposed})\n` +
-          `- **పార్టీ మద్దతు లెక్క:** ${partySummary}\n\n` +
+          `- **పార్టీల వారీగా & శాతం:** ${partySummary}\n\n` +
           `**దశల వారీ వివరాలు:**\n${phaseLines.join("\n")}\n\n` +
           `*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
-        : `### ${dist.en} District — 2026 Gram Panchayat Sarpanch Results\n\n` +
+        : `### ${dist.en} District — 2026 Gram Panchayat Sarpanch Results (${phaseLabelEn})\n\n` +
           `- **Total Gram Panchayats:** ${all.total} | **Declared:** ${all.declared} (Unopposed: ${all.unopposed})\n` +
-          `- **Party-backed tally:** ${partySummary}\n\n` +
+          `- **Party-backed tally & share:** ${partySummary}\n\n` +
           `**Phase-wise Breakdown:**\n${phaseLines.join("\n")}\n\n` +
           `*Note: Unofficial media-reported party-backed figures (ETV Bharat · apelectionresults.com). SEC declaration is final.*`;
 
@@ -352,6 +460,7 @@ export async function searchGpForAI(
         text,
         data: {
           district: dist.en,
+          phase: phaseLabelEn,
           totalGps: all.total,
           declared: all.declared,
           unopposed: all.unopposed,
@@ -360,6 +469,36 @@ export async function searchGpForAI(
         },
       };
     }
+  }
+
+  // 0.5 Statewide 2026 Panchayat / Sarpanch summary or unopposed query (when no specific village/mandal named)
+  const wantsStatewideGp =
+    terms.length === 0 &&
+    /sarpanch|panchayat|unopposed|ekagreevam|phase\s*[123]|సర్పంచ్|పంచాయతీ|ఏకగ్రీవ|దశ|percent|శాతం/i.test(query);
+  if (wantsStatewideGp) {
+    const sw = feed.statewide[requestedPhase];
+    const partyLines = Object.entries(sw.byParty)
+      .filter(([, n]) => (n ?? 0) > 0)
+      .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+      .map(([p, n]) => `- **${p}:** ${n} (${pctOf(n ?? 0, sw.declared)})`);
+    const nda = (sw.byParty.TDP ?? 0) + (sw.byParty.JSP ?? 0) + (sw.byParty.BJP ?? 0);
+    const text = isTe
+      ? `### ఆంధ్రప్రదేశ్ 2026 పంచాయతీ సర్పంచ్ ఫలితాలు (${phaseLabelTe})\n\n` +
+        `- **మొత్తం పంచాయతీలు:** ${sw.total} | **వెల్లడి:** ${sw.declared} (${pctOf(sw.declared, sw.total)}) | **ఏకగ్రీవాలు:** ${sw.unopposed}\n` +
+        `- **కూటమి (NDA మొత్తం):** ${nda} (**${pctOf(nda, sw.declared)}**)\n\n` +
+        `${partyLines.join("\n")}\n\n` +
+        `*జిల్లాల వారీగా శాతాల కోసం "జిల్లాల వారీగా పార్టీల శాతం" అని అడగండి.*`
+      : `### Andhra Pradesh 2026 Gram Panchayat Sarpanch Summary (${phaseLabelEn})\n\n` +
+        `- **Total GPs:** ${sw.total} | **Declared:** ${sw.declared} (${pctOf(sw.declared, sw.total)}) | **Unopposed:** ${sw.unopposed}\n` +
+        `- **Kutami (NDA Combined):** ${nda} (**${pctOf(nda, sw.declared)}**)\n\n` +
+        `${partyLines.join("\n")}\n\n` +
+        `*Ask "district-wise party percentages" for a full 26-district percentage table.*`;
+
+    return {
+      kind: "statewide",
+      text,
+      data: { phase: phaseLabelEn, ...sw, ndaCombined: nda },
+    };
   }
 
   // 1. Check for a Mandal match (e.g. "galiveedu", "ichapuram", "kuppam")

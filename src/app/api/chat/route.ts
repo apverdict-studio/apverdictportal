@@ -156,17 +156,21 @@ export async function POST(req: Request) {
   // Always compute verified deterministic DB match + structured cards first (never fails!)
   const localReply = buildLocalAnalystReply(lastUserMsg.content, allRaces, lang);
 
-  // Also search all 13,208 live Gram Panchayats & 656 Mandals when no specific race matched
-  // or when the user is explicitly asking about a village/mandal/sarpanch/panchayat.
-  const asksPanchayat = /sarpanch|panchayat|village|mandal|సర్పంచ్|పంచాయతీ|గ్రామం|మండలం/i.test(
-    lastUserMsg.content
-  );
+  // Also search all 13,208 live Gram Panchayats, 656 Mandals & 26-District Percentages
+  const asksPanchayatOrAnalytics =
+    /sarpanch|panchayat|village|mandal|district[\s-]*wise|by\s+district|each\s+district|all\s+(26\s+)?districts|which\s+district|stronghold|percent|%|share|unopposed|ekagreevam|phase\s*[123]|సర్పంచ్|పంచాయతీ|గ్రామం|మండలం|జిల్లాల\s*వారీ|శాతం|వాటా|ఏకగ్రీవ|దశ/i.test(
+      lastUserMsg.content
+    );
   const gpMatch =
-    localReply.toolName === "none" || asksPanchayat
+    localReply.toolName === "none" || asksPanchayatOrAnalytics
       ? await searchGpForAI(lastUserMsg.content, lang, districtNames).catch(() => null)
       : null;
 
   const effectiveLocalText = gpMatch ? gpMatch.text : localReply.text;
+
+  // For full 26-district percentage tables, return the verified Markdown table directly
+  // so Gemini doesn't truncate or drop districts due to its 420-token limit.
+  const skipGemini = gpMatch?.kind === "district_table";
 
   // Build compact grounding payload for Gemini enhancement (if key is set)
   const groundingPayload = JSON.stringify({
@@ -182,12 +186,14 @@ export async function POST(req: Request) {
   });
 
   // Try Gemini with guaranteed error-catching BEFORE opening the stream
-  const geminiText = await enhanceWithGemini(
-    lastUserMsg.content,
-    lang,
-    groundingPayload,
-    sanitizedMessages
-  );
+  const geminiText = skipGemini
+    ? null
+    : await enhanceWithGemini(
+        lastUserMsg.content,
+        lang,
+        groundingPayload,
+        sanitizedMessages
+      );
 
   const finalText = geminiText || effectiveLocalText;
 

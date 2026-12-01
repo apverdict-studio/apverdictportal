@@ -85,9 +85,9 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openAI()}
-              className="hidden items-center gap-1.5 rounded-full border border-amber-500/40 bg-gradient-to-r from-amber-500/15 to-orange-500/15 px-3 py-1.5 text-xs font-bold text-amber-900 transition hover:from-amber-500/25 hover:to-orange-500/25 dark:text-amber-300 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-[#5D36FF] via-[#8A2BE2] to-[#C837AB] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-md shadow-purple-600/30 ring-1 ring-purple-400/40 transition hover:-translate-y-0.5 hover:brightness-110 sm:inline-flex"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 text-white" />
               <span>{isTe ? "AI విశ్లేషణ" : "Ask Verdict AI"}</span>
             </button>
 
