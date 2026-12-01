@@ -8,6 +8,7 @@
  */
 import { AC_META } from "@/data/general-elections.data";
 import { AC_MANDALS } from "@/data/ac-mandals.data";
+import { AC_CROSS_DISTRICT, AC_DISTRICT_2025, AC_MANDALS_EXTRA, AC_MANDALS_REMOVE } from "@/data/ac-mandals.fixes";
 import { generalElectionSlug } from "@/data/general-elections";
 import { getAllDistricts, getAllRaces, getWardSummaries } from "@/lib/db";
 import { mandalIdFromFeedKey } from "@/lib/unofficial/sources";
@@ -40,11 +41,49 @@ export const CONSTITUENCIES: ConstituencyRef[] = AC_META.map(([no, nameEn, nameT
   districtSlug,
 }));
 
+/** Our district slugs -> the results feed's district keys (the feed uses its own spellings for three). */
+const OUR_TO_FEED: Record<string, string> = { konaseema: "dr-b-r-ambedkar-konaseema", "ysr-kadapa": "kadapa", ananthapuramu: "anantapur" };
+const acFeedDistrict = (c: ConstituencyRef) => {
+  const d = AC_DISTRICT_2025[c.no] ?? c.districtSlug;
+  return OUR_TO_FEED[d] ?? d;
+};
+
+/**
+ * Mandal keys ("district/mandal") per constituency: the Wikipedia-built table plus verified additions
+ * (ac-mandals.fixes.ts), with mandal-name clashes removed. When several constituencies claim the same mandal
+ * key, the ones whose (2025) district is that mandal's district win; if none is, the one with the most
+ * mandals in that district wins. Mandals legitimately split between constituencies of one district keep all.
+ */
+const AC_KEYS: Map<number, string[]> = (() => {
+  const raw = new Map<number, string[]>(
+    CONSTITUENCIES.map((c) => [
+      c.no,
+      [...new Set([...(AC_MANDALS[c.no]?.[1] ?? []), ...(AC_MANDALS_EXTRA[c.no] ?? []), ...(AC_CROSS_DISTRICT[c.no] ?? [])])].filter(
+        (k) => !(AC_MANDALS_REMOVE[c.no] ?? []).includes(k)
+      ),
+    ])
+  );
+  const claimers = new Map<string, ConstituencyRef[]>();
+  for (const c of CONSTITUENCIES) for (const k of raw.get(c.no) ?? []) claimers.set(k, [...(claimers.get(k) ?? []), c]);
+  const inDistrict = (c: ConstituencyRef, d: string) => (raw.get(c.no) ?? []).filter((k) => k.startsWith(`${d}/`)).length;
+  const keep = (c: ConstituencyRef, k: string) => {
+    const cs = claimers.get(k) ?? [];
+    if (cs.length <= 1) return true;
+    const d = k.split("/")[0];
+    const home = cs.filter((x) => acFeedDistrict(x) === d);
+    if (home.length) return home.includes(c);
+    const best = Math.max(...cs.map((x) => inDistrict(x, d)));
+    return inDistrict(c, d) === best;
+  };
+  return new Map(CONSTITUENCIES.map((c) => [c.no, (raw.get(c.no) ?? []).filter((k) => keep(c, k))]));
+})();
+const acKeys = (no: number) => AC_KEYS.get(no) ?? [];
+
 /** mandal id → constituencies containing it (a split mandal belongs to more than one). */
 const MANDAL_TO_ACS = (() => {
   const m = new Map<string, ConstituencyRef[]>();
   for (const c of CONSTITUENCIES) {
-    for (const key of AC_MANDALS[c.no]?.[1] ?? []) {
+    for (const key of acKeys(c.no)) {
       const id = mandalIdFromFeedKey(key);
       if (!id) continue;
       m.set(id, [...(m.get(id) ?? []), c]);
@@ -96,7 +135,7 @@ export async function getMandalsForDistrict(districtSlug: string): Promise<Manda
 
 export async function getMandalsForConstituency(c: ConstituencyRef): Promise<{ mandals: MandalResult[]; towns: string[] }> {
   const all = mandalsFrom(await getWardSummaries());
-  const ids = new Set((AC_MANDALS[c.no]?.[1] ?? []).map(mandalIdFromFeedKey).filter(Boolean) as string[]);
+  const ids = new Set(acKeys(c.no).map(mandalIdFromFeedKey).filter(Boolean) as string[]);
   return {
     mandals: [...all.values()].filter((m) => ids.has(m.id)).sort((a, b) => a.nameEn.localeCompare(b.nameEn)),
     towns: AC_MANDALS[c.no]?.[2] ?? [],
@@ -124,8 +163,13 @@ export function buildSarpanchTree(summaries: WardSummary[]): SarpanchTreeDistric
     // are now in Annamayya). A constituency is listed here if it belongs to this district, or if at least two
     // of its mandals are in it — a single match is usually a mandal-name clash between districts.
     const inDistrict = (c: ConstituencyRef) =>
-      (AC_MANDALS[c.no]?.[1] ?? []).map(mandalIdFromFeedKey).filter((id) => id && known.has(id)).length;
-    const constituencies = CONSTITUENCIES.filter((c) => c.districtSlug === d.slug || inDistrict(c) >= 2)
+      acKeys(c.no).map(mandalIdFromFeedKey).filter((id) => id && known.has(id)).length;
+    const verifiedHere = (c: ConstituencyRef) =>
+      (AC_CROSS_DISTRICT[c.no] ?? []).some((k) => {
+        const id = mandalIdFromFeedKey(k);
+        return Boolean(id && known.has(id));
+      });
+    const constituencies = CONSTITUENCIES.filter((c) => c.districtSlug === d.slug || inDistrict(c) >= 2 || verifiedHere(c))
       .sort((a, b) => a.no - b.no)
       .map((c) => ({
         no: c.no,
@@ -134,7 +178,7 @@ export function buildSarpanchTree(summaries: WardSummary[]): SarpanchTreeDistric
         nameTe: c.nameTe,
         mandalIds: [
           ...new Set(
-            (AC_MANDALS[c.no]?.[1] ?? [])
+            acKeys(c.no)
               .map(mandalIdFromFeedKey)
               .filter((id): id is string => Boolean(id && known.has(id)))
           ),
