@@ -54,6 +54,7 @@ import { usePortal } from "@/components/PortalProvider";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
+import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
 import type { SarpanchTreeDistrict } from "@/types/election";
 import type { GpTallyBucket } from "@/lib/unofficial/gp-feed";
@@ -351,11 +352,50 @@ export function HomeClient({
     // Official results win; if none exist yet, fall back to a clearly labelled UNOFFICIAL tally.
     const official = deriveTally(base, scopeRaces, "official");
     if ((official.recordedCount ?? 0) > 0) return official;
+
+    // For 2026 Panchayat, prefer live 13,208-GP district summaries when available (covers all 3 phases including Phase 3 unopposed).
+    if (activeTab === "panchayat" && selectedYear === 2026 && Object.keys(gpDistrictSummaries.byDistrict).length > 0) {
+      let total = 0;
+      let declared = 0;
+      const partyTotals: Partial<Record<PartyCode, number>> = {};
+      for (const dPhases of Object.values(gpDistrictSummaries.byDistrict)) {
+        const b = dPhases[phaseFilter];
+        if (!b) continue;
+        total += b.total;
+        declared += b.declared;
+        for (const [p, n] of Object.entries(b.byParty) as Array<[PartyCode, number]>) {
+          partyTotals[p] = (partyTotals[p] ?? 0) + n;
+        }
+      }
+      if (declared > 0) {
+        const standings = (Object.entries(partyTotals) as Array<[PartyCode, number]>)
+          .filter(([, n]) => n > 0)
+          .sort((a, b) => b[1] - a[1])
+          .map(([party, won]) => ({
+            party,
+            won,
+            leading: 0,
+            voteShare: Math.round((won / declared) * 1000) / 10,
+            prevSeats: 0,
+          }));
+        return {
+          ...base,
+          totalSeats: total || base.totalSeats,
+          declaredSeats: declared,
+          majorityMark: Math.floor((total || base.totalSeats) / 2) + 1,
+          isUnofficial: true,
+          recordedCount: declared,
+          hasBaseline: false,
+          standings,
+        };
+      }
+    }
+
     const unofficial = scopeWardSummaries
       ? deriveTallyFromSummaries(base, scopeWardSummaries, { useTemplateTotal: activeTab !== "municipal" })
       : deriveTally(base, scopeRaces, "unofficial");
     return (unofficial.recordedCount ?? 0) > 0 ? unofficial : official;
-  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces, scopeWardSummaries]);
+  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces, scopeWardSummaries, gpDistrictSummaries]);
 
   // Per-district party lead for map / region chart / district grid — with an explicit basis label.
   const { districtLeads, leadBasis } = useMemo((): {
@@ -376,6 +416,30 @@ export function HomeClient({
         districtLeads: districtLeadsFromPanchayatSeed(districts),
         leadBasis: { en: "SAMPLE DATA — not real results", te: "నమూనా డేటా — నిజమైన ఫలితాలు కావు" },
       };
+    }
+    if (activeTab === "panchayat" && selectedYear === 2026 && Object.keys(gpDistrictSummaries.byDistrict).length > 0) {
+      const map: DistrictLeadMap = {};
+      let totalDeclared = 0;
+      for (const d of districts) {
+        const b = gpDistrictSummaries.byDistrict[d.slug]?.[phaseFilter];
+        const counted = b?.declared ?? 0;
+        totalDeclared += counted;
+        map[d.slug] = {
+          counted,
+          final: counted,
+          total: b?.total ?? d.panchayats,
+          counts: { ...(b?.byParty ?? {}) },
+        };
+      }
+      if (totalDeclared > 0) {
+        return {
+          districtLeads: map,
+          leadBasis: {
+            en: `UNOFFICIAL — ${formatNumber(totalDeclared)} party-backed Sarpanch results across 26 districts (ETV Bharat · apelectionresults.com)`,
+            te: `అనధికారికం — 26 జిల్లాల్లో ${formatNumber(totalDeclared)} సర్పంచ్ ఫలితాలు (వార్తా నివేదికలు · ETV Bharat / apelectionresults.com)`,
+          },
+        };
+      }
     }
     if (activeTally.isUnofficial && scopeWardSummaries) {
       const wards = activeTally.declaredSeats;
@@ -414,7 +478,7 @@ export function HomeClient({
             te: `అధికారికంగా ప్రకటించిన ${formatNumber(recorded)} ${selectedYear} ఫలితాల ఆధారంగా`,
           },
     };
-  }, [activeTab, selectedYear, districts, scopeRaces, sampleMode, activeTally, scopeWardSummaries]);
+  }, [activeTab, selectedYear, phaseFilter, districts, scopeRaces, sampleMode, activeTally, scopeWardSummaries, gpDistrictSummaries]);
 
   // The 26-district sarpanch grid is only useful when some district actually has results.
   const hasDistrictPanchayatData = useMemo(
@@ -1236,8 +1300,22 @@ export function HomeClient({
           </div>
         )}
 
+        {/* BROADCAST-GRADE PARTY SCOREBOARD CARDS */}
+        {standingsDisplay.length > 0 && (
+          <div className="mt-6">
+            <PartyScoreboardCards
+              rows={standingsDisplay}
+              totalSeats={activeTally.totalSeats}
+              declaredSeats={activeTally.declaredSeats}
+              activeTab={activeTab}
+              combineAlliance={combineAlliance}
+              isTe={isTe}
+            />
+          </div>
+        )}
+
         {/* STATEWIDE SCOREBOARD + HEMICYCLE */}
-        <section className="mt-6 grid gap-6 lg:grid-cols-12">
+        <section className="mt-4 grid gap-6 lg:grid-cols-12">
           {/* Left: Hemicycle Visualization */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-5">
             <div>
@@ -1549,11 +1627,12 @@ export function HomeClient({
             lang={lang}
             phase={phaseFilter}
             onPhaseChange={setPhaseFilter}
+            externalDistrict={districtFilter}
           />
         )}
 
-        {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (Panchayat / All Districts at a Glance!) */}
-        {activeTab === "panchayat" && selectedYear === 2026 && hasDistrictPanchayatData && (
+        {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (only in sample mode; live 2026 uses SarpanchExplorer above) */}
+        {activeTab === "panchayat" && selectedYear === 2026 && sampleMode && hasDistrictPanchayatData && (
           <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>

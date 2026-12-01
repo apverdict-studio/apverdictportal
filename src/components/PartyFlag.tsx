@@ -4,7 +4,7 @@ import type { PartyCode } from "@/types/election";
 
 interface Props {
   party: PartyCode;
-  size?: "xs" | "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
@@ -12,7 +12,8 @@ const SIZE_MAP = {
   xs: "h-3.5 w-5",
   sm: "h-4 w-6",
   md: "h-5 w-8",
-  lg: "h-6 w-9",
+  lg: "h-7 w-11",
+  xl: "h-10 w-16",
 };
 
 /**

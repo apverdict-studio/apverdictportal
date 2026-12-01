@@ -28,6 +28,7 @@ interface Props {
   lang: "te" | "en";
   phase: Phase;
   onPhaseChange: (p: Phase) => void;
+  externalDistrict?: string;
 }
 
 const PARTY_ORDER: PartyCode[] = ["TDP", "JSP", "BJP", "YSRCP", "INC", "CPM", "IND", "OTH"];
@@ -97,13 +98,23 @@ function Select({
   );
 }
 
-export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase, onPhaseChange }: Props) {
+export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase, onPhaseChange, externalDistrict }: Props) {
   const te = lang === "te";
   const [district, setDistrict] = useState("all");
   const [ac, setAc] = useState("all");
   const [mandal, setMandal] = useState("all");
   const [village, setVillage] = useState("all");
   const [villageQuery, setVillageQuery] = useState("");
+
+  // Sync when user taps a district tile on the AP Geo-Map above
+  useEffect(() => {
+    if (externalDistrict && externalDistrict !== "all") {
+      setDistrict(externalDistrict);
+      setAc("all");
+      setMandal("all");
+      setVillage("all");
+    }
+  }, [externalDistrict]);
 
   // On-demand edge-cached data from /api/sarpanch
   const [mandalTallies, setMandalTallies] = useState<Record<string, GpTallyBucket>>({});
