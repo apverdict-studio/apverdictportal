@@ -807,13 +807,13 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
                 <span>
                   {tab === "panchayat"
                     ? isTe
-                      ? "TSEC · ఈనాడు / ETV భారత్ పార్టీ-మద్దతు (డిసెం 2025)"
-                      : "TSEC & Media Party-Backed Tally (Dec 2025)"
+                      ? "TSEC & విశ్వసనీయ మీడియా మూలాలు (డిసెం 2025)"
+                      : "TSEC & Trusted Media Sources (Dec 2025)"
                     : tab === "municipal"
                     ? municipalMode === "ulb2026"
                       ? isTe
-                        ? "TSEC & మీడియా · ఫిబ్రవరి 2026 మున్సిపల్ ఫలితాలు"
-                        : "TSEC & Media · Feb 2026 Municipal Results"
+                        ? "TSEC & విశ్వసనీయ మీడియా మూలాలు · ఫిబ్రవరి 2026"
+                        : "TSEC & Trusted Media Sources · Feb 2026"
                       : isTe
                       ? "TSEC ధృవీకరించిన GHMC ఫలితాలు (2020)"
                       : "TSEC Certified GHMC Results (2020)"
@@ -943,8 +943,8 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-muted px-4 py-3 text-xs text-ink-muted">
               <span>
                 {isTe
-                  ? "మూలాలు: TSEC, ECI, ETV భారత్ & in-rolls (MIT):"
-                  : "Sources: TSEC, ECI, ETV Bharat & in-rolls open data (MIT):"}
+                  ? "మూలాలు: విశ్వసనీయ మీడియా మూలాలు & ఎన్నికల సంఘం (TSEC / ECI):"
+                  : "Sources: Trusted media sources & Election Commission (TSEC / ECI):"}
               </span>
               <div className="flex flex-wrap gap-3 font-bold">
                 <a
@@ -954,14 +954,6 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
                   className="inline-flex items-center gap-1 text-link hover:underline"
                 >
                   tsec.gov.in <ExternalLink className="h-3 w-3" />
-                </a>
-                <a
-                  href="https://www.etvbharat.com/te/telangana"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-link hover:underline"
-                >
-                  ETV Bharat TG <ExternalLink className="h-3 w-3" />
                 </a>
                 <a
                   href="https://results.eci.gov.in/"

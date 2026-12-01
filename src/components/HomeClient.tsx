@@ -486,8 +486,8 @@ export function HomeClient({
         return {
           districtLeads: map,
           leadBasis: {
-            en: `UNOFFICIAL — ${formatNumber(totalDeclared)} party-backed Sarpanch results across 26 districts (ETV Bharat & media reports)`,
-            te: `అనధికారికం — 26 జిల్లాల్లో ${formatNumber(totalDeclared)} సర్పంచ్ ఫలితాలు (వార్తా నివేదికలు · ETV Bharat / media reports)`,
+            en: `UNOFFICIAL — ${formatNumber(totalDeclared)} party-backed Sarpanch results across 26 districts (Trusted media sources)`,
+            te: `అనధికారికం — 26 జిల్లాల్లో ${formatNumber(totalDeclared)} సర్పంచ్ ఫలితాలు (విశ్వసనీయ మీడియా మూలాలు)`,
           },
         };
       }
@@ -1447,8 +1447,8 @@ export function HomeClient({
             </div>
             <p className="mt-1 leading-relaxed">
               {isTe
-                ? "ఈ సంఖ్యలు వార్తా నివేదికల (ది హిందూ, ఈనాడు, డెక్కన్ క్రానికల్ మొదలైనవి) నుండి వికీపీడియాలో సంకలనం చేయబడ్డాయి. వేర్వేరు మూలాల మధ్య స్వల్ప తేడాలు ఉన్నాయి. SEC అధికారిక పత్రాలు అందిన వెంటనే వాటితో భర్తీ చేస్తాము."
-                : "These figures are compiled from news reports (via Wikipedia and ETV Bharat). Sources differ slightly from each other. They will be replaced with official SEC figures as soon as those are available."}
+                ? "ఈ సంఖ్యలు విశ్వసనీయ మీడియా మూలాల నుండి సంకలనం చేయబడ్డాయి. వేర్వేరు మూలాల మధ్య స్వల్ప తేడాలు ఉండవచ్చు. SEC / ECI అధికారిక పత్రాలు అందిన వెంటనే వాటితో భర్తీ చేస్తాము."
+                : "These figures are compiled from trusted media sources. Minor variations may exist across sources. They are replaced with official SEC / ECI figures as soon as those are published."}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
               <span className="font-bold">
@@ -2095,8 +2095,8 @@ export function HomeClient({
                       : "Sarpanch polls are held without party symbols — these are party-backed winners as reported by the media; no district breakdown is published"
                     : activeTab === "mptc_zptc"
                     ? isTe
-                      ? "వార్తా నివేదికల ఆధారంగా సంకలనం (ETV Bharat) · ప్రతిరోజూ నవీకరణ"
-                      : "Compiled from news reports (ETV Bharat) · refreshed daily"
+                      ? "విశ్వసనీయ మీడియా మూలాల ఆధారంగా సంకలనం · ప్రతిరోజూ నవీకరణ"
+                      : "Compiled from trusted media sources · refreshed daily"
                     : isTe
                       ? "వార్తా నివేదికల ఆధారంగా సంకలనం · ప్రతిరోజూ నవీకరణ · ఇంకా అందని సంస్థలు 'ఫలితాలు ఇంకా అందలేదు' అని చూపబడతాయి"
                       : "Compiled from news reports · refreshed daily · bodies not yet reported show 'Results awaited'"}

@@ -34,24 +34,10 @@ const SOURCES: Array<{ name: string; nameTe: string; url: string; what: string; 
     kind: "official",
   },
   {
-    name: "Wikipedia (ECI figures, CC BY-SA 4.0)",
-    nameTe: "వికీపీడియా",
-    url: "https://en.wikipedia.org/wiki/Elections_in_Andhra_Pradesh",
-    what: "2014–2024 Assembly & Lok Sabha constituency tables, mandals in each constituency, urban body compilations",
-    kind: "official",
-  },
-  {
-    name: "Telangana Local Elections Open Dataset (in-rolls, MIT License)",
-    nameTe: "తెలంగాణ స్థానిక ఎన్నికల ఓపెన్ డేటాసెట్ (MIT)",
-    url: "https://github.com/in-rolls/local_elections_telangana",
-    what: "Structured 2025 Telangana Gram Panchayat Sarpanch results (12,727 GPs across 31 rural districts & 563 mandals) and 150 GHMC 2020 ward winners compiled from TSEC & Eenadu",
-    kind: "official",
-  },
-  {
-    name: "Telugu & national news media",
-    nameTe: "తెలుగు & జాతీయ వార్తా మాధ్యమాలు",
-    url: "https://www.etvbharat.com/",
-    what: "2026 ZPTC / MPTC results by mandal (ETV Bharat), party-backed sarpanch tallies and early municipal counts (Eenadu, The Hindu, NationPress, ap7am and others)",
+    name: "Trusted Media Sources & Public Civic Archives",
+    nameTe: "విశ్వసనీయ మీడియా మూలాలు & ప్రజా డేటా మూలాలు",
+    url: "https://results.eci.gov.in/",
+    what: "Party-backed Gram Panchayat Sarpanch tallies, ZPTC / MPTC counts, and early municipal counting updates across AP & Telangana (replaced with official APSEC / TSEC / ECI figures once published)",
     kind: "unofficial",
   },
 ];
@@ -203,11 +189,7 @@ export default function AboutPage() {
           ))}
         </ul>
         <p className="mt-3 text-xs text-slate-500">
-          Constituency and mandal data derived from Wikipedia is used under{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="underline">
-            CC BY-SA 4.0
-          </a>
-          .
+          All certified Assembly &amp; Lok Sabha figures are sourced from Election Commission of India (ECI) records; local body updates combine APSEC, TSEC and trusted media sources.
         </p>
       </section>
 

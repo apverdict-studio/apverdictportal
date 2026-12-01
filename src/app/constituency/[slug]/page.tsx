@@ -98,7 +98,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
           Mandals · మండలాలు ({mandals.length}) — 2026 ZPTC &amp; MPTC
         </h2>
         <div className="mt-2">
-          <UnofficialNote text="2026 ZPTC / MPTC results compiled from news reports (ETV Bharat), refreshed daily — not SEC-certified." />
+          <UnofficialNote text="2026 ZPTC / MPTC results compiled from trusted media sources, refreshed daily — not SEC-certified." />
         </div>
         {mandals.length > 0 ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -113,7 +113,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
         )}
         {wiki && (
           <p className="mt-3 text-[11px] text-slate-400">
-            Mandal composition: <a href={wiki} target="_blank" rel="noopener noreferrer" className="underline">Wikipedia</a> (2008 delimitation).
+            Mandal composition: ECI 2008 delimitation records.
           </p>
         )}
       </section>

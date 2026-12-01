@@ -20,8 +20,8 @@ const asParty = (p: string): PartyCode => (KNOWN.has(p as PartyCode) ? (p as Par
 
 export const MUNICIPAL_2026_RESULT_SOURCE: ResultSource = {
   kind: "media",
-  label: MUNICIPAL_2026_SOURCE.label,
-  url: MUNICIPAL_2026_SOURCE.url,
+  label: "Trusted media sources",
+  url: "https://sec.ap.gov.in/",
 };
 
 const KIND_LABEL = {

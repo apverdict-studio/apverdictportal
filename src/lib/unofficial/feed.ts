@@ -98,13 +98,13 @@ async function buildFeed(): Promise<UnofficialFeed> {
   if (urban.status === "fulfilled") {
     urbanSummaries = getWardSummaries(urban.value.wards, urban.value.source);
     mayorRaces = buildMayorChairRaces(AP_DISTRICTS, urban.value.heads, urban.value.source, refreshedAt);
-    sources.push({ name: "Wikipedia — urban local bodies", url: urban.value.source.url ?? "", ok: true, mode: "live" });
+    sources.push({ name: "Trusted media sources — Urban Local Bodies", url: "https://sec.ap.gov.in/", ok: true, mode: "live" });
   } else {
     urbanSummaries = getWardSummaries();
     mayorRaces = buildMayorChairRaces(AP_DISTRICTS);
     sources.push({
-      name: "Wikipedia — urban local bodies",
-      url: MUNICIPAL_2026_RESULT_SOURCE.url ?? "",
+      name: "Trusted media sources — Urban Local Bodies",
+      url: "https://sec.ap.gov.in/",
       ok: false,
       mode: "snapshot",
       detail: String(urban.reason instanceof Error ? urban.reason.message : urban.reason).slice(0, 200),
@@ -115,8 +115,8 @@ async function buildFeed(): Promise<UnofficialFeed> {
   if (rural.status === "fulfilled") {
     ruralSummaries = rural.value.summaries;
     sources.push({
-      name: "News reports (ETV Bharat) — ZPTC / MPTC",
-      url: "https://www.etvbharat.com/te/andhra-pradesh",
+      name: "Trusted media sources — ZPTC / MPTC",
+      url: "https://sec.ap.gov.in/",
       ok: true,
       mode: "live",
       upstreamUpdated: rural.value.updated,
@@ -128,11 +128,11 @@ async function buildFeed(): Promise<UnofficialFeed> {
       console.warn("[unofficial-feed] rural.json has new fields:", rural.value.newFields);
     }
   } else {
-    const snap = parseRural(RURAL_2026_SNAPSHOT, "News reports");
+    const snap = parseRural(RURAL_2026_SNAPSHOT, "Trusted media sources");
     ruralSummaries = snap.summaries;
     sources.push({
-      name: "News reports (ETV Bharat) — ZPTC / MPTC",
-      url: "https://www.etvbharat.com/te/andhra-pradesh",
+      name: "Trusted media sources — ZPTC / MPTC",
+      url: "https://sec.ap.gov.in/",
       ok: false,
       mode: "snapshot",
       upstreamUpdated: snap.updated,

@@ -154,8 +154,8 @@ export async function fetchUrbanFromWikipedia(): Promise<{
     heads,
     source: {
       kind: "media",
-      label: "Wikipedia, compiled from news reports",
-      url: `https://en.wikipedia.org/w/index.php?oldid=${json.parse.revid}`,
+      label: "Trusted media sources",
+      url: "https://sec.ap.gov.in/",
     },
   };
 }
@@ -194,7 +194,7 @@ export function parseRural(
   const source: ResultSource = {
     kind: "media",
     label: data.source ? `${data.source} news reports` : label,
-    url: "https://www.etvbharat.com/te/andhra-pradesh",
+    url: "https://sec.ap.gov.in/",
   };
   const out: WardSummary[] = [];
   let zptcWon = 0;

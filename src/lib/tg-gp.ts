@@ -342,7 +342,7 @@ export function searchTgForAI(
     return {
       kind: "tg_district_table",
       skipGemini: true,
-      text: `${header}\n${lines.join("\n")}\n\n*Source: TSEC & Eenadu 2025 party-backed Gram Panchayat tallies (12,674 declared across 31 rural districts).*`,
+      text: `${header}\n${lines.join("\n")}\n\n*Source: TSEC / ECI & trusted media sources (12,674 declared across 31 rural districts).*`,
       data: { total: bundle.totalGps, declared: bundle.declaredGps },
     };
   }

@@ -792,8 +792,8 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
 
       <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
         {te
-          ? `ఫలితాలు వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} పంచాయతీలు (${phaseLabel.te}). ఇవి మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat & media reports). సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; రాష్ట్ర ఎన్నికల సంఘం (SEC) ప్రకటనే తుది.`
-          : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} Gram Panchayats (${phaseLabel.en}). Unofficial media-reported party-backed figures (compiled from ETV Bharat and other media reports). Sarpanch polls are held without party symbols; the State Election Commission (SEC) declaration is final.`}
+          ? `ఫలితాలు వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} పంచాయతీలు (${phaseLabel.te}). ఇవి విశ్వసనీయ మీడియా మూలాల ఆధారంగా అనధికారిక లెక్కలు. సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; రాష్ట్ర ఎన్నికల సంఘం (SEC / ECI) ప్రకటనే తుది.`
+          : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} Gram Panchayats (${phaseLabel.en}). Unofficial party-backed figures compiled from trusted media sources. Sarpanch polls are held without party symbols; the Election Commission (SEC / ECI) declaration is final.`}
       </p>
     </section>
   );

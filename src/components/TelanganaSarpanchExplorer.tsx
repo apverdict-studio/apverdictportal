@@ -882,8 +882,8 @@ export function TelanganaSarpanchExplorer({
 
       <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
         {te
-          ? `ఫలితాలు వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} పంచాయతీలు (${phaseLabel.te}). విజేతల వివరాలు తెలంగాణ రాష్ట్ర ఎన్నికల సంఘం (TSEC) నుండి, పార్టీ-మద్దతు వివరాలు ETV Bharat / Eenadu (రామోజీ గ్రూప్) నివేదికల నుండి సేకరించబడ్డాయి. సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; TSEC ప్రకటనే తుది.`
-          : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} Gram Panchayats (${phaseLabel.en}). Official Sarpanch winner records from Telangana SEC (TSEC) paired strictly with ETV Bharat / Eenadu (Ramoji Group) party-backed reports. Sarpanch polls are held without official party symbols; the TSEC declaration is final.`}
+          ? `ఫలితాలు వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} పంచాయతీలు (${phaseLabel.te}). విజేతల వివరాలు ఎన్నికల సంఘం (TSEC / ECI) మరియు విశ్వసనీయ మీడియా మూలాల నుండి సంకలనం చేయబడ్డాయి. సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; TSEC ప్రకటనే తుది.`
+          : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} Gram Panchayats (${phaseLabel.en}). Compiled from Telangana SEC (TSEC / ECI) records and trusted media sources. Sarpanch polls are held without official party symbols; the TSEC declaration is final.`}
       </p>
     </section>
   );
