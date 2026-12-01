@@ -35,9 +35,9 @@ const OFFICIAL_LINKS = [
     te: "ఆంధ్రప్రదేశ్ రాష్ట్ర ఎన్నికల సంఘం (APSEC)",
   },
   {
-    href: "https://sec-ems.ap.gov.in/",
-    en: "APSEC Election Management Portal",
-    te: "APSEC ఎలక్షన్ మేనేజ్‌మెంట్ పోర్టల్",
+    href: "https://tsec.gov.in/",
+    en: "Telangana State Election Commission (TSEC)",
+    te: "తెలంగాణ రాష్ట్ర ఎన్నికల సంఘం (TSEC)",
   },
   {
     href: "https://results.eci.gov.in/",
@@ -51,15 +51,15 @@ export function SiteFooter() {
   const isTe = lang === "te";
 
   const shareText = isTe
-    ? "ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాలు — పంచాయతీ నుండి పార్లమెంట్ వరకు ఒకే చోట, తెలుగులో: https://apverdictportal.vercel.app"
-    : "Andhra Pradesh Election Results — Panchayat to Parliament in one place: https://apverdictportal.vercel.app";
+    ? "తెలుగు ఎన్నికల ఫలితాలు (ఆంధ్రప్రదేశ్ & తెలంగాణ) — పంచాయతీ నుండి పార్లమెంట్ వరకు ఒకే చోట: https://teluguelectionresults.com"
+    : "TeluguElectionResults.com — Andhra Pradesh & Telangana Election Results in one place: https://teluguelectionresults.com";
 
   const stats = [
-    { value: "26", en: "Districts", te: "జిల్లాలు" },
-    { value: "656", en: "Mandals", te: "మండలాలు" },
-    { value: "13,208", en: "Panchayats", te: "పంచాయతీలు" },
-    { value: "175", en: "Assembly", te: "అసెంబ్లీ" },
-    { value: "25", en: "Lok Sabha", te: "లోక్‌సభ" },
+    { value: "59", en: "Districts (26 AP + 33 TG)", te: "జిల్లాలు (26 ఏపీ + 33 తెలం)" },
+    { value: "13,208", en: "AP Panchayats", te: "ఏపీ పంచాయతీలు" },
+    { value: "294", en: "Assembly (175 AP + 119 TG)", te: "అసెంబ్లీ స్థానాలు" },
+    { value: "42", en: "Lok Sabha (25 AP + 17 TG)", te: "లోక్‌సభ స్థానాలు" },
+    { value: "150", en: "GHMC Wards (TG)", te: "GHMC వార్డులు (తెలం)" },
   ];
 
   return (
@@ -91,25 +91,25 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm ring-1 ring-white/20">
-                <span className="text-sm font-black tracking-tight">AP</span>
+                <span className="text-sm font-black tracking-tight">TE</span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-lg font-black tracking-tight text-[#121a2e] dark:text-white">APVerdict</span>
+                  <span className="text-base font-black tracking-tight text-[#121a2e] dark:text-white">TeluguElectionResults</span>
                   <span className="rounded-full bg-[#0070f2]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0064d9] dark:bg-[#4da6ff]/15 dark:text-[#4da6ff]">
                     .com
                   </span>
                 </div>
                 <div className="font-telugu text-xs font-semibold text-[#6b7489] dark:text-[#7f8ba3]">
-                  ప్రజాతీర్పు · {isTe ? "పంచాయతీ నుండి పార్లమెంట్ వరకు" : "Panchayat to Parliament"}
+                  ప్రజాతీర్పు · {isTe ? "ఆంధ్రప్రదేశ్ & తెలంగాణ ఫలితాలు" : "AP & Telangana Results"}
                 </div>
               </div>
             </Link>
 
             <p className="mt-4 text-xs leading-relaxed text-[#434f68] dark:text-[#b2bdd2]">
               {isTe
-                ? "100% స్వతంత్ర & నిష్పక్షపాత ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాల పోర్టల్. గ్రామ పంచాయతీ సర్పంచ్, మున్సిపల్, ఎంపీటీసీ/జెడ్పీటీసీ, అసెంబ్లీ & లోక్‌సభ ఫలితాలను తెలుగు మరియు ఇంగ్లీష్‌లో వేగంగా చూడండి."
-                : "100% independent, non-partisan Andhra Pradesh election results portal — covering Gram Panchayat Sarpanch, Municipal, MPTC/ZPTC, Assembly (175) and Lok Sabha (25) elections in Telugu and English."}
+                ? "100% స్వతంత్ర & నిష్పక్షపాత తెలుగు ఎన్నికల ఫలితాల పోర్టల్ (ఆంధ్రప్రదేశ్ & తెలంగాణ). పంచాయతీ సర్పంచ్, మున్సిపల్, GHMC, ఎంపీటీసీ/జెడ్పీటీసీ, అసెంబ్లీ & లోక్‌సభ ఫలితాలను తెలుగు మరియు ఇంగ్లీష్‌లో వేగంగా చూడండి."
+                : "100% independent, non-partisan Telugu election results portal for Andhra Pradesh & Telangana — covering Gram Panchayat Sarpanch, Municipal, GHMC, MPTC/ZPTC, Assembly (294) and Lok Sabha (42) elections in Telugu and English."}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
@@ -118,7 +118,7 @@ export function SiteFooter() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-500"
               >
                 <Heart className="h-3.5 w-3.5 fill-white text-white" />
-                <span>{isTe ? "మద్దతు ఇవ్వండి (UPI)" : "Support APVerdict (UPI)"}</span>
+                <span>{isTe ? "మద్దతు ఇవ్వండి (UPI)" : "Support Portal (UPI)"}</span>
               </Link>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
@@ -140,12 +140,17 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5 text-xs font-semibold">
               <li>
                 <Link href="/" className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]">
-                  {isTe ? "లైవ్ ఫలితాలు & స్కోర్‌బోర్డ్" : "Live Results & Scoreboard"}
+                  {isTe ? "ఏపీ లైవ్ ఫలితాలు" : "Andhra Pradesh Live"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/telangana" className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]">
+                  {isTe ? "తెలంగాణ ఫలితాలు (33 జిల్లాలు)" : "Telangana Results (33 Districts)"}
                 </Link>
               </li>
               <li>
                 <Link href="/districts" className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]">
-                  {isTe ? "అన్ని 26 జిల్లాల డైరెక్టరీ" : "All 26 Districts Directory"}
+                  {isTe ? "ఏపీ 26 జిల్లాల డైరెక్టరీ" : "AP 26 Districts Directory"}
                 </Link>
               </li>
               <li>
@@ -254,7 +259,7 @@ export function SiteFooter() {
               {isTe ? "నిబంధనలు" : "Terms"}
             </Link>
             <span>·</span>
-            <span className="text-[#6b7489] dark:text-[#7f8ba3]">© 2026 APVerdict · ప్రజాతీర్పు</span>
+            <span className="text-[#6b7489] dark:text-[#7f8ba3]">© 2026 TeluguElectionResults.com · ప్రజాతీర్పు</span>
           </div>
         </div>
       </div>

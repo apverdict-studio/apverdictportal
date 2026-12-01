@@ -330,19 +330,19 @@ export function AnalyticsSuite({
         key: "North Andhra",
         te: "ఉత్తరాంధ్ర (6 జిల్లాలు)",
         total: 0,
-        counts: { TDP: 0, YSRCP: 0, JSP: 0, BJP: 0, INC: 0, CPM: 0, IND: 0, OTH: 0 },
+        counts: { TDP: 0, YSRCP: 0, JSP: 0, BJP: 0, INC: 0, BRS: 0, AIMIM: 0, CPI: 0, CPM: 0, IND: 0, OTH: 0 },
       },
       {
         key: "Coastal Andhra",
         te: "కోస్తా ఆంధ్ర (12 జిల్లాలు)",
         total: 0,
-        counts: { TDP: 0, YSRCP: 0, JSP: 0, BJP: 0, INC: 0, CPM: 0, IND: 0, OTH: 0 },
+        counts: { TDP: 0, YSRCP: 0, JSP: 0, BJP: 0, INC: 0, BRS: 0, AIMIM: 0, CPI: 0, CPM: 0, IND: 0, OTH: 0 },
       },
       {
         key: "Rayalaseema",
         te: "రాయలసీమ (8 జిల్లాలు)",
         total: 0,
-        counts: { TDP: 0, YSRCP: 0, JSP: 0, BJP: 0, INC: 0, CPM: 0, IND: 0, OTH: 0 },
+        counts: { TDP: 0, YSRCP: 0, JSP: 0, BJP: 0, INC: 0, BRS: 0, AIMIM: 0, CPI: 0, CPM: 0, IND: 0, OTH: 0 },
       },
     ];
 

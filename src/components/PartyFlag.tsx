@@ -150,6 +150,41 @@ export function PartyFlag({ party, size = "sm", className = "" }: Props) {
         </svg>
       );
 
+    case "BRS":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="BRS Flag" role="img">
+          <rect width="36" height="24" fill="#E91E63" />
+          {/* Clean white car silhouette emblem */}
+          <path
+            d="M8.5 14.5 L11 10.2 L22.5 10.2 L26.5 13.2 L28.5 14.5 L28.5 16.5 L7.5 16.5 L7.5 14.5 Z"
+            fill="#FFFFFF"
+          />
+          <circle cx="12.5" cy="17" r="2.2" fill="#880E4F" stroke="#FFFFFF" strokeWidth="1" />
+          <circle cx="24" cy="17" r="2.2" fill="#880E4F" stroke="#FFFFFF" strokeWidth="1" />
+        </svg>
+      );
+
+    case "AIMIM":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="AIMIM Flag" role="img">
+          <rect width="36" height="24" fill="#006A4E" />
+          {/* Clean white kite emblem */}
+          <polygon points="18,4.5 25,11.5 18,18.5 11,11.5" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
+          <line x1="18" y1="4.5" x2="18" y2="18.5" stroke="#FFFFFF" strokeWidth="1.2" />
+          <line x1="11" y1="11.5" x2="25" y2="11.5" stroke="#FFFFFF" strokeWidth="1.2" />
+          <path d="M18 18.5 L16 21 L20 21 Z" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case "CPI":
+      return (
+        <svg viewBox="0 0 36 24" className={cls} aria-label="CPI Flag" role="img">
+          <rect width="36" height="24" fill="#DC2626" />
+          <circle cx="18" cy="12" r="5" fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
+          <path d="M15 15 L21 9" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+
     case "IND":
     default:
       return (

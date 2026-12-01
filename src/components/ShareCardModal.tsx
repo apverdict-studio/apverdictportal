@@ -26,7 +26,7 @@ export function ShareCardModal({ race, onClose }: Props) {
   const shareUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/result/${race.slug}`
-      : `https://apverdict.com/result/${race.slug}`;
+      : `https://teluguelectionresults.com/result/${race.slug}`;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -55,20 +55,20 @@ export function ShareCardModal({ race, onClose }: Props) {
     ctx.fillRect(0, 0, W, H);
 
     // Header badge
-    ctx.fillStyle = "#f59e0b";
+    ctx.fillStyle = "#0070f2";
     ctx.beginPath();
     ctx.roundRect(64, 60, 74, 74, 18);
     ctx.fill();
-    ctx.fillStyle = "#070b14";
+    ctx.fillStyle = "#ffffff";
     ctx.font = "900 34px system-ui, sans-serif";
-    ctx.fillText("AP", 78, 109);
+    ctx.fillText("TE", 78, 109);
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "800 36px system-ui, sans-serif";
-    ctx.fillText("APVerdict.com", 156, 98);
+    ctx.font = "800 34px system-ui, sans-serif";
+    ctx.fillText("TeluguElectionResults.com", 156, 98);
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 22px system-ui, sans-serif";
-    ctx.fillText("ప్రజాతీర్పు · Independent AP Election Portal", 156, 130);
+    ctx.fillText("ప్రజాతీర్పు · AP & Telangana Election Portal", 156, 130);
 
     // Category pill
     const typeText = `${ELECTION_TYPE_LABELS[race.type].en.toUpperCase()} · ${race.year}`;
@@ -170,9 +170,9 @@ export function ShareCardModal({ race, onClose }: Props) {
       1018
     );
 
-    ctx.fillStyle = "#f59e0b";
-    ctx.font = "800 24px system-ui, sans-serif";
-    const wm = "APVerdict.com";
+    ctx.fillStyle = "#4da6ff";
+    ctx.font = "800 22px system-ui, sans-serif";
+    const wm = "TeluguElectionResults.com";
     ctx.fillText(wm, W - 64 - ctx.measureText(wm).width, 1018);
 
     if (race.isSampleData) {
@@ -192,15 +192,15 @@ export function ShareCardModal({ race, onClose }: Props) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement("a");
-    link.download = `apverdict-${race.slug}.png`;
+    link.download = `teluguelectionresults-${race.slug}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
 
   const handleWhatsApp = () => {
     const headline = isTe
-      ? `🗳️ ${race.titleTe} ఫలితం (${race.year}): ${leader?.nameTe} (${PARTIES[leader?.party ?? "OTH"].shortTe}) +${formatNumber(margin)} ఓట్ల మెజారిటీ! పూర్తి వివరాలు APVerdict.com లో చూడండి:`
-      : `🗳️ ${race.titleEn} (${race.year}): ${leader?.nameEn} (${leaderParty.shortEn}) by +${formatNumber(margin)} votes! Full details on APVerdict.com:`;
+      ? `🗳️ ${race.titleTe} ఫలితం (${race.year}): ${leader?.nameTe} (${PARTIES[leader?.party ?? "OTH"].shortTe}) +${formatNumber(margin)} ఓట్ల మెజారిటీ! పూర్తి వివరాలు TeluguElectionResults.com లో చూడండి:`
+      : `🗳️ ${race.titleEn} (${race.year}): ${leader?.nameEn} (${leaderParty.shortEn}) by +${formatNumber(margin)} votes! Full details on TeluguElectionResults.com:`;
     window.open(
       `https://wa.me/?text=${encodeURIComponent(`${headline} ${shareUrl}`)}`,
       "_blank",

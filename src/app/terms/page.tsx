@@ -3,13 +3,13 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of Use · వినియోగ నిబంధనలు",
-  description: "Terms of use, civic neutrality pledge, and election data disclaimers for APVerdict.",
+  description: "Terms of use, civic neutrality pledge, and election data disclaimers for TeluguElectionResults.com.",
 };
 
 export default function TermsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+      <span className="text-xs font-bold uppercase tracking-wider text-[#0070f2] dark:text-[#4da6ff]">
         Legal · వినియోగ నిబంధనలు
       </span>
       <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
@@ -21,9 +21,9 @@ export default function TermsPage() {
         <section>
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">1. Independent Public Information Portal</h2>
           <p className="mt-1.5">
-            APVerdict (ప్రజాతీర్పు) is an independent, non-partisan civic election data portal. It is not affiliated
+            TeluguElectionResults.com (ప్రజాతీర్పు) is an independent, non-partisan civic election data portal for Andhra Pradesh and Telangana. It is not affiliated
             with, endorsed by, or funded by any political party, candidate, or government authority including the
-            Andhra Pradesh State Election Commission (APSEC) or the Election Commission of India (ECI).
+            Andhra Pradesh State Election Commission (APSEC), Telangana State Election Commission (TSEC), or the Election Commission of India (ECI).
           </p>
         </section>
 
@@ -31,7 +31,7 @@ export default function TermsPage() {
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">2. Official vs. Media-Reported Figures</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>
-              <strong>Assembly &amp; Lok Sabha (2014, 2019, 2024):</strong> Compiled from certified Election Commission
+              <strong>AP &amp; Telangana Assembly &amp; Lok Sabha (2014–2024):</strong> Compiled from certified Election Commission
               of India (ECI) results.
             </li>
             <li>
@@ -41,7 +41,7 @@ export default function TermsPage() {
             </li>
             <li>
               <strong>Finality:</strong> The official certificate issued by the Returning Officer and official bulletins
-              published by APSEC (<code>sec.ap.gov.in</code>) or ECI (<code>results.eci.gov.in</code>) are always final
+              published by APSEC (<code>sec.ap.gov.in</code>), TSEC (<code>tsec.gov.in</code>), or ECI (<code>results.eci.gov.in</code>) are always final
               and authoritative.
             </li>
           </ul>
@@ -57,7 +57,7 @@ export default function TermsPage() {
               href="https://x.com/rangasayz"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-amber-700 underline dark:text-amber-400"
+              className="font-semibold text-[#0070f2] underline dark:text-[#4da6ff]"
             >
               @rangasayz on X
             </a>
@@ -69,14 +69,14 @@ export default function TermsPage() {
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white">4. Acceptable Use</h2>
           <p className="mt-1.5">
             You are welcome to share links, village results, and downloaded map/WhatsApp cards with attribution to
-            APVerdict. Automated bulk scraping of our API endpoints or attempts to disrupt service availability are
+            TeluguElectionResults.com. Automated bulk scraping of our API endpoints or attempts to disrupt service availability are
             prohibited.
           </p>
         </section>
       </div>
 
       <div className="mt-10 flex gap-3">
-        <Link href="/" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white dark:bg-[#F5C400] dark:text-slate-950">
+        <Link href="/" className="rounded-xl bg-[#0070f2] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0058c4]">
           ← Back to results
         </Link>
         <Link href="/privacy" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">

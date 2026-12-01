@@ -5,18 +5,18 @@ import { Heart, ShieldCheck, Smartphone, CreditCard, Share2, AtSign } from "luci
 import { CopyUpiButton } from "@/components/CopyUpiButton";
 
 export const metadata: Metadata = {
-  title: "Support APVerdict · మద్దతు ఇవ్వండి",
-  description: "Help keep APVerdict free, fast and independent — pay by UPI (PhonePe, Google Pay, Paytm, BHIM) or card.",
+  title: "Support TeluguElectionResults.com · మద్దతు ఇవ్వండి",
+  description: "Help keep TeluguElectionResults.com free, fast and independent for AP & Telangana — pay by UPI (PhonePe, Google Pay, Paytm, BHIM) or card.",
 };
 
 /**
  * Configure in Vercel → Environment Variables (then redeploy):
  *   NEXT_PUBLIC_UPI_ID       your UPI ID, e.g. yourname@okhdfcbank   (required for UPI + QR)
- *   NEXT_PUBLIC_UPI_NAME     payee name shown in UPI apps (default "APVerdict")
+ *   NEXT_PUBLIC_UPI_NAME     payee name shown in UPI apps (default "TeluguElectionResults")
  *   NEXT_PUBLIC_SUPPORT_URL  optional https payment page for cards / net banking (e.g. Razorpay Payment Page)
  */
 const UPI_ID = (process.env.NEXT_PUBLIC_UPI_ID ?? "").trim();
-const UPI_NAME = (process.env.NEXT_PUBLIC_UPI_NAME ?? "APVerdict").trim();
+const UPI_NAME = (process.env.NEXT_PUBLIC_UPI_NAME ?? "TeluguElectionResults").trim();
 const SUPPORT_URL = (process.env.NEXT_PUBLIC_SUPPORT_URL ?? "").trim();
 const X_URL = "https://x.com/rangasayz";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://apverdictportal.vercel.app";
@@ -32,24 +32,24 @@ const validUrl = (() => {
 })();
 
 export default async function SupportPage() {
-  const upiLink = `upi://pay?${new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, cu: "INR", tn: "Support APVerdict" })}`;
+  const upiLink = `upi://pay?${new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, cu: "INR", tn: "Support TeluguElectionResults" })}`;
   const qrSvg = validUpi
     ? await QRCode.toString(upiLink, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0f172a", light: "#ffffff" } })
     : null;
-  const shareText = `ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాలు — ఒకే చోట, తెలుగులో · Andhra Pradesh election results: ${SITE}`;
+  const shareText = `ఆంధ్రప్రదేశ్ & తెలంగాణ ఎన్నికల ఫలితాలు — ఒకే చోట, తెలుగులో · Telugu Election Results: ${SITE}`;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Support · మద్దతు</span>
+      <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Support · మద్దతు</span>
       <h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
-        <Heart className="h-7 w-7 fill-rose-500 text-rose-500" /> Keep APVerdict free &amp; independent
+        <Heart className="h-7 w-7 fill-rose-500 text-rose-500" /> Keep TeluguElectionResults.com free &amp; independent
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
-        APVerdict is free for everyone and carries no party advertising. Hosting, data checks and counting-day live
+        TeluguElectionResults.com is free for everyone across Andhra Pradesh &amp; Telangana and carries no party advertising. Hosting, data checks and counting-day live
         updates cost money every month — if the site is useful to you, a small contribution helps keep it running.
       </p>
       <p lang="te" className="mt-2 rounded-xl bg-slate-50 px-4 py-3 text-slate-800 dark:bg-slate-900/60 dark:text-slate-200">
-        APVerdict అందరికీ ఉచితం. సర్వర్లు, సమాచార తనిఖీ, లెక్కింపు రోజు లైవ్ అప్‌డేట్స్‌కు ప్రతి నెలా ఖర్చవుతుంది. ఈ వెబ్‌సైట్
+        TeluguElectionResults.com అందరికీ ఉచితం. సర్వర్లు, సమాచార తనిఖీ, లెక్కింపు రోజు లైవ్ అప్‌డేట్స్‌కు ప్రతి నెలా ఖర్చవుతుంది. ఈ వెబ్‌సైట్
         మీకు ఉపయోగపడితే, చిన్న సహకారం అందించి దీన్ని కొనసాగించడంలో సహాయపడండి.
       </p>
 

@@ -4,9 +4,9 @@ import { BadgeCheck, Newspaper, RefreshCw, ShieldCheck } from "lucide-react";
 import credits from "@/data/party-image-credits.json";
 
 export const metadata: Metadata = {
-  title: "About APVerdict · మా గురించి",
+  title: "About TeluguElectionResults.com · మా గురించి",
   description:
-    "APVerdict is an independent, non-partisan Andhra Pradesh election results portal — 2026 local body results and 2014–2024 Assembly & Lok Sabha results, with every figure labelled by source.",
+    "TeluguElectionResults.com is an independent, non-partisan Andhra Pradesh & Telangana election results portal — 2026 AP local body results, Telangana Assembly/Lok Sabha/GHMC, and 2014–2024 ECI results, with every figure labelled by source.",
 };
 
 const X_URL = "https://x.com/rangasayz";
@@ -16,21 +16,28 @@ const SOURCES: Array<{ name: string; nameTe: string; url: string; what: string; 
     name: "Election Commission of India — Statistical Reports",
     nameTe: "భారత ఎన్నికల సంఘం — గణాంక నివేదికలు",
     url: "https://www.eci.gov.in/statistical-reports",
-    what: "2019 & 2024 Assembly results (votes, electors, turnout for all 175 seats)",
+    what: "AP (175 Assembly, 25 Lok Sabha) & Telangana (119 Assembly, 17 Lok Sabha) certified results (2014–2024)",
     kind: "official",
   },
   {
-    name: "State Election Commission, Andhra Pradesh",
+    name: "State Election Commission, Andhra Pradesh (APSEC)",
     nameTe: "రాష్ట్ర ఎన్నికల సంఘం, ఆంధ్రప్రదేశ్",
     url: "https://sec.ap.gov.in/",
-    what: "Official local body results, schedules and notifications (the final word on any local result)",
+    what: "Official AP local body results, schedules and notifications (the final word on any AP local result)",
+    kind: "official",
+  },
+  {
+    name: "Telangana State Election Commission (TSEC)",
+    nameTe: "తెలంగాణ రాష్ట్ర ఎన్నికల సంఘం",
+    url: "https://tsec.gov.in/",
+    what: "Official Telangana local body & GHMC results, schedules and notifications",
     kind: "official",
   },
   {
     name: "Wikipedia (ECI figures, CC BY-SA 4.0)",
     nameTe: "వికీపీడియా",
     url: "https://en.wikipedia.org/wiki/Elections_in_Andhra_Pradesh",
-    what: "2014 Assembly & 2014–2024 Lok Sabha constituency tables, mandals in each constituency, 2026 urban body compilations",
+    what: "2014–2024 Assembly & Lok Sabha constituency tables, mandals in each constituency, urban body compilations",
     kind: "official",
   },
   {
@@ -45,24 +52,25 @@ const SOURCES: Array<{ name: string; nameTe: string; url: string; what: string; 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">About · మా గురించి</span>
+      <span className="text-xs font-bold uppercase tracking-wider text-[#0070f2] dark:text-[#4da6ff]">About · మా గురించి</span>
       <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
-        APVerdict · <span className="text-amber-600 dark:text-amber-400">ప్రజాతీర్పు</span>
+        TeluguElectionResults.com · <span className="text-[#0070f2] dark:text-[#4da6ff]">ప్రజాతీర్పు</span>
       </h1>
 
       <section className="mt-5 space-y-3 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
         <p>
-          APVerdict is an independent results portal for Andhra Pradesh. It puts the 2026 local body elections —
-          sarpanch, MPTC, ZPTC, municipal wards, mayors and chairpersons — next to every Assembly and Lok Sabha
-          result from 2014 to 2024, and lets you go from a district to its constituencies and mandals in a few taps.
+          TeluguElectionResults.com is an independent results portal for both Telugu states — Andhra Pradesh and Telangana.
+          It puts the 2026 AP local body elections — sarpanch, MPTC, ZPTC, municipal wards, mayors and chairpersons —
+          alongside AP &amp; Telangana Assembly, Lok Sabha, and GHMC results from 2014 to 2024, letting you go from a
+          district to its constituencies, mandals, and villages in a few taps.
         </p>
         <p>
-          We are not part of the State Election Commission, the Election Commission of India or any political party,
+          We are not part of APSEC, TSEC, the Election Commission of India, or any political party,
           and we do not take sides. Every number on the site says where it came from.
         </p>
         <p lang="te" className="rounded-xl bg-slate-50 px-4 py-3 text-slate-800 dark:bg-slate-900/60 dark:text-slate-200">
-          ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాలను — 2026 స్థానిక సంస్థల నుండి 2014–2024 అసెంబ్లీ, లోక్‌సభ వరకు — ఒకే చోట,
-          తెలుగులో, సులభంగా చూపించే స్వతంత్ర వేదిక APVerdict. మాకు రాష్ట్ర ఎన్నికల సంఘంతో గానీ, భారత ఎన్నికల సంఘంతో
+          ఆంధ్రప్రదేశ్ &amp; తెలంగాణ ఎన్నికల ఫలితాలను — 2026 స్థానిక సంస్థల నుండి 2014–2024 అసెంబ్లీ, లోక్‌సభ, GHMC వరకు — ఒకే చోట,
+          తెలుగులో, సులభంగా చూపించే స్వతంత్ర వేదిక TeluguElectionResults.com. మాకు రాష్ట్ర ఎన్నికల సంఘాలతో గానీ, భారత ఎన్నికల సంఘంతో
           గానీ, ఏ రాజకీయ పార్టీతో గానీ సంబంధం లేదు. ప్రతి సంఖ్యకు దాని మూలాన్ని స్పష్టంగా చూపిస్తాము.
         </p>
       </section>

@@ -23,6 +23,9 @@ export type PartyCode =
   | "BJP"
   | "INC"
   | "CPM"
+  | "BRS"
+  | "AIMIM"
+  | "CPI"
   | "IND"
   | "OTH";
 

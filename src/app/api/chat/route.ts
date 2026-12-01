@@ -7,6 +7,7 @@ import {
 } from "@/lib/ai-analyst";
 import { getAllDistricts, getAllRaces, getStatewideTallies } from "@/lib/db";
 import { searchGpForAI } from "@/lib/unofficial/gp-feed";
+import { TG_ASSEMBLY_TALLIES, TG_LOKSABHA_TALLIES, TG_GHMC_2020_TALLY, TG_MARQUEE_RACES } from "@/data/telangana-elections";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const maxDuration = 30;
@@ -55,9 +56,9 @@ async function enhanceWithGemini(
         model: google(modelId),
         abortSignal: controller.signal,
         maxTokens: 420,
-        system: `You are Verdict AI (తీర్పు AI), the neutral, non-partisan Andhra Pradesh election results analyst for APVerdict.com (ప్రజాతీర్పు).
+        system: `You are Verdict AI (తీర్పు AI), the neutral, non-partisan Andhra Pradesh & Telangana election results analyst for TeluguElectionResults.com (ప్రజాతీర్పు).
 Rules:
-1. Stay 100% factual, unbiased, and neutral across all AP parties (TDP, YSRCP, JSP, BJP, INC, Independents).
+1. Stay 100% factual, unbiased, and neutral across all AP & Telangana parties (TDP, YSRCP, JSP, BJP, INC, BRS, AIMIM, CPI, CPM, Independents).
 2. Answer ONLY using the verified election facts provided in GROUNDING_DATA below. NEVER invent vote counts or winner names.
 3. If the user asks in Telugu, reply in clean natural Telugu. If in English, reply in concise English (prefer ${lang === "te" ? "Telugu" : "English"} when ambiguous).
 4. Keep responses crisp (3–6 short markdown bullet points). Highlight winner, party, votes, margin, turnout, and previous comparison if present.
@@ -166,7 +167,27 @@ export async function POST(req: Request) {
       ? await searchGpForAI(lastUserMsg.content, lang, districtNames).catch(() => null)
       : null;
 
-  const effectiveLocalText = gpMatch ? gpMatch.text : localReply.text;
+  // Check if user is asking about Telangana (TG) elections
+  const asksTelangana = /telangana|\btg\b|ghmc|revanth|kcr|ktr|harish\s*rao|kodangal|gajwel|sircilla|siddipet|kamareddy|hyderabad\s*(ls|lok|mp|assembly)|secunderabad|malkajgiri|brs|aimim|owaisi|తెలంగాణ|రేవంత్|కేసీఆర్|కేటీఆర్/i.test(
+    lastUserMsg.content
+  );
+
+  // Build deterministic Telangana answer if asked
+  const tgFallbackText = asksTelangana
+    ? lang === "te"
+      ? `### తెలంగాణ ఎన్నికల ఫలితాలు (ECI ధృవీకరణ)\n\n` +
+        `- **2023 అసెంబ్లీ (119 స్థానాలు):** **కాంగ్రెస్ (INC) 64** (39.4%) · **బీఆర్ఎస్ (BRS) 39** (37.3%) · **బీజేపీ 8** (13.9%) · **ఎంఐఎం 7** · **సీపీఐ 1**\n` +
+        `- **2024 లోక్‌సభ (17 స్థానాలు):** **కాంగ్రెస్ 8** (40.1%) · **బీజేపీ 8** (35.1%) · **ఎంఐఎం 1** · **బీఆర్ఎస్ 0** (16.7%)\n` +
+        `- **GHMC (150 వార్డులు · 2020):** BRS 56 · BJP 48 · AIMIM 44 · INC 2\n\n` +
+        `పూర్తి 33 జిల్లాల వివరాల కోసం **తెలంగాణ (TG)** ట్యాబ్ చూడండి.`
+      : `### Telangana Election Results (Certified ECI)\n\n` +
+        `- **2023 Assembly (119 seats):** **INC 64** (39.4%) · **BRS 39** (37.3%) · **BJP 8** (13.9%) · **AIMIM 7** · **CPI 1**\n` +
+        `- **2024 Lok Sabha (17 seats):** **INC 8** (40.1%) · **BJP 8** (35.1%) · **AIMIM 1** · **BRS 0** (16.7%)\n` +
+        `- **GHMC (150 wards · 2020):** BRS 56 · BJP 48 · AIMIM 44 · INC 2\n\n` +
+        `Switch to the **Telangana (TG)** tab or visit **/telangana** for all 33 districts & marquee seats.`
+    : null;
+
+  const effectiveLocalText = tgFallbackText ?? (gpMatch ? gpMatch.text : localReply.text);
 
   // For full 26-district percentage tables, return the verified Markdown table directly
   // so Gemini doesn't truncate or drop districts due to its 420-token limit.
@@ -174,13 +195,22 @@ export async function POST(req: Request) {
 
   // Build compact grounding payload for Gemini enhancement (if key is set)
   const groundingPayload = JSON.stringify({
-    matchedTool: gpMatch ? `gp_${gpMatch.kind}` : localReply.toolName,
-    matchedData: gpMatch ? gpMatch.data : localReply.toolResult,
+    matchedTool: asksTelangana ? "telangana_eci" : gpMatch ? `gp_${gpMatch.kind}` : localReply.toolName,
+    matchedData: asksTelangana
+      ? {
+          assembly: TG_ASSEMBLY_TALLIES,
+          loksabha: TG_LOKSABHA_TALLIES,
+          ghmc2020: TG_GHMC_2020_TALLY,
+          marqueeRaces: TG_MARQUEE_RACES,
+        }
+      : gpMatch
+        ? gpMatch.data
+        : localReply.toolResult,
     fallbackSummary: effectiveLocalText,
     statewideTallies: getStatewideTallies(allRaces),
     totalDistricts: allDistricts.length,
     sampleMatchedRaces:
-      !gpMatch && localReply.toolName === "none"
+      !asksTelangana && !gpMatch && localReply.toolName === "none"
         ? allRaces.slice(0, 6).map(summarizeRaceForTool)
         : undefined,
   });

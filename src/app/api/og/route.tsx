@@ -37,23 +37,23 @@ export async function GET(req: NextRequest) {
                 width: 52,
                 height: 52,
                 borderRadius: 14,
-                background: "#f59e0b",
-                color: "#090d16",
+                background: "linear-gradient(135deg, #0070f2, #7a3fe0)",
+                color: "#ffffff",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontWeight: 900,
-                fontSize: 28,
+                fontSize: 26,
               }}
             >
-              AP
+              TE
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>
-                APVerdict.com
+                TeluguElectionResults.com
               </span>
               <span style={{ fontSize: 18, color: "#94a3b8" }}>
-                Independent Andhra Pradesh Election Results Portal
+                Independent Andhra Pradesh &amp; Telangana Election Results Portal
               </span>
             </div>
           </div>
@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
               Panchayat to Parliament.
             </div>
             <div style={{ fontSize: 28, color: "#cbd5e1" }}>
-              Instant village, ward, mandal &amp; constituency results · Live margins · 2019 vs 2024 swings
+              AP &amp; Telangana · Instant village, ward, mandal &amp; constituency results · Live margins
             </div>
           </div>
 
@@ -75,12 +75,12 @@ export async function GET(req: NextRequest) {
               borderTop: "1px solid rgba(255,255,255,0.14)",
               paddingTop: 24,
               fontSize: 20,
-              color: "#f59e0b",
+              color: "#4da6ff",
               fontWeight: 700,
             }}
           >
-            <span>26 Districts · 13,313 Panchayats · 175 Assembly · 25 Lok Sabha</span>
-            <span>APVerdict.com</span>
+            <span>59 Districts (26 AP + 33 TG) · 13,208 AP Panchayats · 294 Assembly · 42 LS</span>
+            <span>TeluguElectionResults.com</span>
           </div>
         </div>
       ),
@@ -121,18 +121,18 @@ export async function GET(req: NextRequest) {
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "#f59e0b",
-                color: "#090d16",
+                background: "linear-gradient(135deg, #0070f2, #7a3fe0)",
+                color: "#ffffff",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontWeight: 900,
-                fontSize: 22,
+                fontSize: 20,
               }}
             >
-              AP
+              TE
             </div>
-            <span style={{ fontSize: 26, fontWeight: 800 }}>APVerdict.com</span>
+            <span style={{ fontSize: 26, fontWeight: 800 }}>TeluguElectionResults.com</span>
           </div>
           <div
             style={{
@@ -220,8 +220,8 @@ export async function GET(req: NextRequest) {
             Turnout: <strong style={{ color: "#fff" }}>{race.turnout > 0 ? `${race.turnout}%` : "—"}</strong> · Votes Polled:{" "}
             <strong style={{ color: "#fff" }}>{race.votesPolled > 0 ? formatNumber(race.votesPolled) : "—"}</strong>
           </span>
-          <span style={{ color: "#f59e0b", fontWeight: 800 }}>
-            Check your village at APVerdict.com
+          <span style={{ color: "#4da6ff", fontWeight: 800 }}>
+            Check your village at TeluguElectionResults.com
           </span>
         </div>
       </div>

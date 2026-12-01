@@ -19,8 +19,9 @@ export function Navbar() {
   const isTe = lang === "te";
 
   const navItems = [
-    { href: "/", labelEn: "Live Results", labelTe: "లైవ్ ఫలితాలు", icon: Home },
-    { href: "/districts", labelEn: "26 Districts", labelTe: "26 జిల్లాలు", icon: MapPin },
+    { href: "/", labelEn: "AP Live", labelTe: "ఏపీ లైవ్", icon: Home },
+    { href: "/telangana", labelEn: "Telangana", labelTe: "తెలంగాణ", icon: MapPin },
+    { href: "/districts", labelEn: "AP Districts", labelTe: "26 జిల్లాలు", icon: MapPin },
     // Verdict AI is opened from the single "Ask Verdict AI" button (works on every page).
     { href: "/support", labelEn: "Support", labelTe: "మద్దతు", icon: Heart },
   ];
@@ -32,20 +33,20 @@ export function Navbar() {
           {/* Brand Logo */}
           <Link href="/" className="group flex items-center gap-2.5">
             <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm shadow-[#0070f2]/30 ring-1 ring-white/20 transition-transform group-hover:scale-105">
-              <span className="text-sm font-black tracking-tight">AP</span>
+              <span className="text-sm font-black tracking-tight">TE</span>
               <span className="live-dot absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#071226]" />
             </div>
             <div className="leading-tight">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base font-extrabold tracking-tight text-[#121a2e] dark:text-white">
-                  APVerdict
+              <div className="flex items-center gap-1">
+                <span className="text-sm font-extrabold tracking-tight text-[#121a2e] dark:text-white sm:text-base">
+                  TeluguElectionResults
                 </span>
                 <span className="hidden rounded-full bg-[#0070f2]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0064d9] dark:bg-[#4da6ff]/15 dark:text-[#4da6ff] sm:inline-block">
                   .com
                 </span>
               </div>
               <div className="font-telugu text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                ప్రజాతీర్పు · {isTe ? "మీ ఊరి ఫలితం" : "AP Election Results"}
+                ప్రజాతీర్పు · {isTe ? "ఏపీ & తెలంగాణ ఎన్నికల ఫలితాలు" : "AP & Telangana Results"}
               </div>
             </div>
           </Link>

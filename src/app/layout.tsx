@@ -26,40 +26,43 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["500", "700"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://apverdict.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://teluguelectionresults.com";
 const adsenseClient = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "").trim();
 const hasAdsense = /^ca-pub-\d{10,20}$/.test(adsenseClient);
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "APVerdict – AP Election Results | ప్రజాతీర్పు · మీ ఊరి ఫలితం",
-    template: "%s | APVerdict – ప్రజాతీర్పు",
+    default: "TeluguElectionResults.com – AP & Telangana Election Results | తెలుగు ఎన్నికల ఫలితాలు",
+    template: "%s | TeluguElectionResults.com – ప్రజాతీర్పు",
   },
   description:
-    "Independent Andhra Pradesh election results portal — Panchayat to Parliament. Instant village Sarpanch, Municipal Mayor, ZPTC/MPTC, Assembly (175) & Lok Sabha (25) results with AI analysis and shareable WhatsApp cards.",
+    "Independent Andhra Pradesh & Telangana election results portal — Panchayat to Parliament. Instant AP village Sarpanch (13,208 GPs), Municipal, ZPTC/MPTC, AP Assembly (175), Telangana Assembly (119) & Lok Sabha (42) results with AI analysis.",
   keywords: [
+    "Telugu election results",
+    "TeluguElectionResults",
     "AP election results",
-    "APVerdict",
-    "AP panchayat results",
+    "Telangana election results",
+    "AP panchayat results 2026",
     "AP sarpanch election results",
-    "Andhra Pradesh assembly results 2024",
+    "Telangana assembly results",
+    "తెలుగు ఎన్నికల ఫలితాలు",
     "ఏపీ ఎన్నికల ఫలితాలు",
+    "తెలంగాణ ఎన్నికల ఫలితాలు",
     "ప్రజాతీర్పు",
-    "సర్పంచ్ ఫలితాలు",
   ],
   openGraph: {
     type: "website",
-    siteName: "APVerdict · ప్రజాతీర్పు",
-    title: "APVerdict – Independent AP Election Results Portal",
+    siteName: "TeluguElectionResults.com · ప్రజాతీర్పు",
+    title: "TeluguElectionResults.com – AP & Telangana Election Results",
     description:
-      "Search your village, ward, mandal, or constituency in seconds. Live counting, margins, historical swings & AI analyst.",
+      "Search AP & Telangana villages, mandals, and constituencies in seconds. Live counting, margins, historical swings & Verdict AI.",
     images: [{ url: "/api/og", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "APVerdict – AP Election Results | ప్రజాతీర్పు",
-    description: "Panchayat to Parliament — instant village-level AP election results.",
+    title: "TeluguElectionResults.com – AP & Telangana Results | ప్రజాతీర్పు",
+    description: "Panchayat to Parliament — instant AP & Telangana election results.",
     images: ["/api/og"],
   },
 };
