@@ -448,7 +448,7 @@ export function buildLocalAnalystReply(
 
     const text = isTe
       ? `**అత్యధిక & అతి స్వల్ప మెజారిటీలు:**\n\n- **అత్యధిక మెజారిటీ:** **${biggest.titleTe}** (${biggest.year}) — **${bigInfo.leader?.nameTe}** (${PARTIES[bigInfo.leader?.party ?? "OTH"].shortTe}) **+${formatNumber(bigInfo.margin)}** ఓట్ల భారీ ఆధిక్యం.\n- **అతి ఉత్కంఠ పోరు:** **${closest.titleTe}** (${closest.year}) — **${closeInfo.leader?.nameTe}** కేవలం **+${formatNumber(closeInfo.margin)}** ఓట్ల తేడాతో ముందంజ/విజయం.\n\nకింది కార్డులపై క్లిక్ చేసి పూర్తి వివరాలు చూడండి.`
-      : `**Biggest & Closest Margins on APVerdict:**\n\n- **Biggest Margin:** **${biggest.titleEn}** (${biggest.year}) — **${bigInfo.leader?.nameEn}** (${bigInfo.leader?.party}) by **+${formatNumber(bigInfo.margin)}** votes.\n- **Tightest Contest:** **${closest.titleEn}** (${closest.year}) — **${closeInfo.leader?.nameEn}** (${closeInfo.leader?.party}) separated by just **+${formatNumber(closeInfo.margin)}** votes.\n\nTap any card below for full breakdowns and shareable WhatsApp cards.`;
+      : `**Biggest & Closest Margins on ManaElectionResults:**\n\n- **Biggest Margin:** **${biggest.titleEn}** (${biggest.year}) — **${bigInfo.leader?.nameEn}** (${bigInfo.leader?.party}) by **+${formatNumber(bigInfo.margin)}** votes.\n- **Tightest Contest:** **${closest.titleEn}** (${closest.year}) — **${closeInfo.leader?.nameEn}** (${closeInfo.leader?.party}) separated by just **+${formatNumber(closeInfo.margin)}** votes.\n\nTap any card below for full breakdowns and shareable WhatsApp cards.`;
 
     return {
       text,
@@ -549,8 +549,8 @@ export function buildLocalAnalystReply(
     const turnoutEn = tally.turnoutPct > 0 ? `\n\nStatewide turnout: **${tally.turnoutPct}%**.` : "";
     const text = noData
       ? isTe
-        ? `**${tally.titleTe}** (${typeLabel.te})\n\nఈ ఎన్నికకు అధికారికంగా ప్రకటించిన ఫలితాలు ఇంకా APVerdictలో నమోదు కాలేదు. నేను అంచనాలు లేదా ఊహించిన సంఖ్యలు చెప్పను — తాజా సమాచారం కోసం **sec.ap.gov.in** చూడండి.`
-        : `**${tally.titleEn}**\n\nNo officially declared results for this election have been recorded on APVerdict yet. I won't guess or estimate numbers — please check **sec.ap.gov.in** for the latest.`
+        ? `**${tally.titleTe}** (${typeLabel.te})\n\nఈ ఎన్నికకు అధికారికంగా ప్రకటించిన ఫలితాలు ఇంకా ManaElectionResultsలో నమోదు కాలేదు. నేను అంచనాలు లేదా ఊహించిన సంఖ్యలు చెప్పను — తాజా సమాచారం కోసం **sec.ap.gov.in** చూడండి.`
+        : `**${tally.titleEn}**\n\nNo officially declared results for this election have been recorded on ManaElectionResults yet. I won't guess or estimate numbers — please check **sec.ap.gov.in** for the latest.`
       : isTe
         ? `**${tally.titleTe}** (${typeLabel.te})\n${tally.subtitleTe}\n\n${lines}${turnoutTe}`
         : `**${tally.titleEn}**\n${tally.subtitleEn}\n\n${lines}${turnoutEn}`;

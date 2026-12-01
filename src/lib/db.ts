@@ -498,8 +498,8 @@ export function getDistrictBySlug(slug: string): DistrictInfo | null {
 }
 
 const LIVE_SUBTITLE = {
-  en: "Tallied only from results recorded on APVerdict · Cross-check on sec.ap.gov.in",
-  te: "APVerdictలో నమోదైన ఫలితాల ఆధారంగా మాత్రమే లెక్కించబడింది · sec.ap.gov.in లో సరిచూసుకోండి",
+  en: "Tallied only from results recorded on ManaElectionResults · Cross-check on sec.ap.gov.in",
+  te: "ManaElectionResultsలో నమోదైన ఫలితాల ఆధారంగా మాత్రమే లెక్కించబడింది · sec.ap.gov.in లో సరిచూసుకోండి",
 };
 
 /** Strip seeded numbers from a 2026 local-body tally, keeping only its titles & seat totals. */

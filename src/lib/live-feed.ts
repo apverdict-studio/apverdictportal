@@ -85,7 +85,7 @@ async function fetchLiveWebUpdatesUncached(): Promise<LiveWebUpdate[]> {
         const res = await fetch(feed.url, {
           signal: controller.signal,
           headers: {
-            "User-Agent": "TeluguElectionResultsBot/1.0 (+https://teluguelectionresults.com)",
+            "User-Agent": "ManaElectionResultsBot/1.0 (+https://manaelectionresults.com)",
             Accept: "application/rss+xml, application/xml, text/xml",
           },
           next: { revalidate: 120 },

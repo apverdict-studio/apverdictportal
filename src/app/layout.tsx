@@ -7,6 +7,7 @@ import { SupportBanner } from "@/components/SupportBanner";
 import { Navbar } from "@/components/Navbar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { VerdictAIDrawer } from "@/components/VerdictAIChat";
+import { SITE_URL } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -26,20 +27,23 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["500", "700"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://teluguelectionresults.com";
+const siteUrl = SITE_URL;
 const adsenseClient = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "").trim();
 const hasAdsense = /^ca-pub-\d{10,20}$/.test(adsenseClient);
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "TeluguElectionResults.com – AP & Telangana Election Results | తెలుగు ఎన్నికల ఫలితాలు",
-    template: "%s | TeluguElectionResults.com – ప్రజాతీర్పు",
+    default: "ManaElectionResults.com – AP & Telangana Election Results | మన ఎన్నికల ఫలితాలు",
+    template: "%s | ManaElectionResults.com",
   },
   description:
     "Independent Andhra Pradesh & Telangana election results portal — Panchayat to Parliament. Instant AP village Sarpanch (13,208 GPs), Municipal, ZPTC/MPTC, AP Assembly (175), Telangana Assembly (119) & Lok Sabha (42) results with AI analysis.",
   keywords: [
     "Telugu election results",
+    "ManaElectionResults",
+    "Mana Election Results",
+    "మన ఎన్నికల ఫలితాలు",
     "TeluguElectionResults",
     "AP election results",
     "Telangana election results",
@@ -53,15 +57,15 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    siteName: "TeluguElectionResults.com · ప్రజాతీర్పు",
-    title: "TeluguElectionResults.com – AP & Telangana Election Results",
+    siteName: "ManaElectionResults.com · మన ఎన్నికల ఫలితాలు",
+    title: "ManaElectionResults.com – AP & Telangana Election Results",
     description:
       "Search AP & Telangana villages, mandals, and constituencies in seconds. Live counting, margins, historical swings & Verdict AI.",
     images: [{ url: "/api/og", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TeluguElectionResults.com – AP & Telangana Results | ప్రజాతీర్పు",
+    title: "ManaElectionResults.com – AP & Telangana Results | ప్రజల తీర్పు, ప్రజల కోసం",
     description: "Panchayat to Parliament — instant AP & Telangana election results.",
     images: ["/api/og"],
   },
@@ -85,8 +89,8 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "TeluguElectionResults.com · ప్రజాతీర్పు",
-              alternateName: "తెలుగు ఎన్నికల ఫలితాలు",
+              name: "ManaElectionResults.com · మన ఎన్నికల ఫలితాలు",
+              alternateName: ["మన ఎన్నికల ఫలితాలు", "Mana Election Results"],
               url: siteUrl,
               inLanguage: ["te", "en"],
               description:

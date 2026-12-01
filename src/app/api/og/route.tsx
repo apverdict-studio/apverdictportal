@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>
-                TeluguElectionResults.com
+                ManaElectionResults.com
               </span>
               <span style={{ fontSize: 18, color: "#94a3b8" }}>
                 Independent Andhra Pradesh &amp; Telangana Election Results Portal
@@ -80,7 +80,7 @@ export async function GET(req: NextRequest) {
             }}
           >
             <span>59 Districts (26 AP + 33 TG) · 13,208 AP Panchayats · 294 Assembly · 42 LS</span>
-            <span>TeluguElectionResults.com</span>
+            <span>ManaElectionResults.com</span>
           </div>
         </div>
       ),
@@ -132,7 +132,7 @@ export async function GET(req: NextRequest) {
             >
               TE
             </div>
-            <span style={{ fontSize: 26, fontWeight: 800 }}>TeluguElectionResults.com</span>
+            <span style={{ fontSize: 26, fontWeight: 800 }}>ManaElectionResults.com</span>
           </div>
           <div
             style={{
@@ -221,7 +221,7 @@ export async function GET(req: NextRequest) {
             <strong style={{ color: "#fff" }}>{race.votesPolled > 0 ? formatNumber(race.votesPolled) : "—"}</strong>
           </span>
           <span style={{ color: "#4da6ff", fontWeight: 800 }}>
-            Check your village at TeluguElectionResults.com
+            Check your village at ManaElectionResults.com
           </span>
         </div>
       </div>

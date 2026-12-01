@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Policy · గోప్యతా విధానం",
-  description: "How TeluguElectionResults.com handles visitor privacy, cookies, analytics, and future advertising disclosures.",
+  description: "How ManaElectionResults.com handles visitor privacy, cookies, analytics, and future advertising disclosures.",
 };
 
 export default function PrivacyPage() {
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-extrabold text-ink">1. Information We Collect</h2>
           <p className="mt-1.5">
-            TeluguElectionResults.com (ప్రజాతీర్పు) is a free, open public election results portal for Andhra Pradesh and Telangana. You do not need to create an account
+            ManaElectionResults.com (మన ఎన్నికల ఫలితాలు) is a free, open public election results portal for Andhra Pradesh and Telangana. You do not need to create an account
             or provide your name, phone number, or email address to browse election results.
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-extrabold text-ink">2. Cookies &amp; Advertising</h2>
           <p className="mt-1.5">
-            To keep TeluguElectionResults.com free for everyone, we may display non-political commercial advertisements or sponsorships
+            To keep ManaElectionResults.com free for everyone, we may display non-political commercial advertisements or sponsorships
             via third-party ad networks (such as Google AdSense) in the future.
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
               .
             </li>
             <li>
-              TeluguElectionResults.com does not accept paid political party or candidate advertisements.
+              ManaElectionResults.com does not accept paid political party or candidate advertisements.
             </li>
           </ul>
         </section>
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
           <p className="mt-1.5">
             If you choose to support the portal via UPI on our <Link href="/support" className="font-semibold text-[#0070f2] underline dark:text-[#4da6ff]">/support</Link> page,
             the transaction takes place entirely inside your UPI app (PhonePe, Google Pay, Paytm, BHIM, or bank app).
-            TeluguElectionResults.com never collects or stores your bank or card details.
+            ManaElectionResults.com never collects or stores your bank or card details.
           </p>
         </section>
 

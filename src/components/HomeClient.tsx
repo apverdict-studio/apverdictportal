@@ -2809,8 +2809,8 @@ export function HomeClient({
               {scopeRaces.length === 0 && (
                 <p className="mx-auto mt-1 max-w-lg text-xs text-ink-muted">
                   {isTe
-                    ? "APVerdict కల్పిత లేదా అంచనా సంఖ్యలను చూపదు. రాష్ట్ర ఎన్నికల సంఘం ప్రకటించిన వెంటనే ఫలితాలు ఇక్కడ కనిపిస్తాయి — అప్పటివరకు sec.ap.gov.in చూడండి."
-                    : "APVerdict never shows estimated or made-up numbers. Results appear here as soon as the State Election Commission declares them — meanwhile, see sec.ap.gov.in."}
+                    ? "ManaElectionResults కల్పిత లేదా అంచనా సంఖ్యలను చూపదు. రాష్ట్ర ఎన్నికల సంఘం ప్రకటించిన వెంటనే ఫలితాలు ఇక్కడ కనిపిస్తాయి — అప్పటివరకు sec.ap.gov.in చూడండి."
+                    : "ManaElectionResults never shows estimated or made-up numbers. Results appear here as soon as the State Election Commission declares them — meanwhile, see sec.ap.gov.in."}
                 </p>
               )}
               <button

@@ -16,6 +16,7 @@ import { PARTIES, formatNumber } from "@/lib/parties";
 import { slugifyRace } from "@/lib/csv-races";
 import type { ElectionRace, PartyCode, SarpanchTreeDistrict } from "@/types/election";
 import type { GpTallyBucket, GpVillageRow } from "@/lib/unofficial/gp-feed";
+import { SITE_URL } from "@/lib/site";
 
 type Phase = 0 | 1 | 2 | 3;
 
@@ -638,12 +639,12 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                         selectedGpVillage.winnerTe || "ఫలితం వేచి ఉంది"
                       }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortTe})` : ""}${
                         selectedGpVillage.status === "unopposed" ? " · ఏకగ్రీవం" : ""
-                      }\nమీ ఊరి ఫలితం చూడండి: ${typeof window !== "undefined" ? window.location.href : "https://apverdictportal.vercel.app"}`
+                      }\nమీ ఊరి ఫలితం చూడండి: ${typeof window !== "undefined" ? window.location.href : SITE_URL}`
                     : `${selectedGpVillage.villageEn} (${mNode?.nameEn ?? selectedGpVillage.mandalSlug} Mandal, ${dNode?.nameEn ?? selectedGpVillage.districtSlug}) Sarpanch Result 2026: ${
                         selectedGpVillage.winnerTe || "Result awaited"
                       }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortEn})` : ""}${
                         selectedGpVillage.status === "unopposed" ? " · Unopposed" : ""
-                      }\nCheck your village result: ${typeof window !== "undefined" ? window.location.href : "https://apverdictportal.vercel.app"}`
+                      }\nCheck your village result: ${typeof window !== "undefined" ? window.location.href : SITE_URL}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

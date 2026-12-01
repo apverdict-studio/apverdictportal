@@ -5,6 +5,7 @@ import { X, Download, Share2, Check, Copy } from "lucide-react";
 import { ELECTION_TYPE_LABELS, formatNumber, PARTIES } from "@/lib/parties";
 import type { ElectionRace } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
+import { SITE_URL } from "@/lib/site";
 
 interface Props {
   race: ElectionRace;
@@ -26,7 +27,7 @@ export function ShareCardModal({ race, onClose }: Props) {
   const shareUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/result/${race.slug}`
-      : `https://teluguelectionresults.com/result/${race.slug}`;
+      : `${SITE_URL}/result/${race.slug}`;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -61,14 +62,14 @@ export function ShareCardModal({ race, onClose }: Props) {
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.font = "900 34px system-ui, sans-serif";
-    ctx.fillText("TE", 78, 109);
+    ctx.fillText("ME", 78, 109);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "800 34px system-ui, sans-serif";
-    ctx.fillText("TeluguElectionResults.com", 156, 98);
+    ctx.fillText("ManaElectionResults.com", 156, 98);
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 22px system-ui, sans-serif";
-    ctx.fillText("ప్రజాతీర్పు · AP & Telangana Election Portal", 156, 130);
+    ctx.fillText("ప్రజల తీర్పు, ప్రజల కోసం · AP & Telangana", 156, 130);
 
     // Category pill
     const typeText = `${ELECTION_TYPE_LABELS[race.type].en.toUpperCase()} · ${race.year}`;
@@ -172,7 +173,7 @@ export function ShareCardModal({ race, onClose }: Props) {
 
     ctx.fillStyle = "#4da6ff";
     ctx.font = "800 22px system-ui, sans-serif";
-    const wm = "TeluguElectionResults.com";
+    const wm = "ManaElectionResults.com";
     ctx.fillText(wm, W - 64 - ctx.measureText(wm).width, 1018);
 
     if (race.isSampleData) {
@@ -192,15 +193,15 @@ export function ShareCardModal({ race, onClose }: Props) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement("a");
-    link.download = `teluguelectionresults-${race.slug}.png`;
+    link.download = `manaelectionresults-${race.slug}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
 
   const handleWhatsApp = () => {
     const headline = isTe
-      ? `🗳️ ${race.titleTe} ఫలితం (${race.year}): ${leader?.nameTe} (${PARTIES[leader?.party ?? "OTH"].shortTe}) +${formatNumber(margin)} ఓట్ల మెజారిటీ! పూర్తి వివరాలు TeluguElectionResults.com లో చూడండి:`
-      : `🗳️ ${race.titleEn} (${race.year}): ${leader?.nameEn} (${leaderParty.shortEn}) by +${formatNumber(margin)} votes! Full details on TeluguElectionResults.com:`;
+      ? `🗳️ ${race.titleTe} ఫలితం (${race.year}): ${leader?.nameTe} (${PARTIES[leader?.party ?? "OTH"].shortTe}) +${formatNumber(margin)} ఓట్ల మెజారిటీ! పూర్తి వివరాలు ManaElectionResults.com లో చూడండి:`
+      : `🗳️ ${race.titleEn} (${race.year}): ${leader?.nameEn} (${leaderParty.shortEn}) by +${formatNumber(margin)} votes! Full details on ManaElectionResults.com:`;
     window.open(
       `https://wa.me/?text=${encodeURIComponent(`${headline} ${shareUrl}`)}`,
       "_blank",

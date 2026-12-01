@@ -36,7 +36,7 @@ export function BulkCsvUploader({ districts, pin, onImported }: Props) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "apverdict-bulk-template.csv";
+    a.download = "manaelectionresults-bulk-template.csv";
     a.click();
     URL.revokeObjectURL(url);
   };

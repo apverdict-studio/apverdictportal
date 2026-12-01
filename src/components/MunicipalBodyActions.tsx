@@ -6,6 +6,7 @@ import { formatNumber, PARTIES } from "@/lib/parties";
 import { usePortal } from "@/components/PortalProvider";
 import type { WardRow } from "@/lib/ward-results";
 import type { PartyCode } from "@/types/election";
+import { SITE_URL } from "@/lib/site";
 
 export function MunicipalShareBar({
   slug,
@@ -33,7 +34,7 @@ export function MunicipalShareBar({
   const shareUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/municipal/${slug}`
-      : `https://apverdictportal.vercel.app/municipal/${slug}`;
+      : `${SITE_URL}/municipal/${slug}`;
 
   const shareText = isTe
     ? `🗳️ ${nameTe || nameEn} ${kindTe} 2026 ఫలితాలు (${wards} వార్డులు · ${districtName})\n${summaryLine}\nపూర్తి వివరాలు: ${shareUrl}`

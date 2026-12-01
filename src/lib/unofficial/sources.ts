@@ -12,7 +12,7 @@ import type { PartyCode, ResultSource, WardSummary } from "@/types/election";
 import type { UlbHeadRow, UlbWardRow } from "@/data/municipal-2026.real";
 import { parseTables } from "@/lib/unofficial/html-tables";
 
-const UA = "TeluguElectionResults/1.0 (+https://teluguelectionresults.com; civic election results portal)";
+const UA = "ManaElectionResults/1.0 (+https://manaelectionresults.com; civic election results portal)";
 const FETCH_TIMEOUT_MS = 10_000;
 
 async function fetchWithTimeout(url: string): Promise<Response> {

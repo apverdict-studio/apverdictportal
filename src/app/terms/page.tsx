@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of Use · వినియోగ నిబంధనలు",
-  description: "Terms of use, civic neutrality pledge, and election data disclaimers for TeluguElectionResults.com.",
+  description: "Terms of use, civic neutrality pledge, and election data disclaimers for ManaElectionResults.com.",
 };
 
 export default function TermsPage() {
@@ -21,7 +21,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-base font-extrabold text-ink">1. Independent Public Information Portal</h2>
           <p className="mt-1.5">
-            TeluguElectionResults.com (ప్రజాతీర్పు) is an independent, non-partisan civic election data portal for Andhra Pradesh and Telangana. It is not affiliated
+            ManaElectionResults.com (మన ఎన్నికల ఫలితాలు) is an independent, non-partisan civic election data portal for Andhra Pradesh and Telangana. It is not affiliated
             with, endorsed by, or funded by any political party, candidate, or government authority including the
             Andhra Pradesh State Election Commission (APSEC), Telangana State Election Commission (TSEC), or the Election Commission of India (ECI).
           </p>
@@ -69,7 +69,7 @@ export default function TermsPage() {
           <h2 className="text-base font-extrabold text-ink">4. Acceptable Use</h2>
           <p className="mt-1.5">
             You are welcome to share links, village results, and downloaded map/WhatsApp cards with attribution to
-            TeluguElectionResults.com. Automated bulk scraping of our API endpoints or attempts to disrupt service availability are
+            ManaElectionResults.com. Automated bulk scraping of our API endpoints or attempts to disrupt service availability are
             prohibited.
           </p>
         </section>

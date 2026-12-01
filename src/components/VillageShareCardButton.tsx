@@ -84,15 +84,15 @@ export function VillageShareCardButton({
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.font = "900 34px system-ui, sans-serif";
-    ctx.fillText("TE", 80, 116);
+    ctx.fillText("ME", 80, 116);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "800 34px system-ui, sans-serif";
-    ctx.fillText("TeluguElectionResults.com", 160, 104);
+    ctx.fillText("ManaElectionResults.com", 160, 104);
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 22px system-ui, sans-serif";
     ctx.fillText(
-      isTe ? `ప్రజాతీర్పు · ${stateLabelTe} సర్పంచ్ ఫలితాలు ${year}` : `ప్రజాతీర్పు · ${stateLabelEn} Sarpanch ${year}`,
+      isTe ? `మన ఎన్నికల ఫలితాలు · ${stateLabelTe} సర్పంచ్ ఫలితాలు ${year}` : `మన ఎన్నికల ఫలితాలు · ${stateLabelEn} Sarpanch ${year}`,
       160,
       138
     );
@@ -192,7 +192,7 @@ export function VillageShareCardButton({
     );
     ctx.fillStyle = "#4da6ff";
     ctx.font = "900 28px system-ui, sans-serif";
-    const wm = "TeluguElectionResults.com";
+    const wm = "ManaElectionResults.com";
     ctx.fillText(wm, W - 64 - ctx.measureText(wm).width, 996);
 
     const safeSlug = (villageEn || villageTe || "village")
@@ -200,7 +200,7 @@ export function VillageShareCardButton({
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
     const a = document.createElement("a");
-    a.download = `teluguelectionresults-${safeSlug}-sarpanch-${year}.png`;
+    a.download = `manaelectionresults-${safeSlug}-sarpanch-${year}.png`;
     a.href = canvas.toDataURL("image/png");
     a.click();
     setDone(true);

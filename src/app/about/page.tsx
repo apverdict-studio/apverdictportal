@@ -4,9 +4,9 @@ import { BadgeCheck, Newspaper, RefreshCw, ShieldCheck } from "lucide-react";
 import credits from "@/data/party-image-credits.json";
 
 export const metadata: Metadata = {
-  title: "About TeluguElectionResults.com · మా గురించి",
+  title: "About ManaElectionResults.com · మా గురించి",
   description:
-    "TeluguElectionResults.com is an independent, non-partisan Andhra Pradesh & Telangana election results portal — 2026 AP local body results, Telangana Assembly/Lok Sabha/GHMC, and 2014–2024 ECI results, with every figure labelled by source.",
+    "ManaElectionResults.com is an independent, non-partisan Andhra Pradesh & Telangana election results portal — 2026 AP local body results, Telangana Assembly/Lok Sabha/GHMC, and 2014–2024 ECI results, with every figure labelled by source.",
 };
 
 const X_URL = "https://x.com/rangasayz";
@@ -47,12 +47,13 @@ export default function AboutPage() {
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <span className="text-xs font-bold uppercase tracking-wider text-[#0070f2] dark:text-[#4da6ff]">About · మా గురించి</span>
       <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
-        TeluguElectionResults.com · <span className="text-[#0070f2] dark:text-[#4da6ff]">ప్రజాతీర్పు</span>
+        ManaElectionResults.com · <span className="text-[#0070f2] dark:text-[#4da6ff]">మన ఎన్నికల ఫలితాలు</span>
       </h1>
+      <p className="font-telugu mt-1 text-lg font-bold text-accent-text">ప్రజల తీర్పు, ప్రజల కోసం</p>
 
       <section className="mt-5 space-y-3 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
         <p>
-          TeluguElectionResults.com is an independent results portal for both Telugu states — Andhra Pradesh and Telangana.
+          ManaElectionResults.com is an independent results portal for both Telugu states — Andhra Pradesh and Telangana.
           It puts the 2026 AP local body elections — sarpanch, MPTC, ZPTC, municipal wards, mayors and chairpersons —
           alongside AP &amp; Telangana Assembly, Lok Sabha, and GHMC results from 2014 to 2024, letting you go from a
           district to its constituencies, mandals, and villages in a few taps.
@@ -63,7 +64,7 @@ export default function AboutPage() {
         </p>
         <p lang="te" className="rounded-xl bg-surface-muted px-4 py-3 text-ink">
           ఆంధ్రప్రదేశ్ &amp; తెలంగాణ ఎన్నికల ఫలితాలను — 2026 స్థానిక సంస్థల నుండి 2014–2024 అసెంబ్లీ, లోక్‌సభ, GHMC వరకు — ఒకే చోట,
-          తెలుగులో, సులభంగా చూపించే స్వతంత్ర వేదిక TeluguElectionResults.com. మాకు రాష్ట్ర ఎన్నికల సంఘాలతో గానీ, భారత ఎన్నికల సంఘంతో
+          తెలుగులో, సులభంగా చూపించే స్వతంత్ర వేదిక ManaElectionResults.com. మాకు రాష్ట్ర ఎన్నికల సంఘాలతో గానీ, భారత ఎన్నికల సంఘంతో
           గానీ, ఏ రాజకీయ పార్టీతో గానీ సంబంధం లేదు. ప్రతి సంఖ్యకు దాని మూలాన్ని స్పష్టంగా చూపిస్తాము.
         </p>
       </section>

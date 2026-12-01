@@ -17,6 +17,7 @@ import { PARTIES, formatNumber } from "@/lib/parties";
 import { TG_ASSEMBLY_119 } from "@/data/tg-constituencies";
 import type { PartyCode } from "@/types/election";
 import type { TgGpRow, TgGpSummaryBundle, TgGpTallyBucket } from "@/lib/tg-gp";
+import { SITE_URL } from "@/lib/site";
 
 type Phase = 0 | 1 | 2 | 3;
 
@@ -706,12 +707,12 @@ export function TelanganaSarpanchExplorer({
                         selectedGpVillage.winnerTe || selectedGpVillage.winnerEn || "ఫలితం వేచి ఉంది"
                       }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortTe})` : ""}${
                         selectedGpVillage.unopposed ? " · ఏకగ్రీవం" : ""
-                      }\nమీ ఊరి ఫలితం చూడండి: ${typeof window !== "undefined" ? window.location.href : "https://teluguelectionresults.com/telangana"}`
+                      }\nమీ ఊరి ఫలితం చూడండి: ${typeof window !== "undefined" ? window.location.href : `${SITE_URL}/telangana`}`
                     : `${selectedGpVillage.villageEn} (${mNode?.en ?? selectedGpVillage.mandalEn} Mandal, ${dNode?.nameEn ?? selectedGpVillage.districtSlug}) Telangana Sarpanch Result 2025: ${
                         selectedGpVillage.winnerEn || selectedGpVillage.winnerTe || "Result awaited"
                       }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortEn})` : ""}${
                         selectedGpVillage.unopposed ? " · Unopposed" : ""
-                      }\nCheck your village result: ${typeof window !== "undefined" ? window.location.href : "https://teluguelectionresults.com/telangana"}`
+                      }\nCheck your village result: ${typeof window !== "undefined" ? window.location.href : `${SITE_URL}/telangana`}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

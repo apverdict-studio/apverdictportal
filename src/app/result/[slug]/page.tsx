@@ -20,8 +20,8 @@ export async function generateMetadata({
   const { leader, margin } = getRaceMargin(race);
   const title = `${race.titleEn} (${race.year}) · ${race.titleTe}`;
   const description = leader
-    ? `${leader.nameEn} (${leader.party}) won/leads ${race.titleEn} by +${formatNumber(margin)} votes${race.turnout > 0 ? ` (${race.turnout}% turnout)` : ""}. Live stats & historical comparison on TeluguElectionResults.com.`
-    : `${race.titleEn} election result on TeluguElectionResults.com.`;
+    ? `${leader.nameEn} (${leader.party}) won/leads ${race.titleEn} by +${formatNumber(margin)} votes${race.turnout > 0 ? ` (${race.turnout}% turnout)` : ""}. Live stats & historical comparison on ManaElectionResults.com.`
+    : `${race.titleEn} election result on ManaElectionResults.com.`;
 
   return {
     title,

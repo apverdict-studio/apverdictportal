@@ -98,7 +98,7 @@ export function APDistrictMap({
 
     ctx.fillStyle = "#F5C400";
     ctx.font = "900 34px system-ui, sans-serif";
-    ctx.fillText("APVerdict.com · ప్రజాతీర్పు", 56, 72);
+    ctx.fillText("ManaElectionResults.com · మన ఎన్నికల ఫలితాలు", 56, 72);
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "700 22px system-ui, sans-serif";
     ctx.fillText(mapTitleEn, 56, 108);
@@ -151,10 +151,10 @@ export function APDistrictMap({
 
     ctx.fillStyle = "#F5C400";
     ctx.font = "800 20px system-ui, sans-serif";
-    ctx.fillText("APVerdict.com", W - 200, H - 51);
+    ctx.fillText("ManaElectionResults.com", W - 290, H - 51);
 
     const a = document.createElement("a");
-    a.download = `apverdict-ap-26-districts-map.png`;
+    a.download = `manaelectionresults-ap-districts-map.png`;
     a.href = canvas.toDataURL("image/png");
     a.click();
   };

@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { usePortal } from "@/components/PortalProvider";
+import { SITE_URL } from "@/lib/site";
 
 const FEATURED_AP_DISTRICTS: Array<{ slug: string; en: string; te: string }> = [
   { slug: "visakhapatnam", en: "Visakhapatnam", te: "విశాఖపట్నం" },
@@ -54,8 +55,8 @@ export function SiteFooter() {
   const isTe = lang === "te";
 
   const shareText = isTe
-    ? "తెలుగు ఎన్నికల ఫలితాలు (ఆంధ్రప్రదేశ్ & తెలంగాణ) — పంచాయతీ నుండి పార్లమెంట్ వరకు ఒకే చోట: https://teluguelectionresults.com"
-    : "TeluguElectionResults.com — Andhra Pradesh & Telangana Election Results in one place: https://teluguelectionresults.com";
+    ? `మన ఎన్నికల ఫలితాలు (ఆంధ్రప్రదేశ్ & తెలంగాణ) — పంచాయతీ నుండి పార్లమెంట్ వరకు ఒకే చోట: ${SITE_URL}`
+    : `ManaElectionResults.com — Andhra Pradesh & Telangana Election Results in one place: ${SITE_URL}`;
 
   const stats = [
     { value: "59", en: "Districts (26 AP + 33 TG)", te: "జిల్లాలు (26 ఏపీ + 33 తెలం)" },
@@ -94,17 +95,17 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm ring-1 ring-white/20">
-                <span className="text-sm font-black tracking-tight">TE</span>
+                <span className="text-sm font-black tracking-tight">ME</span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-base font-black tracking-tight text-[#121a2e] dark:text-white">TeluguElectionResults</span>
+                  <span className="text-base font-black tracking-tight text-[#121a2e] dark:text-white">ManaElectionResults</span>
                   <span className="rounded-full bg-[#0070f2]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0064d9] dark:bg-[#4da6ff]/15 dark:text-[#4da6ff]">
                     .com
                   </span>
                 </div>
                 <div className="font-telugu text-xs font-semibold text-[#6b7489] dark:text-[#7f8ba3]">
-                  ప్రజాతీర్పు · {isTe ? "ఆంధ్రప్రదేశ్ & తెలంగాణ ఫలితాలు" : "AP & Telangana Results"}
+                  మన ఎన్నికల ఫలితాలు · ప్రజల తీర్పు, ప్రజల కోసం
                 </div>
               </div>
             </Link>
@@ -281,8 +282,8 @@ export function SiteFooter() {
             <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[#0070f2] dark:text-[#4da6ff]" />
             <p>
               {isTe
-                ? "నిష్పక్షపాత ప్రకటన: TeluguElectionResults.com ఏ రాజకీయ పార్టీతో లేదా రాష్ట్ర ఎన్నికల సంఘంతో అనుబంధం కలిగి లేదు. పంచాయతీ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; మీడియా నివేదికల లెక్కలు అనధికారికం — రిటర్నింగ్ అధికారి / APSEC / TSEC / ECI ప్రకటనే తుది."
-                : "Civic Disclaimer: TeluguElectionResults.com is an independent public-interest portal with no affiliation to any political party or election authority. Gram Panchayat polls are non-party symbol elections; media-reported counts are unofficial and the Returning Officer / APSEC / TSEC / ECI declaration is final."}
+                ? "నిష్పక్షపాత ప్రకటన: ManaElectionResults.com ఏ రాజకీయ పార్టీతో లేదా రాష్ట్ర ఎన్నికల సంఘంతో అనుబంధం కలిగి లేదు. పంచాయతీ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; మీడియా నివేదికల లెక్కలు అనధికారికం — రిటర్నింగ్ అధికారి / APSEC / TSEC / ECI ప్రకటనే తుది."
+                : "Civic Disclaimer: ManaElectionResults.com is an independent public-interest portal with no affiliation to any political party or election authority. Gram Panchayat polls are non-party symbol elections; media-reported counts are unofficial and the Returning Officer / APSEC / TSEC / ECI declaration is final."}
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3 text-[11px] font-semibold text-[#434f68] dark:text-[#b2bdd2]">
@@ -294,7 +295,7 @@ export function SiteFooter() {
               {isTe ? "నిబంధనలు" : "Terms"}
             </Link>
             <span>·</span>
-            <span className="text-[#6b7489] dark:text-[#7f8ba3]">© 2026 TeluguElectionResults.com · ప్రజాతీర్పు</span>
+            <span className="text-[#6b7489] dark:text-[#7f8ba3]">© 2026 ManaElectionResults.com · మన ఎన్నికల ఫలితాలు</span>
           </div>
         </div>
       </div>

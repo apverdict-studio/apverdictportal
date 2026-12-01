@@ -4,11 +4,12 @@ import { CONSTITUENCIES } from "@/lib/hierarchy";
 import { TG_ULB_2026 } from "@/data/tg-ulb-2026.data";
 import { WARD_BODY_INDEX } from "@/data/ward-bodies.index";
 import { tgBodySlug } from "@/lib/body-slug";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://apverdictportal.vercel.app").replace(/\/$/, "");
+  const base = SITE_URL.replace(/\/$/, "");
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

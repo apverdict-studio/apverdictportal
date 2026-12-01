@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Normal search engines may index the public results pages. AI training / answer crawlers may not:
@@ -13,7 +14,7 @@ const AI_CRAWLERS = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://apverdictportal.vercel.app").replace(/\/$/, "");
+  const base = SITE_URL.replace(/\/$/, "");
   return {
     rules: [
       { userAgent: AI_CRAWLERS, disallow: "/" },

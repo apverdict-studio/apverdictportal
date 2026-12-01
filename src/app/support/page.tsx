@@ -3,23 +3,24 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { Heart, ShieldCheck, Smartphone, CreditCard, Share2, AtSign } from "lucide-react";
 import { CopyUpiButton } from "@/components/CopyUpiButton";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Support TeluguElectionResults.com · మద్దతు ఇవ్వండి",
-  description: "Help keep TeluguElectionResults.com free, fast and independent for AP & Telangana — pay by UPI (PhonePe, Google Pay, Paytm, BHIM) or card.",
+  title: "Support ManaElectionResults.com · మద్దతు ఇవ్వండి",
+  description: "Help keep ManaElectionResults.com free, fast and independent for AP & Telangana — pay by UPI (PhonePe, Google Pay, Paytm, BHIM) or card.",
 };
 
 /**
  * Configure in Vercel → Environment Variables (then redeploy):
  *   NEXT_PUBLIC_UPI_ID       your UPI ID, e.g. yourname@okhdfcbank   (required for UPI + QR)
- *   NEXT_PUBLIC_UPI_NAME     payee name shown in UPI apps (default "TeluguElectionResults")
+ *   NEXT_PUBLIC_UPI_NAME     payee name shown in UPI apps (default "ManaElectionResults")
  *   NEXT_PUBLIC_SUPPORT_URL  optional https payment page for cards / net banking (e.g. Razorpay Payment Page)
  */
 const UPI_ID = (process.env.NEXT_PUBLIC_UPI_ID ?? "").trim();
-const UPI_NAME = (process.env.NEXT_PUBLIC_UPI_NAME ?? "TeluguElectionResults").trim();
+const UPI_NAME = (process.env.NEXT_PUBLIC_UPI_NAME ?? "ManaElectionResults").trim();
 const SUPPORT_URL = (process.env.NEXT_PUBLIC_SUPPORT_URL ?? "").trim();
 const X_URL = "https://x.com/rangasayz";
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://apverdictportal.vercel.app";
+const SITE = SITE_URL;
 
 const validUpi = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(UPI_ID);
 const validUrl = (() => {
@@ -32,24 +33,24 @@ const validUrl = (() => {
 })();
 
 export default async function SupportPage() {
-  const upiLink = `upi://pay?${new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, cu: "INR", tn: "Support TeluguElectionResults" })}`;
+  const upiLink = `upi://pay?${new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, cu: "INR", tn: "Support ManaElectionResults" })}`;
   const qrSvg = validUpi
     ? await QRCode.toString(upiLink, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0f172a", light: "#ffffff" } })
     : null;
-  const shareText = `ఆంధ్రప్రదేశ్ & తెలంగాణ ఎన్నికల ఫలితాలు — ఒకే చోట, తెలుగులో · Telugu Election Results: ${SITE}`;
+  const shareText = `ఆంధ్రప్రదేశ్ & తెలంగాణ ఎన్నికల ఫలితాలు — ఒకే చోట, తెలుగులో · Mana Election Results: ${SITE}`;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Support · మద్దతు</span>
       <h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-ink">
-        <Heart className="h-7 w-7 fill-rose-500 text-rose-500" /> Keep TeluguElectionResults.com free &amp; independent
+        <Heart className="h-7 w-7 fill-rose-500 text-rose-500" /> Keep ManaElectionResults.com free &amp; independent
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
-        TeluguElectionResults.com is free for everyone across Andhra Pradesh &amp; Telangana and carries no party advertising. Hosting, data checks and counting-day live
+        ManaElectionResults.com is free for everyone across Andhra Pradesh &amp; Telangana and carries no party advertising. Hosting, data checks and counting-day live
         updates cost money every month — if the site is useful to you, a small contribution helps keep it running.
       </p>
       <p lang="te" className="mt-2 rounded-xl bg-surface-muted px-4 py-3 text-ink">
-        TeluguElectionResults.com అందరికీ ఉచితం. సర్వర్లు, సమాచార తనిఖీ, లెక్కింపు రోజు లైవ్ అప్‌డేట్స్‌కు ప్రతి నెలా ఖర్చవుతుంది. ఈ వెబ్‌సైట్
+        ManaElectionResults.com అందరికీ ఉచితం. సర్వర్లు, సమాచార తనిఖీ, లెక్కింపు రోజు లైవ్ అప్‌డేట్స్‌కు ప్రతి నెలా ఖర్చవుతుంది. ఈ వెబ్‌సైట్
         మీకు ఉపయోగపడితే, చిన్న సహకారం అందించి దీన్ని కొనసాగించడంలో సహాయపడండి.
       </p>
 
@@ -87,7 +88,7 @@ export default async function SupportPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/support-upi-qr.jpg"
-                  alt="UPI QR code to support APVerdict (PhonePe, Google Pay, Paytm, BHIM)"
+                  alt="UPI QR code to support ManaElectionResults (PhonePe, Google Pay, Paytm, BHIM)"
                   className="h-auto w-full rounded-xl object-contain"
                 />
               </div>
@@ -96,7 +97,7 @@ export default async function SupportPage() {
               </p>
               <a
                 href="/support-upi-qr.jpg"
-                download="APVerdict-UPI-QR.jpg"
+                download="ManaElectionResults-UPI-QR.jpg"
                 className="mt-4 block rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-extrabold text-white transition hover:bg-emerald-700"
               >
                 Save QR to scan in UPI app · QR సేవ్ చేయండి

@@ -32,20 +32,20 @@ export function Navbar() {
           {/* Brand Logo */}
           <Link href="/" className="group flex items-center gap-2.5">
             <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm shadow-[#0070f2]/30 ring-1 ring-white/20 transition-transform group-hover:scale-105">
-              <span className="text-sm font-black tracking-tight">TE</span>
+              <span className="text-sm font-black tracking-tight">ME</span>
               <span className="live-dot absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#071226]" />
             </div>
             <div className="leading-tight">
               <div className="flex items-center gap-1">
                 <span className="text-sm font-extrabold tracking-tight text-[#121a2e] dark:text-white sm:text-base">
-                  TeluguElectionResults
+                  ManaElectionResults
                 </span>
                 <span className="hidden rounded-full bg-[#0070f2]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0064d9] dark:bg-[#4da6ff]/15 dark:text-[#4da6ff] sm:inline-block">
                   .com
                 </span>
               </div>
               <div className="font-telugu text-[11px] font-semibold text-ink-muted">
-                ప్రజాతీర్పు · {isTe ? "ఏపీ & తెలంగాణ ఎన్నికల ఫలితాలు" : "AP & Telangana Results"}
+                మన ఎన్నికల ఫలితాలు · {isTe ? "ఏపీ & తెలంగాణ" : "AP & Telangana"}
               </div>
             </div>
           </Link>

@@ -24,7 +24,7 @@ async function probe(url: string) {
       signal: ctrl.signal,
       redirect: "follow",
       cache: "no-store",
-      headers: { "User-Agent": "Mozilla/5.0 (APVerdict results check)" },
+      headers: { "User-Agent": "Mozilla/5.0 (ManaElectionResults results check)" },
     });
     const html = (await res.text()).slice(0, 400_000);
     const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]?.trim().slice(0, 120) ?? null;

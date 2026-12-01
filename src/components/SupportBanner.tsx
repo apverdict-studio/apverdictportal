@@ -5,14 +5,14 @@ import { Heart, Copy, Check, Share2, AtSign } from "lucide-react";
 import { usePortal } from "@/components/PortalProvider";
 
 /**
- * Reader-support strip — always visible. "Support APVerdict" opens a small panel with:
+ * Reader-support strip — always visible. "Support" opens a small panel with:
  *   - UPI (PhonePe / Google Pay / Paytm / BHIM)  when NEXT_PUBLIC_UPI_ID is set   (no fees)
  *   - Card / net banking page                    when NEXT_PUBLIC_SUPPORT_URL is set (e.g. Razorpay Payment Page)
  *   - Share on WhatsApp and Follow on X           always
  * Nothing ever links to a payment page that does not exist.
  */
 const UPI_ID = (process.env.NEXT_PUBLIC_UPI_ID ?? "").trim();
-const UPI_NAME = (process.env.NEXT_PUBLIC_UPI_NAME ?? "APVerdict").trim();
+const UPI_NAME = (process.env.NEXT_PUBLIC_UPI_NAME ?? "ManaElectionResults").trim();
 const SUPPORT_URL = (process.env.NEXT_PUBLIC_SUPPORT_URL ?? "").trim();
 const X_URL = "https://x.com/rangasayz";
 
@@ -51,7 +51,7 @@ export function SupportBanner() {
     setSiteUrl(window.location.origin);
   }, []);
 
-  const upiLink = `upi://pay?${new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, cu: "INR", tn: "Support APVerdict" })}`;
+  const upiLink = `upi://pay?${new URLSearchParams({ pa: UPI_ID, pn: UPI_NAME, cu: "INR", tn: "Support ManaElectionResults" })}`;
   const provider = validUrl ? providerLabel(SUPPORT_URL) : "";
   const shareText = isTe
     ? `ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాలు — ఒకే చోట, తెలుగులో: ${siteUrl}`

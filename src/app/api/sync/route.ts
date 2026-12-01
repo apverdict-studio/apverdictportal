@@ -55,7 +55,7 @@ async function runSyncFromUrl(sourceUrl: string) {
   try {
     const res = await fetch(sourceUrl, {
       signal: controller.signal,
-      headers: { "User-Agent": "APVerdictSync/1.0 (+https://apverdict.com)" },
+      headers: { "User-Agent": "ManaElectionResultsSync/1.0 (+https://manaelectionresults.com)" },
       cache: "no-store",
     });
     if (!res.ok) {

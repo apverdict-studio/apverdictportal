@@ -7,7 +7,7 @@ export const metadata = {
   robots: { index: false, follow: false },
   title: "Counting Room · Live Data Manager",
   description:
-    "Publish and update live Andhra Pradesh village, ward, municipal, and constituency results on APVerdict.com.",
+    "Publish and update live Andhra Pradesh village, ward, municipal, and constituency results on ManaElectionResults.com.",
 };
 
 export default async function AdminPage() {
