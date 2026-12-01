@@ -11,6 +11,7 @@ const SYMBOLS: Partial<Record<PartyCode, { src: string; en: string; te: string }
   BJP: { src: "/parties/bjp-symbol.png", en: "Lotus", te: "కమలం" },
   INC: { src: "/parties/inc-symbol.png", en: "Hand", te: "హస్తం" },
   BRS: { src: "/parties/brs-symbol.png", en: "Car", te: "కారు" },
+  CPI: { src: "/parties/cpi-symbol.png", en: "Ears of corn and sickle", te: "కంకి కొడవలి" },
   CPM: { src: "/parties/cpm-symbol.png", en: "Hammer, sickle & star", te: "సుత్తి కొడవలి నక్షత్రం" },
 };
 
