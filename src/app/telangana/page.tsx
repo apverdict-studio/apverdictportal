@@ -5,7 +5,7 @@ import { TelanganaHub } from "@/components/TelanganaHub";
 export const metadata: Metadata = {
   title: "Telangana Election Results · తెలంగాణ ఎన్నికల ఫలితాలు",
   description:
-    "Certified Telangana election results — Assembly (119 seats: 2023, 2018, 2014), Lok Sabha (17 seats: 2024, 2019, 2014), GHMC (150 wards), and all 33 Telangana districts.",
+    "Telangana election results — Gram Panchayat 2025 (12,728 GPs), Municipal 2026 (2,996 wards), ZPTC/MPTC, GHMC (150 wards), Assembly (119 seats), Lok Sabha (17 seats), and all 33 Telangana districts.",
 };
 
 export default function TelanganaPage() {
@@ -14,7 +14,7 @@ export default function TelanganaPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
-            Telangana · తెలంగాణ రాష్ట్రం (33 Districts · 119 MLAs · 17 MPs)
+            Telangana · తెలంగాణ రాష్ట్రం (33 Districts · 12,728 GPs · 123 ULBs · 119 MLAs · 17 MPs)
           </span>
           <h1 className="mt-1 text-3xl font-black tracking-tight text-[#121a2e] dark:text-white">
             Telangana Election Results · <span className="font-telugu">తెలంగాణ ఎన్నికల ఫలితాలు</span>

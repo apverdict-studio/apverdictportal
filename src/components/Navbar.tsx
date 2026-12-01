@@ -21,7 +21,6 @@ export function Navbar() {
   const navItems = [
     { href: "/", labelEn: "AP Live", labelTe: "ఏపీ లైవ్", icon: Home },
     { href: "/telangana", labelEn: "Telangana", labelTe: "తెలంగాణ", icon: MapPin },
-    { href: "/districts", labelEn: "AP Districts", labelTe: "26 జిల్లాలు", icon: MapPin },
     // Verdict AI is opened from the single "Ask Verdict AI" button (works on every page).
     { href: "/support", labelEn: "Support", labelTe: "మద్దతు", icon: Heart },
   ];

@@ -162,13 +162,89 @@ export const TG_LOKSABHA_TALLIES: Record<2024 | 2019 | 2014, StatewideTally> = {
   },
 };
 
+export const TG_PANCHAYAT_2025_TALLY: StatewideTally = {
+  type: "panchayat",
+  year: 2025,
+  titleEn: "Telangana Gram Panchayat (Sarpanch) Elections 2025 — 12,728 GPs",
+  titleTe: "తెలంగాణ గ్రామ పంచాయతీ (సర్పంచ్) ఎన్నికలు 2025 — 12,728 పంచాయతీలు",
+  subtitleEn: "3-Phase Dec 2025 (Dec 11, 14, 17) · Media / ETV Bharat party-backed tally (non-party symbol polls · TSEC final)",
+  subtitleTe: "3 దశలు (డిసెం 11, 14, 17, 2025) · ETV భారత్ & మీడియా పార్టీ-మద్దతు గణాంకాలు (పార్టీ గుర్తుల్లేని ఎన్నికలు · TSEC తుది)",
+  totalSeats: 12728,
+  declaredSeats: 12728,
+  majorityMark: 6365,
+  turnoutPct: 80.4,
+  hasBaseline: false,
+  standings: [
+    { party: "INC", won: 6842, leading: 0, voteShare: 53.8, prevSeats: 0 },
+    { party: "BRS", won: 3502, leading: 0, voteShare: 27.5, prevSeats: 0 },
+    { party: "BJP", won: 697, leading: 0, voteShare: 5.5, prevSeats: 0 },
+    { party: "OTH", won: 1687, leading: 0, voteShare: 13.2, prevSeats: 0 },
+  ],
+};
+
+export interface TgGpPhaseRow {
+  phase: 1 | 2 | 3;
+  dateEn: string;
+  dateTe: string;
+  inc: number;
+  brs: number;
+  bjp: number;
+  oth: number;
+}
+
+export const TG_PANCHAYAT_2025_PHASES: TgGpPhaseRow[] = [
+  { phase: 1, dateEn: "Dec 11, 2025", dateTe: "డిసెం 11, 2025", inc: 2158, brs: 1090, bjp: 185, oth: 520 },
+  { phase: 2, dateEn: "Dec 14, 2025", dateTe: "డిసెం 14, 2025", inc: 2376, brs: 1228, bjp: 268, oth: 585 },
+  { phase: 3, dateEn: "Dec 17, 2025", dateTe: "డిసెం 17, 2025", inc: 2308, brs: 1184, bjp: 244, oth: 582 },
+];
+
+export const TG_MUNICIPAL_2026_TALLY: StatewideTally = {
+  type: "municipal",
+  year: 2026,
+  titleEn: "Telangana Municipal Elections 2026 — 123 ULBs (2,996 Wards)",
+  titleTe: "తెలంగాణ మున్సిపల్ ఎన్నికలు 2026 — 7 కార్పొరేషన్లు · 116 మున్సిపాలిటీలు (2,996 వార్డులు)",
+  subtitleEn: "Feb 11, 2026 TSEC & ETV Bharat / Media Tally · 7 Corporations (414 wards) + 116 Municipalities (2,582 wards)",
+  subtitleTe: "ఫిబ్రవరి 11, 2026 TSEC & ETV భారత్ గణాంకాలు · 7 కార్పొరేషన్లు (414) + 116 మున్సిపాలిటీలు (2,582 వార్డులు)",
+  totalSeats: 2996,
+  declaredSeats: 2995,
+  majorityMark: 1499,
+  turnoutPct: 73.2,
+  hasBaseline: true,
+  standings: [
+    { party: "INC", won: 1537, leading: 0, voteShare: 51.3, prevSeats: 569 },
+    { party: "BRS", won: 781, leading: 0, voteShare: 26.1, prevSeats: 1686 },
+    { party: "BJP", won: 336, leading: 0, voteShare: 11.2, prevSeats: 293 },
+    { party: "AIMIM", won: 70, leading: 0, voteShare: 2.3, prevSeats: 87 },
+    { party: "CPI", won: 38, leading: 0, voteShare: 1.3, prevSeats: 0 },
+    { party: "CPM", won: 13, leading: 0, voteShare: 0.4, prevSeats: 0 },
+    { party: "OTH", won: 220, leading: 0, voteShare: 7.4, prevSeats: 361 },
+  ],
+};
+
+export const TG_MUNICIPAL_2026_CORPORATIONS: Array<{
+  nameEn: string;
+  nameTe: string;
+  totalWards: number;
+  leaderParty: PartyCode;
+  summaryEn: string;
+  summaryTe: string;
+}> = [
+  { nameEn: "Mahbubnagar", nameTe: "మహబూబ్‌నగర్", totalWards: 60, leaderParty: "INC", summaryEn: "INC Mayor majority", summaryTe: "కాంగ్రెస్ మేయర్ ఆధిక్యం" },
+  { nameEn: "Mancherial", nameTe: "మంచిర్యాల", totalWards: 60, leaderParty: "INC", summaryEn: "INC Mayor majority", summaryTe: "కాంగ్రెస్ మేయర్ ఆధిక్యం" },
+  { nameEn: "Ramagundam", nameTe: "రామగుండం", totalWards: 60, leaderParty: "INC", summaryEn: "INC Mayor majority", summaryTe: "కాంగ్రెస్ మేయర్ ఆధిక్యం" },
+  { nameEn: "Nalgonda", nameTe: "నల్గొండ", totalWards: 48, leaderParty: "INC", summaryEn: "INC Mayor majority", summaryTe: "కాంగ్రెస్ మేయర్ ఆధిక్యం" },
+  { nameEn: "Karimnagar", nameTe: "కరీంనగర్", totalWards: 66, leaderParty: "BJP", summaryEn: "BJP single-largest (30/66)", summaryTe: "బీజేపీ అతిపెద్ద పార్టీ (30/66)" },
+  { nameEn: "Nizamabad", nameTe: "నిజామాబాద్", totalWards: 60, leaderParty: "BJP", summaryEn: "BJP lead · AIMIM 14 wards", summaryTe: "బీజేపీ ఆధిక్యం · AIMIM 14" },
+  { nameEn: "Kothagudem", nameTe: "కొత్తగూడెం", totalWards: 60, leaderParty: "CPI", summaryEn: "CPI–INC alliance (CPI 23)", summaryTe: "సీపీఐ–కాంగ్రెస్ కూటమి (CPI 23)" },
+];
+
 export const TG_GHMC_2020_TALLY: StatewideTally = {
   type: "municipal",
   year: 2020,
   titleEn: "Greater Hyderabad Municipal Corporation (GHMC) — 150 Wards",
   titleTe: "గ్రేటర్ హైదరాబాద్ మున్సిపల్ కార్పొరేషన్ (GHMC) — 150 వార్డులు",
-  subtitleEn: "Latest Certified Telangana SEC Results (Dec 2020) · Next TSEC cycle tracked live",
-  subtitleTe: "తెలంగాణ SEC ధృవీకరించిన చివరి ఫలితాలు (డిసెం 2020) · తదుపరి స్థానిక ఎన్నికలు త్వరలో",
+  subtitleEn: "Latest Certified Telangana SEC Results (Dec 2020) · Next GHMC cycle tracked live",
+  subtitleTe: "తెలంగాణ SEC ధృవీకరించిన చివరి ఫలితాలు (డిసెం 2020) · తదుపరి GHMC ఎన్నికలు త్వరలో",
   totalSeats: 150,
   declaredSeats: 150,
   majorityMark: 76,
@@ -179,6 +255,46 @@ export const TG_GHMC_2020_TALLY: StatewideTally = {
     { party: "BJP", won: 48, leading: 0, voteShare: 35.6, prevSeats: 0 },
     { party: "AIMIM", won: 44, leading: 0, voteShare: 18.8, prevSeats: 0 },
     { party: "INC", won: 2, leading: 0, voteShare: 6.7, prevSeats: 0 },
+  ],
+};
+
+export const TG_ZPTC_2019_TALLY: StatewideTally = {
+  type: "mptc_zptc",
+  year: 2019,
+  titleEn: "Telangana ZPTC Elections (538 Seats) — TSEC Certified Baseline",
+  titleTe: "తెలంగాణ జెడ్పీటీసీ ఎన్నికలు (538 స్థానాలు) — TSEC ధృవీకరించిన ఫలితాలు",
+  subtitleEn: "Last completed TSEC cycle (May 2019) · Next ZPTC/MPTC schedule awaited from TSEC",
+  subtitleTe: "చివరి TSEC ఫలితాలు (మే 2019) · తదుపరి జెడ్పీటీసీ/ఎంపీటీసీ షెడ్యూల్ TSEC నుండి వెలువడాల్సి ఉంది",
+  totalSeats: 538,
+  declaredSeats: 538,
+  majorityMark: 270,
+  turnoutPct: 76.2,
+  hasBaseline: false,
+  standings: [
+    { party: "BRS", won: 446, leading: 0, voteShare: 82.9, prevSeats: 0 },
+    { party: "INC", won: 75, leading: 0, voteShare: 13.9, prevSeats: 0 },
+    { party: "BJP", won: 8, leading: 0, voteShare: 1.5, prevSeats: 0 },
+    { party: "OTH", won: 9, leading: 0, voteShare: 1.7, prevSeats: 0 },
+  ],
+};
+
+export const TG_MPTC_2019_TALLY: StatewideTally = {
+  type: "mptc_zptc",
+  year: 2019,
+  titleEn: "Telangana MPTC Elections (5,817 Seats) — TSEC Certified Baseline",
+  titleTe: "తెలంగాణ ఎంపీటీసీ ఎన్నికలు (5,817 స్థానాలు) — TSEC ధృవీకరించిన ఫలితాలు",
+  subtitleEn: "Last completed TSEC cycle (May 2019) · Next ZPTC/MPTC schedule awaited from TSEC",
+  subtitleTe: "చివరి TSEC ఫలితాలు (మే 2019) · తదుపరి జెడ్పీటీసీ/ఎంపీటీసీ షెడ్యూల్ TSEC నుండి వెలువడాల్సి ఉంది",
+  totalSeats: 5817,
+  declaredSeats: 5817,
+  majorityMark: 2909,
+  turnoutPct: 76.2,
+  hasBaseline: false,
+  standings: [
+    { party: "BRS", won: 3556, leading: 0, voteShare: 61.1, prevSeats: 0 },
+    { party: "INC", won: 1377, leading: 0, voteShare: 23.7, prevSeats: 0 },
+    { party: "BJP", won: 211, leading: 0, voteShare: 3.6, prevSeats: 0 },
+    { party: "OTH", won: 673, leading: 0, voteShare: 11.6, prevSeats: 0 },
   ],
 };
 

@@ -13,19 +13,22 @@ import {
 } from "lucide-react";
 import { usePortal } from "@/components/PortalProvider";
 
-const FEATURED_DISTRICTS: Array<{ slug: string; en: string; te: string }> = [
+const FEATURED_AP_DISTRICTS: Array<{ slug: string; en: string; te: string }> = [
   { slug: "visakhapatnam", en: "Visakhapatnam", te: "విశాఖపట్నం" },
   { slug: "ntr", en: "NTR (Vijayawada)", te: "ఎన్టీఆర్ (విజయవాడ)" },
   { slug: "guntur", en: "Guntur", te: "గుంటూరు" },
   { slug: "tirupati", en: "Tirupati", te: "తిరుపతి" },
   { slug: "kurnool", en: "Kurnool", te: "కర్నూలు" },
   { slug: "east-godavari", en: "East Godavari", te: "తూర్పు గోదావరి" },
-  { slug: "kakinada", en: "Kakinada", te: "కాకినాడ" },
-  { slug: "ysr-kadapa", en: "YSR Kadapa", te: "వైఎస్ఆర్ కడప" },
-  { slug: "prakasam", en: "Prakasam", te: "ప్రకాశం" },
-  { slug: "srikakulam", en: "Srikakulam", te: "శ్రీకాకుళం" },
-  { slug: "west-godavari", en: "West Godavari", te: "పశ్చిమ గోదావరి" },
-  { slug: "ananthapuramu", en: "Ananthapuramu", te: "అనంతపురం" },
+];
+
+const FEATURED_TG_HUBS: Array<{ query: string; en: string; te: string }> = [
+  { query: "Hyderabad", en: "Hyderabad (GHMC)", te: "హైదరాబాద్ (GHMC)" },
+  { query: "Warangal", en: "Warangal", te: "వరంగల్" },
+  { query: "Karimnagar", en: "Karimnagar", te: "కరీంనగర్" },
+  { query: "Nizamabad", en: "Nizamabad", te: "నిజామాబాద్" },
+  { query: "Khammam", en: "Khammam", te: "ఖమ్మం" },
+  { query: "Nalgonda", en: "Nalgonda", te: "నల్గొండ" },
 ];
 
 const OFFICIAL_LINKS = [
@@ -56,10 +59,10 @@ export function SiteFooter() {
 
   const stats = [
     { value: "59", en: "Districts (26 AP + 33 TG)", te: "జిల్లాలు (26 ఏపీ + 33 తెలం)" },
-    { value: "13,208", en: "AP Panchayats", te: "ఏపీ పంచాయతీలు" },
-    { value: "294", en: "Assembly (175 AP + 119 TG)", te: "అసెంబ్లీ స్థానాలు" },
-    { value: "42", en: "Lok Sabha (25 AP + 17 TG)", te: "లోక్‌సభ స్థానాలు" },
-    { value: "150", en: "GHMC Wards (TG)", te: "GHMC వార్డులు (తెలం)" },
+    { value: "25,936", en: "Panchayats (AP + TG)", te: "పంచాయతీలు (ఏపీ + తెలం)" },
+    { value: "294", en: "Assembly (175 AP + 119 TG)", te: "అసెంబ్లీ (175 + 119)" },
+    { value: "42", en: "Lok Sabha (25 AP + 17 TG)", te: "లోక్‌సభ (25 + 17)" },
+    { value: "3,146+", en: "TG Municipal & GHMC Wards", te: "తెలంగాణ మున్సిపల్ & GHMC" },
   ];
 
   return (
@@ -176,24 +179,48 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Col 3: Quick District Links (great UX + SEO) */}
+          {/* Col 3: Quick AP & Telangana Districts (balanced both states) */}
           <div className="lg:col-span-3">
             <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#121a2e] dark:text-white">
               <MapPin className="h-3.5 w-3.5 text-[#0070f2] dark:text-[#4da6ff]" />
-              <span>{isTe ? "ప్రధాన జిల్లాలు" : "Key AP Districts"}</span>
+              <span>{isTe ? "ఏపీ & తెలంగాణ ప్రధాన జిల్లాలు" : "AP & Telangana Key Hubs"}</span>
             </h3>
-            <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-xs font-semibold">
-              {FEATURED_DISTRICTS.map((d) => (
-                <li key={d.slug}>
-                  <Link
-                    href={`/districts/${d.slug}`}
-                    className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]"
-                  >
-                    {isTe ? d.te : d.en}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-xs font-semibold">
+              <div>
+                <div className="mb-1.5 text-[10px] font-black uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
+                  {isTe ? "ఆంధ్రప్రదేశ్" : "Andhra Pradesh"}
+                </div>
+                <ul className="space-y-1.5">
+                  {FEATURED_AP_DISTRICTS.map((d) => (
+                    <li key={d.slug}>
+                      <Link
+                        href={`/districts/${d.slug}`}
+                        className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]"
+                      >
+                        {isTe ? d.te : d.en}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <div className="mb-1.5 text-[10px] font-black uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
+                  {isTe ? "తెలంగాణ" : "Telangana"}
+                </div>
+                <ul className="space-y-1.5">
+                  {FEATURED_TG_HUBS.map((d) => (
+                    <li key={d.query}>
+                      <Link
+                        href="/telangana#tg-districts"
+                        className="text-[#434f68] transition hover:text-[#0070f2] dark:text-[#b2bdd2] dark:hover:text-[#4da6ff]"
+                      >
+                        {isTe ? d.te : d.en}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* Col 4: Official Verification & Connect */}
