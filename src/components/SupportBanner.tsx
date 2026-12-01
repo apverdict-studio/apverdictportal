@@ -76,7 +76,7 @@ export function SupportBanner() {
           <strong className="font-extrabold text-white">{isTe ? "అందరికీ ఉచితం · స్వతంత్ర పోర్టల్" : "Free & Independent"}</strong>
           <span className="hidden text-slate-300 sm:inline">
             {" · "}
-            {isTe ? "మీ సహకారంతో నడుస్తుంది (రాజకీయ విరాళం కాదు)" : "Runs on reader support (not a political donation)"}
+            {isTe ? "మీ సహకారంతో నడుస్తుంది — మీరు మద్దతు ఇవ్వాలనుకుంటున్నారా?" : "Runs on reader support — would you like to support?"}
           </span>
         </span>
 
