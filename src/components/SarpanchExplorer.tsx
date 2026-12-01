@@ -29,6 +29,7 @@ interface Props {
   phase: Phase;
   onPhaseChange: (p: Phase) => void;
   externalDistrict?: string;
+  externalJump?: GpVillageRow | null;
 }
 
 const PARTY_ORDER: PartyCode[] = ["TDP", "JSP", "BJP", "YSRCP", "INC", "CPM", "IND", "OTH"];
@@ -98,7 +99,7 @@ function Select({
   );
 }
 
-export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase, onPhaseChange, externalDistrict }: Props) {
+export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase, onPhaseChange, externalDistrict, externalJump }: Props) {
   const te = lang === "te";
   const [district, setDistrict] = useState("all");
   const [ac, setAc] = useState("all");
@@ -115,6 +116,18 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
       setVillage("all");
     }
   }, [externalDistrict]);
+
+  // Jump straight to a village selected from the top Hero Search bar
+  useEffect(() => {
+    if (!externalJump) return;
+    setDistrict(externalJump.districtSlug);
+    const d = tree.find((x) => x.slug === externalJump.districtSlug);
+    const c = d?.constituencies.find((x) => x.mandalIds.includes(externalJump.mandalId));
+    setAc(c?.slug ?? "all");
+    setMandal(externalJump.mandalId);
+    setVillage(externalJump.id);
+    onPhaseChange(0);
+  }, [externalJump, tree, onPhaseChange]);
 
   // On-demand edge-cached data from /api/sarpanch
   const [mandalTallies, setMandalTallies] = useState<Record<string, GpTallyBucket>>({});

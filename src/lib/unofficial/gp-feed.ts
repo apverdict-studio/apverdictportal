@@ -254,3 +254,177 @@ export async function getGpDistrictSummaries(): Promise<{
   if (!feed) return { updated: null, byDistrict: {} };
   return { updated: feed.updated, byDistrict: feed.byDistrict };
 }
+
+export interface GpAiMatch {
+  kind: "mandal" | "village";
+  text: string;
+  data: Record<string, unknown>;
+}
+
+const STOP_WORDS = new Set([
+  "who", "won", "in", "at", "of", "the", "for", "is", "are", "was", "what", "tell", "me", "about",
+  "show", "result", "results", "election", "elections", "sarpanch", "panchayat", "gram", "village",
+  "mandal", "district", "zptc", "mptc", "winner", "winners", "2026", "2024", "ap", "andhra", "pradesh",
+  "phase", "1", "2", "3", "సర్పంచ్", "పంచాయతీ", "గ్రామం", "మండలం", "జిల్లా", "ఫలితం", "ఫలితాలు", "ఎవరు", "గెలిచారు",
+]);
+
+function extractSearchTerms(query: string): string[] {
+  const clean = query
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, " ")
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 2 && !STOP_WORDS.has(w));
+  return clean;
+}
+
+/**
+ * Fast (<2ms) search across all 13,208 Gram Panchayats and 656 Mandals for Verdict AI.
+ * Matches exact/substring mandal slugs, village English/Telugu names, or Sarpanch winner names.
+ */
+export async function searchGpForAI(
+  query: string,
+  lang: "te" | "en",
+  districtNames: Record<string, { en: string; te: string }>
+): Promise<GpAiMatch | null> {
+  const feed = await getGpFeed();
+  if (!feed) return null;
+
+  const terms = extractSearchTerms(query);
+  const rawClean = query.trim().toLowerCase();
+  if (terms.length === 0 && rawClean.length < 2) return null;
+  const searchStr = terms.length > 0 ? terms.join(" ") : rawClean;
+  const searchSlug = searchStr.replace(/\s+/g, "-");
+
+  // 1. Check for a Mandal match (e.g. "galiveedu", "ichapuram", "kuppam")
+  const matchedMandalIds: string[] = [];
+  for (const mId of Object.keys(feed.byMandal)) {
+    const slugPart = mId.split("-").slice(1).join("-");
+    if (
+      slugPart === searchSlug ||
+      mId.endsWith(`-${searchSlug}`) ||
+      (terms.length === 1 && terms[0].length >= 4 && slugPart.includes(terms[0]))
+    ) {
+      matchedMandalIds.push(mId);
+    }
+  }
+
+  // Exact mandal match takes top priority
+  const exactMandal = matchedMandalIds.find((mId) => mId.endsWith(`-${searchSlug}`)) ?? matchedMandalIds[0];
+
+  // 2. Check for Village / Winner matches across all 13,208 GPs
+  const villageHits: GpVillageRow[] = [];
+  for (const r of feed.rows) {
+    const vEn = r.villageEn.toLowerCase();
+    const vTe = r.villageTe.toLowerCase();
+    const wTe = r.winnerTe.toLowerCase();
+    const hit =
+      vEn === searchStr ||
+      vTe === searchStr ||
+      (terms.length > 0 &&
+        terms.every((t) => vEn.includes(t) || vTe.includes(t) || wTe.includes(t) || r.mandalSlug.includes(t)));
+    if (hit) {
+      villageHits.push(r);
+      if (villageHits.length >= 25) break;
+    }
+  }
+
+  const isTe = lang === "te";
+
+  if (exactMandal) {
+    const bucket = feed.byMandal[exactMandal]?.[0];
+    const mRows = feed.rowsByMandal.get(exactMandal) ?? [];
+    if (bucket && mRows.length > 0) {
+      const distSlug = mRows[0].districtSlug;
+      const dist = districtNames[distSlug] ?? { en: distSlug, te: distSlug };
+      const mandalLabel = mRows[0].mandalSlug
+        .split("-")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
+      const partySummary = Object.entries(bucket.byParty)
+        .filter(([, n]) => (n ?? 0) > 0)
+        .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+        .map(([p, n]) => `**${p}**: ${n}`)
+        .join(" · ");
+
+      const declaredSample = mRows.filter((r) => r.status !== "awaited").slice(0, 8);
+      const villageLines = declaredSample.map((v) =>
+        isTe
+          ? `- **${v.villageTe}** (${v.villageEn}) — ${v.winnerTe || "విజేత"} (${v.party ?? "ఇతరులు"}${v.status === "unopposed" ? " · ఏకగ్రీవం" : ""})`
+          : `- **${v.villageEn}** (${v.villageTe}) — ${v.winnerTe || "Winner"} (**${v.party ?? "OTH"}**${v.status === "unopposed" ? ", Unopposed" : ""})`
+      );
+
+      const text = isTe
+        ? `### ${mandalLabel} మండలం (${dist.te} జిల్లా) — 2026 పంచాయతీ సర్పంచ్ ఫలితాలు\n\n` +
+          `- **మొత్తం పంచాయతీలు:** ${bucket.total} | **ఫలితాలు వెల్లడి:** ${bucket.declared}${bucket.unopposed ? ` (ఏకగ్రీవాలు: ${bucket.unopposed})` : ""}\n` +
+          (partySummary ? `- **పార్టీ మద్దతు లెక్క:** ${partySummary}\n` : `- ఈ మండలంలో ఫలితాలు ఇంకా వెలువడలేదు (3వ దశ డిసెం 2).\n`) +
+          (villageLines.length > 0 ? `\n**ప్రముఖ గ్రామాల సర్పంచ్ విజేతలు:**\n${villageLines.join("\n")}\n` : "") +
+          `\n*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
+        : `### ${mandalLabel} Mandal (${dist.en} District) — 2026 Gram Panchayat Sarpanch Results\n\n` +
+          `- **Total Gram Panchayats:** ${bucket.total} | **Declared:** ${bucket.declared}${bucket.unopposed ? ` (Unopposed: ${bucket.unopposed})` : ""}\n` +
+          (partySummary ? `- **Party-backed tally:** ${partySummary}\n` : `- Results for this mandal are awaited (Phase 3 polling/counting on 2 Dec).\n`) +
+          (villageLines.length > 0 ? `\n**Sample Sarpanch Winners:**\n${villageLines.join("\n")}\n` : "") +
+          `\n*Note: Unofficial media-reported party-backed figures (ETV Bharat · apelectionresults.com). Sarpanch polls are non-party symbol; SEC declaration is final.*`;
+
+      return {
+        kind: "mandal",
+        text,
+        data: {
+          mandal: mandalLabel,
+          district: dist.en,
+          totalGps: bucket.total,
+          declared: bucket.declared,
+          unopposed: bucket.unopposed,
+          byParty: bucket.byParty,
+          sampleVillages: declaredSample.map((v) => ({
+            villageEn: v.villageEn,
+            villageTe: v.villageTe,
+            phase: v.phase,
+            winner: v.winnerTe,
+            party: v.party,
+            status: v.status,
+          })),
+        },
+      };
+    }
+  }
+
+  if (villageHits.length > 0) {
+    const top = villageHits.slice(0, 8);
+    const lines = top.map((v) => {
+      const dist = districtNames[v.districtSlug] ?? { en: v.districtSlug, te: v.districtSlug };
+      const statusText =
+        v.status === "unopposed"
+          ? isTe ? "ఏకగ్రీవం" : "Unopposed"
+          : v.status === "awaited"
+            ? isTe ? "ఫలితం వేచి ఉంది" : "Result awaited"
+            : isTe ? "గెలుపు" : "Won";
+      return isTe
+        ? `- **${v.villageTe}** (${v.villageEn}) · ${v.mandalSlug} మండలం, ${dist.te} (దశ ${v.phase}) — ${v.winnerTe ? `**${v.winnerTe}** (${v.party ?? "ఇతరులు"} · ${statusText})` : statusText}`
+        : `- **${v.villageEn}** (${v.villageTe}) · ${v.mandalSlug} Mandal, ${dist.en} (Phase ${v.phase}) — ${v.winnerTe ? `**${v.winnerTe}** (${v.party ?? "OTH"} · ${statusText})` : statusText}`;
+    });
+
+    const text = isTe
+      ? `### "${query.trim()}" — 2026 గ్రామ పంచాయతీ సర్పంచ్ ఫలితాలు\n\n${lines.join("\n")}\n\n*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
+      : `### "${query.trim()}" — 2026 Gram Panchayat Sarpanch Results\n\n${lines.join("\n")}\n\n*Note: Unofficial media-reported party-backed figures (ETV Bharat · apelectionresults.com). SEC declaration is final.*`;
+
+    return {
+      kind: "village",
+      text,
+      data: {
+        matches: top.map((v) => ({
+          villageEn: v.villageEn,
+          villageTe: v.villageTe,
+          mandal: v.mandalSlug,
+          district: districtNames[v.districtSlug]?.en ?? v.districtSlug,
+          phase: v.phase,
+          winner: v.winnerTe,
+          party: v.party,
+          status: v.status,
+        })),
+      },
+    };
+  }
+
+  return null;
+}

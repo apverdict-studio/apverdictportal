@@ -6,6 +6,7 @@ import {
   summarizeRaceForTool,
 } from "@/lib/ai-analyst";
 import { getAllDistricts, getAllRaces, getStatewideTallies } from "@/lib/db";
+import { searchGpForAI } from "@/lib/unofficial/gp-feed";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const maxDuration = 30;
@@ -147,19 +148,35 @@ export async function POST(req: Request) {
 
   const lang: "te" | "en" = parsedChat.data.lang === "te" ? "te" : "en";
   const allRaces = await getAllRaces();
+  const allDistricts = getAllDistricts();
+  const districtNames = Object.fromEntries(
+    allDistricts.map((d) => [d.slug, { en: d.nameEn, te: d.nameTe }])
+  );
 
   // Always compute verified deterministic DB match + structured cards first (never fails!)
   const localReply = buildLocalAnalystReply(lastUserMsg.content, allRaces, lang);
 
+  // Also search all 13,208 live Gram Panchayats & 656 Mandals when no specific race matched
+  // or when the user is explicitly asking about a village/mandal/sarpanch/panchayat.
+  const asksPanchayat = /sarpanch|panchayat|village|mandal|సర్పంచ్|పంచాయతీ|గ్రామం|మండలం/i.test(
+    lastUserMsg.content
+  );
+  const gpMatch =
+    localReply.toolName === "none" || asksPanchayat
+      ? await searchGpForAI(lastUserMsg.content, lang, districtNames).catch(() => null)
+      : null;
+
+  const effectiveLocalText = gpMatch ? gpMatch.text : localReply.text;
+
   // Build compact grounding payload for Gemini enhancement (if key is set)
   const groundingPayload = JSON.stringify({
-    matchedTool: localReply.toolName,
-    matchedData: localReply.toolResult,
-    fallbackSummary: localReply.text,
+    matchedTool: gpMatch ? `gp_${gpMatch.kind}` : localReply.toolName,
+    matchedData: gpMatch ? gpMatch.data : localReply.toolResult,
+    fallbackSummary: effectiveLocalText,
     statewideTallies: getStatewideTallies(allRaces),
-    totalDistricts: getAllDistricts().length,
+    totalDistricts: allDistricts.length,
     sampleMatchedRaces:
-      localReply.toolName === "none"
+      !gpMatch && localReply.toolName === "none"
         ? allRaces.slice(0, 6).map(summarizeRaceForTool)
         : undefined,
   });
@@ -172,7 +189,7 @@ export async function POST(req: Request) {
     sanitizedMessages
   );
 
-  const finalText = geminiText || localReply.text;
+  const finalText = geminiText || effectiveLocalText;
 
   return createDataStreamResponse({
     execute: async (dataStream) => {

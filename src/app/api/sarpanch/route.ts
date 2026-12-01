@@ -27,21 +27,28 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // 1. Whole-state village search (Telugu + English across all 13,208 GPs)
+  // 1. Whole-state village search (Telugu + English across all 13,208 GPs, ranked by exactness)
   if (q.length >= 2) {
-    const hits = [];
+    const scored: Array<{ row: (typeof feed.rows)[number]; score: number }> = [];
     for (const row of feed.rows) {
       if (phase !== 0 && row.phase !== phase) continue;
-      if (
-        row.villageEn.toLowerCase().includes(q) ||
-        row.villageTe.toLowerCase().includes(q) ||
-        row.mandalSlug.toLowerCase().includes(q) ||
-        (row.winnerTe && row.winnerTe.toLowerCase().includes(q))
-      ) {
-        hits.push(row);
-        if (hits.length >= 15) break;
-      }
+      const vEn = row.villageEn.toLowerCase();
+      const vTe = row.villageTe.toLowerCase();
+      const mSlug = row.mandalSlug.toLowerCase();
+      const wTe = row.winnerTe.toLowerCase();
+
+      let score = 0;
+      if (vEn === q || vTe === q) score = 100;
+      else if (vEn.startsWith(q) || vTe.startsWith(q)) score = 70;
+      else if (vEn.includes(q) || vTe.includes(q)) score = 50;
+      else if (mSlug === q || mSlug.startsWith(q)) score = 35;
+      else if (mSlug.includes(q)) score = 20;
+      else if (wTe && wTe.includes(q)) score = 15;
+
+      if (score > 0) scored.push({ row, score });
     }
+    scored.sort((a, b) => b.score - a.score || a.row.villageEn.localeCompare(b.row.villageEn));
+    const hits = scored.slice(0, 15).map((s) => s.row);
     return NextResponse.json({ updated: feed.updated, hits }, { headers: CDN_HEADERS });
   }
 

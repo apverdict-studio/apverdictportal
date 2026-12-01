@@ -57,7 +57,7 @@ import { RaceCard } from "@/components/RaceCard";
 import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
 import type { SarpanchTreeDistrict } from "@/types/election";
-import type { GpTallyBucket } from "@/lib/unofficial/gp-feed";
+import type { GpTallyBucket, GpVillageRow } from "@/lib/unofficial/gp-feed";
 import {
   AnalyticsSuite,
   Phase3Countdown,
@@ -164,6 +164,9 @@ export function HomeClient({
   const [lastSyncedLabel, setLastSyncedLabel] = useState<string>("");
 
   const [query, setQuery] = useState("");
+  const [heroGpHits, setHeroGpHits] = useState<GpVillageRow[]>([]);
+  const [heroGpSearching, setHeroGpSearching] = useState(false);
+  const [heroGpJump, setHeroGpJump] = useState<GpVillageRow | null>(null);
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [municipalSubTab, setMunicipalSubTab] = useState<"all" | MunicipalSubType>("all");
@@ -238,6 +241,53 @@ export function HomeClient({
     () => districts.find((d) => d.slug === districtFilter) ?? null,
     [districts, districtFilter]
   );
+
+  // Debounced live search across all 13,208 Gram Panchayats for the Hero Search box
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) {
+      setHeroGpHits([]);
+      setHeroGpSearching(false);
+      return;
+    }
+    let cancelled = false;
+    setHeroGpSearching(true);
+    const t = setTimeout(() => {
+      fetch(`/api/sarpanch?q=${encodeURIComponent(q)}&phase=0`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (!cancelled && Array.isArray(j?.hits)) setHeroGpHits(j.hits.slice(0, 6));
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setHeroGpSearching(false);
+        });
+    }, 180);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [query]);
+
+  // Instant mandal matches (all 656 ZPTC/MPTC mandals)
+  const mandalSearchMatches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    const seen = new Set<string>();
+    const out: Array<{ id: string; nameEn: string; districtSlug: string; party?: PartyCode; winnerName?: string }> = [];
+    for (const w of wardSummaries) {
+      if (w.level !== "zptc") continue;
+      const id = w.slug.replace(/-zptc-2026$/, "");
+      if (seen.has(id)) continue;
+      if (w.nameEn.toLowerCase().includes(q) || id.includes(q)) {
+        seen.add(id);
+        const party = w.won ? (Object.keys(w.won)[0] as PartyCode | undefined) : undefined;
+        out.push({ id, nameEn: w.nameEn, districtSlug: w.districtSlug, party, winnerName: w.winnerName });
+        if (out.length >= 4) break;
+      }
+    }
+    return out;
+  }, [query, wardSummaries]);
 
   // Instant 1-box search across all villages, mandals, districts, constituencies & candidates
   const searchMatches = useMemo(() => {
@@ -810,11 +860,105 @@ export function HomeClient({
               </button>
             </div>
 
-            {/* Instant Search Dropdown */}
+            {/* Instant Search Dropdown (13,208 Villages + 656 Mandals + 175 Constituencies) */}
             {query.trim().length > 0 && (
-              <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#0e1525]">
-                {searchMatches.length > 0 ? (
+              <div className="absolute inset-x-0 top-full z-30 mt-2 max-h-[440px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#0e1525]">
+                {searchMatches.length > 0 || heroGpHits.length > 0 || mandalSearchMatches.length > 0 ? (
                   <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {/* Gram Panchayat Sarpanch 2026 village hits */}
+                    {heroGpHits.length > 0 && (
+                      <div>
+                        <div className="bg-amber-50/80 px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                          {isTe ? "పంచాయతీ · సర్పంచ్ 2026 (13,208 గ్రామాలు)" : "Gram Panchayat · Sarpanch 2026 (13,208 Villages)"}
+                        </div>
+                        {heroGpHits.map((gp) => {
+                          const dist = districts.find((d) => d.slug === gp.districtSlug);
+                          return (
+                            <button
+                              key={gp.id}
+                              type="button"
+                              onClick={() => {
+                                setActiveTab("panchayat");
+                                setSelectedYear(2026);
+                                setPhaseFilter(0);
+                                setHeroGpJump({ ...gp });
+                                setQuery("");
+                                setTimeout(() => {
+                                  document.getElementById("sarpanch-explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                                }, 80);
+                              }}
+                              className="flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5 text-left transition hover:bg-amber-50/60 dark:border-slate-800/80 dark:hover:bg-amber-950/20"
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  {gp.party && <PartyFlag party={gp.party} size="xs" />}
+                                  <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                                    {isTe ? gp.villageTe : gp.villageEn}
+                                  </span>
+                                  <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                    P{gp.phase}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                                  {gp.winnerTe ? `${gp.winnerTe} · ` : ""}
+                                  {gp.mandalSlug} {isTe ? "మండలం" : "Mandal"} · {dist ? (isTe ? dist.nameTe : dist.nameEn) : gp.districtSlug}
+                                </p>
+                              </div>
+                              <div className="shrink-0 text-right">
+                                {gp.party ? (
+                                  <span
+                                    className="rounded px-1.5 py-0.5 text-[10px] font-black"
+                                    style={{ backgroundColor: PARTIES[gp.party].softBg, color: PARTIES[gp.party].tintText }}
+                                  >
+                                    {isTe ? PARTIES[gp.party].shortTe : PARTIES[gp.party].shortEn}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] text-slate-400">{isTe ? "వేచి ఉంది" : "Awaited"}</span>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* 656 ZPTC / MPTC Mandal hits */}
+                    {mandalSearchMatches.length > 0 && (
+                      <div>
+                        <div className="bg-slate-50 px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                          {isTe ? "మండలాలు (ZPTC · MPTC 2026)" : "Mandals (ZPTC · MPTC 2026)"}
+                        </div>
+                        {mandalSearchMatches.map((m) => {
+                          const dist = districts.find((d) => d.slug === m.districtSlug);
+                          return (
+                            <Link
+                              key={m.id}
+                              href={`/mandal/${m.id}`}
+                              onClick={() => setQuery("")}
+                              className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5 transition hover:bg-slate-50 dark:border-slate-800/80 dark:hover:bg-slate-800/60"
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  {m.party && <PartyFlag party={m.party} size="xs" />}
+                                  <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                                    {m.nameEn} {isTe ? "మండలం" : "Mandal"}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                                  {m.winnerName ? `ZPTC: ${m.winnerName} · ` : ""}
+                                  {dist ? (isTe ? dist.nameTe : dist.nameEn) : m.districtSlug}
+                                </p>
+                              </div>
+                              <span className="shrink-0 text-[11px] font-bold text-amber-700 dark:text-[#F5C400]">
+                                {isTe ? "తెరవండి →" : "Open →"}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Assembly / Lok Sabha / Municipal Race hits */}
                     {searchMatches.map((r) => {
                       const sorted = [...r.candidates].sort((a, b) => b.votes - a.votes);
                       const leader = sorted[0];
@@ -859,6 +1003,10 @@ export function HomeClient({
                         </Link>
                       );
                     })}
+                  </div>
+                ) : heroGpSearching ? (
+                  <div className="px-4 py-4 text-xs text-slate-500">
+                    {isTe ? "13,208 గ్రామాల్లో వెతుకుతోంది…" : "Searching 13,208 villages…"}
                   </div>
                 ) : (
                   <div className="flex items-center justify-between px-4 py-4 text-xs text-slate-500">
@@ -1644,6 +1792,7 @@ export function HomeClient({
             phase={phaseFilter}
             onPhaseChange={setPhaseFilter}
             externalDistrict={districtFilter}
+            externalJump={heroGpJump}
           />
         )}
 
