@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AtSign,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { usePortal } from "@/components/PortalProvider";
 import { SITE_URL } from "@/lib/site";
+import { formatNumber } from "@/lib/parties";
 
 const FEATURED_AP_DISTRICTS: Array<{ slug: string; en: string; te: string }> = [
   { slug: "visakhapatnam", en: "Visakhapatnam", te: "విశాఖపట్నం" },
@@ -53,6 +55,22 @@ const OFFICIAL_LINKS = [
 export function SiteFooter() {
   const { lang, openAI } = usePortal();
   const isTe = lang === "te";
+  const [siteVisits, setSiteVisits] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/analytics")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && typeof j?.totalViews === "number" && j.totalViews > 0) {
+          setSiteVisits(j.totalViews);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const shareText = isTe
     ? `మన ఎన్నికల ఫలితాలు (ఆంధ్రప్రదేశ్ & తెలంగాణ) — పంచాయతీ నుండి పార్లమెంట్ వరకు ఒకే చోట: ${SITE_URL}`
@@ -287,6 +305,15 @@ export function SiteFooter() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3 text-[11px] font-semibold text-[#434f68] dark:text-[#b2bdd2]">
+            {siteVisits !== null && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-surface px-3 py-1 text-[11px] font-bold text-[#121a2e] shadow-xs dark:text-white">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="font-mono-num font-black">{formatNumber(siteVisits)}</span>
+                <span className="font-semibold text-[#6b7489] dark:text-[#9aa6be]">
+                  site visits · సందర్శనలు
+                </span>
+              </span>
+            )}
             <Link href="/privacy" className="hover:text-[#0070f2] dark:hover:text-[#4da6ff]">
               {isTe ? "గోప్యతా విధానం" : "Privacy"}
             </Link>

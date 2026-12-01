@@ -12,6 +12,7 @@ import {
   ExternalLink,
   RefreshCw,
   FileSpreadsheet,
+  BarChart3,
 } from "lucide-react";
 import { ELECTION_TYPE_LABELS, formatNumber, PARTIES } from "@/lib/parties";
 import { raceSlug } from "@/lib/csv-races";
@@ -28,6 +29,7 @@ import { usePortal } from "@/components/PortalProvider";
 import { BulkCsvUploader } from "@/components/BulkCsvUploader";
 import { ReportedTallyForm } from "@/components/ReportedTallyForm";
 import { SecProbe } from "@/components/SecProbe";
+import { AdminTrafficTab } from "@/components/AdminTrafficTab";
 
 interface Props {
   initialRaces: ElectionRace[];
@@ -53,7 +55,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
 
   const [races, setRaces] = useState<ElectionRace[]>(initialRaces);
   const [pin, setPin] = useState("");
-  const [adminTab, setAdminTab] = useState<"single" | "bulk" | "sync" | "tally">("single");
+  const [adminTab, setAdminTab] = useState<"single" | "bulk" | "sync" | "tally" | "traffic">("single");
   const [syncUrl, setSyncUrl] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState<{
@@ -403,6 +405,18 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
           >
             <span>{isTe ? "సర్పంచ్ లెక్క (దశల వారీగా)" : "Sarpanch Tally"}</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setAdminTab("traffic")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+              adminTab === "traffic"
+                ? "bg-accent text-accent-fg"
+                : "text-ink-muted hover:bg-surface-strong"
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            <span>{isTe ? "ట్రాఫిక్ & క్లిక్స్" : "Traffic & Clicks"}</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1.5">
@@ -416,7 +430,9 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
         </div>
       </div>
 
-      {adminTab === "tally" ? (
+      {adminTab === "traffic" ? (
+        <AdminTrafficTab />
+      ) : adminTab === "tally" ? (
         <div className="mt-6">
           <ReportedTallyForm pin={pin} />
           <SecProbe pin={pin} />

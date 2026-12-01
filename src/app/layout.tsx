@@ -7,6 +7,7 @@ import { SupportBanner } from "@/components/SupportBanner";
 import { Navbar } from "@/components/Navbar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { VerdictAIDrawer } from "@/components/VerdictAIChat";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { SITE_URL } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -107,6 +108,7 @@ export default function RootLayout({
           />
         )}
         <PortalProvider>
+          <AnalyticsTracker />
           <SupportBanner />
           <Navbar />
           <main>{children}</main>
