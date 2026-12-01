@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   History,
   MapPin,
+  ChevronRight,
+  Building2,
 } from "lucide-react";
 import {
   ELECTION_TYPE_LABELS,
@@ -18,7 +20,8 @@ import {
   PARTIES,
   STATUS_LABELS,
 } from "@/lib/parties";
-import type { ElectionRace } from "@/types/election";
+import type { ElectionRace, PartyCode, WardSummary } from "@/types/election";
+import type { WardBody } from "@/lib/ward-results";
 import { usePortal } from "@/components/PortalProvider";
 import { ShareCardModal } from "@/components/ShareCardModal";
 import { RaceCard } from "@/components/RaceCard";
@@ -29,9 +32,13 @@ import { SourceBadge } from "@/components/SourceBadge";
 export function RaceDetailClient({
   race,
   relatedRaces,
+  urbanBody = null,
+  wardBody = null,
 }: {
   race: ElectionRace;
   relatedRaces: ElectionRace[];
+  urbanBody?: WardSummary | null;
+  wardBody?: WardBody | null;
 }) {
   const { lang, openAI } = usePortal();
   const isTe = lang === "te";
@@ -48,22 +55,40 @@ export function RaceDetailClient({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      {/* Breadcrumb */}
+      {/* Breadcrumb Tree */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink-muted">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 hover:text-accent-text"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>{isTe ? "అన్ని ఫలితాలకు వెనక్కి" : "Back to Live Results"}</span>
-        </Link>
-        <Link
-          href={`/districts/${race.districtSlug}`}
-          className="inline-flex items-center gap-1 hover:text-accent-text"
-        >
-          <MapPin className="h-3.5 w-3.5" />
-          <span>{isTe ? `${race.districtTe} జిల్లా` : `${race.districtEn} District`}</span>
-        </Link>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 hover:text-accent-text"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>{isTe ? "ఏపీ లైవ్" : "AP Live"}</span>
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 opacity-60" />
+          <Link
+            href={`/districts/${race.districtSlug}`}
+            className="inline-flex items-center gap-1 hover:text-accent-text"
+          >
+            <MapPin className="h-3.5 w-3.5" />
+            <span>{isTe ? `${race.districtTe} జిల్లా` : `${race.districtEn} District`}</span>
+          </Link>
+          {urbanBody && (
+            <>
+              <ChevronRight className="h-3.5 w-3.5 opacity-60" />
+              <Link
+                href={`/municipal/${urbanBody.slug}`}
+                className="inline-flex items-center gap-1 font-bold text-accent-text hover:underline"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                <span>
+                  {isTe ? (urbanBody.nameTe || urbanBody.nameEn) : urbanBody.nameEn} ({urbanBody.wards}{" "}
+                  {urbanBody.kind === "C" ? (isTe ? "డివిజన్లు" : "Divisions") : isTe ? "వార్డులు" : "Wards"})
+                </span>
+              </Link>
+            </>
+          )}
+        </nav>
       </div>
 
       {/* Main Hero Card */}
@@ -386,6 +411,163 @@ export function RaceDetailClient({
           )}
         </div>
       </div>
+
+      {/* Urban Body Hierarchy Tree & Ward / Division Breakdown */}
+      {urbanBody && (() => {
+        const isCorp = urbanBody.kind === "C";
+        const unitTe = isCorp ? "డివిజన్లు" : "వార్డులు";
+        const unitEn = isCorp ? "Divisions" : "Wards";
+        const majority = Math.floor(urbanBody.wards / 2) + 1;
+        const seats = urbanBody.won
+          ? (Object.entries(urbanBody.won) as Array<[PartyCode, number]>)
+              .filter(([, n]) => n > 0)
+              .sort((a, b) => b[1] - a[1])
+          : [];
+        const declared = seats.reduce((a, [, n]) => a + n, 0);
+        return (
+          <section className="mt-8 rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent-text">
+                  <Building2 className="h-3.5 w-3.5" />
+                  <span>
+                    {isTe
+                      ? `${race.districtTe} జిల్లా › ${urbanBody.nameTe || urbanBody.nameEn} (${urbanBody.wards} ${unitTe})`
+                      : `${race.districtEn} District › ${urbanBody.nameEn} (${urbanBody.wards} ${unitEn})`}
+                  </span>
+                </div>
+                <h2 className="mt-1 text-lg font-black text-ink">
+                  {isTe
+                    ? `${urbanBody.nameTe || urbanBody.nameEn} — ${urbanBody.wards} ${unitTe} ఫలితాలు`
+                    : `${urbanBody.nameEn} — ${urbanBody.wards} ${unitEn} Breakdown`}
+                </h2>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  {isTe
+                    ? `మొత్తం ${urbanBody.wards} ${unitTe} · మెజారిటీ: ${majority} · ప్రకటించినవి: ${declared}`
+                    : `Total ${urbanBody.wards} ${unitEn} · Majority mark: ${majority} · Declared: ${declared}`}
+                </p>
+              </div>
+              <Link
+                href={`/municipal/${urbanBody.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-extrabold text-accent-fg shadow-xs transition hover:bg-accent-hover"
+              >
+                <span>
+                  {wardBody
+                    ? isTe
+                      ? `అన్ని ${wardBody.wards.length} ${unitTe} విజేతలు చూడండి →`
+                      : `View all ${wardBody.wards.length} ${unitEn} winners →`
+                    : isTe
+                      ? `${urbanBody.nameTe || urbanBody.nameEn} పూర్తి వార్డుల పేజీ →`
+                      : `Open ${urbanBody.nameEn} Wards Page →`}
+                </span>
+              </Link>
+            </div>
+
+            {seats.length > 0 && (
+              <div className="mt-4">
+                <div className="flex h-3 overflow-hidden rounded-full bg-surface-strong">
+                  {seats.map(([p, n]) => (
+                    <div
+                      key={p}
+                      title={`${PARTIES[p].shortEn}: ${n}`}
+                      style={{
+                        width: `${(n / Math.max(1, urbanBody.wards)) * 100}%`,
+                        backgroundColor: PARTIES[p].color,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {seats.map(([p, n]) => (
+                    <span
+                      key={p}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-bold text-ink"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: PARTIES[p].color }}
+                      />
+                      <span>{isTe ? PARTIES[p].shortTe : PARTIES[p].shortEn}</span>
+                      <span className="font-mono-num font-black">{n}</span>
+                      {n >= majority && p !== "OTH" && (
+                        <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400">
+                          {isTe ? "మెజారిటీ" : "majority"}
+                        </span>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {wardBody ? (
+              <div className="mt-5 overflow-hidden rounded-2xl border border-line">
+                <div className="flex items-center justify-between border-b border-line bg-surface-muted px-4 py-2.5 text-xs font-extrabold text-ink">
+                  <span>
+                    {isTe
+                      ? `వార్డుల వారీ విజేతలు (మొదటి 10 / మొత్తం ${wardBody.wards.length})`
+                      : `Ward-by-Ward Winners (Top 10 of ${wardBody.wards.length})`}
+                  </span>
+                  <Link href={`/municipal/${urbanBody.slug}`} className="text-link underline">
+                    {isTe ? "అన్నీ చూడండి →" : "See all →"}
+                  </Link>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-surface-strong text-[11px] font-bold uppercase text-ink-muted">
+                      <tr>
+                        <th className="px-3 py-2">{isTe ? "వార్డు" : "Ward"}</th>
+                        <th className="px-3 py-2">{isTe ? "విజేత" : "Winner"}</th>
+                        <th className="px-3 py-2">{isTe ? "పార్టీ" : "Party"}</th>
+                        <th className="px-3 py-2 text-right">{isTe ? "ఓట్లు" : "Votes"}</th>
+                        <th className="px-3 py-2 text-right">{isTe ? "మెజారిటీ" : "Margin"}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {wardBody.wards.slice(0, 10).map((w) => {
+                        const wp = PARTIES[w.party] ?? PARTIES.OTH;
+                        return (
+                          <tr key={w.no} className="hover:bg-surface-muted/60">
+                            <td className="font-mono-num px-3 py-2 font-black text-ink">
+                              {isTe ? `వార్డు ${w.no}` : `Ward ${w.no}`}
+                            </td>
+                            <td className="px-3 py-2 font-bold text-ink">{w.winner}</td>
+                            <td className="px-3 py-2">
+                              <span
+                                className="rounded px-1.5 py-0.5 text-[10px] font-black"
+                                style={{ backgroundColor: wp.badgeBg, color: wp.badgeText }}
+                              >
+                                {isTe ? wp.shortTe : wp.shortEn}
+                              </span>
+                            </td>
+                            <td className="font-mono-num px-3 py-2 text-right text-ink">
+                              {w.votes !== null ? formatNumber(w.votes) : "—"}
+                            </td>
+                            <td className="font-mono-num px-3 py-2 text-right font-bold text-ink">
+                              {w.margin !== null ? `+${formatNumber(w.margin)}` : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-surface-muted/70 px-4 py-3 text-xs text-ink-muted">
+                <span className="font-bold text-ink">
+                  {isTe
+                    ? `వార్డు 1 – ${urbanBody.wards} వ్యక్తిగత అభ్యర్థుల జాబితా:`
+                    : `Individual Ward 1–${urbanBody.wards} winner names:`}
+                </span>{" "}
+                {isTe
+                  ? `${urbanBody.nameTe || urbanBody.nameEn} లోని ప్రతి వార్డు విజేత పేరు మరియు ఓట్ల అధికారిక జాబితాను రాష్ట్ర ఎన్నికల సంఘం (APSEC) ఇంకా పబ్లిక్ డేటాగా విడుదల చేయలేదు. విడుదలైన వెంటనే ఇక్కడ ట్రీ రూపంలో కనిపిస్తాయి.`
+                  : `APSEC has not yet published a machine-readable ward-by-ward candidate list for ${urbanBody.nameEn}. Party-wise totals across all ${urbanBody.wards} ${unitEn.toLowerCase()} are shown above, and individual ward winners will appear here automatically once published.`}
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {/* Related Races */}
       {relatedRaces.length > 0 && (

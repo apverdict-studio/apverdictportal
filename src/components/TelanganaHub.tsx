@@ -41,6 +41,7 @@ import { PartyFlag } from "@/components/PartyFlag";
 import { PartySymbol } from "@/components/PartySymbol";
 import { TelanganaSarpanchExplorer } from "@/components/TelanganaSarpanchExplorer";
 import { TgUlbTable } from "@/components/TgUlbTable";
+import { DataStatusLegend } from "@/components/DataStatusLegend";
 import type { PartyCode } from "@/types/election";
 
 type TgTab = "panchayat" | "municipal" | "parishad" | "assembly" | "loksabha";
@@ -1413,6 +1414,9 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
             })}
           </div>
         </section>
+
+        {/* 5-STATE DATA STATUS & ACCURACY LEGEND */}
+        <DataStatusLegend state="TG" />
 
         {/* Bottom Verdict AI Banner (Mirrors AP Bottom AI CTA) */}
         <section className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] p-6 text-white shadow-lg sm:p-8">

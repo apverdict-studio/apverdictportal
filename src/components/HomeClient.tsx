@@ -69,6 +69,8 @@ import { PartyFlag } from "@/components/PartyFlag";
 import { PartySymbol } from "@/components/PartySymbol";
 import { WARD_BODY_INDEX } from "@/data/ward-bodies.index";
 import { ZpChairsSection } from "@/components/ZpChairsSection";
+import { MunicipalTreeExplorer } from "@/components/MunicipalTreeExplorer";
+import { DataStatusLegend } from "@/components/DataStatusLegend";
 
 /** Urban bodies with a ward-by-ward page (/municipal/[slug]); slugs match the per-body summary slugs. */
 const AP_WARD_PAGES: ReadonlySet<string> = new Set(WARD_BODY_INDEX.filter((b) => b.state === "AP").map((b) => b.slug));
@@ -155,7 +157,7 @@ export function HomeClient({
   bulletins,
   liveWebUpdates: initialWebUpdates,
   sarpanchTree,
-  gpDistrictSummaries,
+  gpDistrictSummaries: initialGpDistrictSummaries,
 }: Props) {
   const sampleMode = tallyBook.sampleMode;
   const { lang, openAI } = usePortal();
@@ -165,6 +167,7 @@ export function HomeClient({
   const [loadedHistoricalKeys, setLoadedHistoricalKeys] = useState<Record<string, boolean>>({});
   const [loadingHistorical, setLoadingHistorical] = useState(false);
   const [wardSummaries, setWardSummaries] = useState<WardSummary[]>(initialWardSummaries);
+  const [gpDistrictSummaries, setGpDistrictSummaries] = useState(initialGpDistrictSummaries);
   const [unofficialStatus, setUnofficialStatus] = useState(initialUnofficialStatus);
   const [liveWindow, setLiveWindow] = useState<ReturnType<typeof activeLiveWindow>>(null);
   const [liveUpdates, setLiveUpdates] = useState<LiveWebUpdate[]>(initialWebUpdates);
@@ -203,6 +206,9 @@ export function HomeClient({
           setRaces((prev) => [...prev.filter((r) => r.year !== 2026), ...live]);
         }
         if (Array.isArray(j.summaries)) setWardSummaries(j.summaries);
+        if (j.gpDistrictSummaries?.byDistrict && Object.keys(j.gpDistrictSummaries.byDistrict).length > 0) {
+          setGpDistrictSummaries(j.gpDistrictSummaries);
+        }
         if (j.unofficialStatus?.refreshedAt) setUnofficialStatus(j.unofficialStatus);
         setLiveWindow(j.liveWindow ?? null);
       }
@@ -314,6 +320,21 @@ export function HomeClient({
       clearTimeout(t);
     };
   }, [query]);
+
+  // Instant Urban Local Body matches (all 123 Corporations, Municipalities & Nagar Panchayats)
+  const urbanSearchMatches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return wardSummaries
+      .filter((w) => {
+        if (w.level !== "urban") return false;
+        const dist = districts.find((d) => d.slug === w.districtSlug);
+        return [w.nameEn, w.nameTe, w.winnerName, w.winnerNameTe, dist?.nameEn, dist?.nameTe]
+          .filter(Boolean)
+          .some((s) => s!.toLowerCase().includes(q));
+      })
+      .slice(0, 4);
+  }, [query, wardSummaries, districts]);
 
   // Instant mandal matches (all 656 ZPTC/MPTC mandals)
   const mandalSearchMatches = useMemo(() => {
@@ -934,8 +955,54 @@ export function HomeClient({
             {/* Instant Search Dropdown (13,208 Villages + 656 Mandals + 175 Constituencies) */}
             {query.trim().length > 0 && (
               <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-2xl border border-line bg-surface shadow-2xl ring-1 ring-black/5">
-                {searchMatches.length > 0 || heroGpHits.length > 0 || mandalSearchMatches.length > 0 ? (
+                {searchMatches.length > 0 || heroGpHits.length > 0 || mandalSearchMatches.length > 0 || urbanSearchMatches.length > 0 ? (
                   <div className="divide-y divide-line">
+                    {/* 123 Urban Local Bodies (Municipal Corporations, Municipalities & NPs) */}
+                    {urbanSearchMatches.length > 0 && (
+                      <div>
+                        <div className="bg-surface-strong px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                          {isTe ? "పట్టణ స్థానిక సంస్థలు — వార్డులు & మేయర్ (2026)" : "Urban Local Bodies — Wards & Mayor (2026)"}
+                        </div>
+                        {urbanSearchMatches.map((u) => {
+                          const dist = districts.find((d) => d.slug === u.districtSlug);
+                          const hasWardTable = AP_WARD_PAGES.has(u.slug);
+                          return (
+                            <Link
+                              key={u.slug}
+                              href={`/municipal/${u.slug}`}
+                              onClick={() => setQuery("")}
+                              className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 transition hover:bg-surface-muted"
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  {u.winnerParty && <PartyFlag party={u.winnerParty} size="xs" />}
+                                  <span className="truncate text-sm font-extrabold text-ink">
+                                    {isTe ? (u.nameTe || u.nameEn) : u.nameEn}
+                                  </span>
+                                  <span className="rounded bg-surface-strong px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
+                                    {u.wards} {u.kind === "C" ? (isTe ? "డివిజన్లు" : "Divs") : isTe ? "వార్డులు" : "Wards"}
+                                  </span>
+                                  {hasWardTable && (
+                                    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent-text">
+                                      {isTe ? "వార్డుల వారీ" : "Ward-wise"}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="mt-0.5 truncate text-xs text-ink-muted">
+                                  {(u.winnerNameTe || u.winnerName)
+                                    ? `${u.kind === "C" ? (isTe ? "మేయర్" : "Mayor") : isTe ? "ఛైర్‌పర్సన్" : "Chair"}: ${isTe ? (u.winnerNameTe || u.winnerName) : (u.winnerName || u.winnerNameTe)} · `
+                                    : ""}
+                                  {dist ? (isTe ? dist.nameTe : dist.nameEn) : u.districtSlug}
+                                </p>
+                              </div>
+                              <span className="shrink-0 text-[11px] font-bold text-[#0064d9] dark:text-[#4da6ff]">
+                                {isTe ? "వార్డులు →" : "Wards →"}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
                     {/* Gram Panchayat Sarpanch 2026 village hits */}
                     {heroGpHits.length > 0 && (
                       <div>
@@ -2113,6 +2180,16 @@ export function HomeClient({
         {/* 2026 ZILLA PARISHAD CHAIRPERSONS (elected by ZPTC members) */}
         {activeTab === "mptc_zptc" && selectedYear === 2026 && <ZpChairsSection districtFilter={districtFilter} />}
 
+        {/* 2026 MUNICIPAL CASCADING TREE NAVIGATOR (State -> District -> Body Type -> Body -> Mayor & Wards) */}
+        {activeTab === "municipal" && selectedYear === 2026 && (
+          <MunicipalTreeExplorer
+            districts={districts}
+            urbanBodies={wardSummaries.filter((w) => w.level === "urban")}
+            mayorRaces={races.filter((r) => r.type === "municipal" && r.year === 2026 && r.subType === "mayor")}
+            initialKind={municipalSubTab === "corporator" ? "C" : "all"}
+          />
+        )}
+
         {/* 2026 URBAN WARD RESULTS PER BODY (unofficial, published per body rather than ward-by-ward) */}
         {scopeWardSummaries && scopeWardSummaries.length > 0 && (
           <section className="mt-8 rounded-3xl border border-amber-500/40 bg-surface p-5 shadow-sm sm:p-6">
@@ -2871,6 +2948,9 @@ export function HomeClient({
             </div>
           </div>
         </section>
+
+        {/* 5-STATE DATA STATUS & ACCURACY LEGEND */}
+        <DataStatusLegend state="AP" />
 
         {/* VERDICT AI SPOTLIGHT BANNER (Zero tech jargon!) */}
         <section className="mt-10 overflow-hidden rounded-3xl bg-[image:var(--brand-grad)] p-6 text-white shadow-xl shadow-[#5d36ff]/20 sm:p-8">

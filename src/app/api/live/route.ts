@@ -1,18 +1,24 @@
 import { NextResponse } from "next/server";
 import { getAllRaces, getUnofficialStatus, getWardSummaries } from "@/lib/db";
+import { getGpDistrictSummaries } from "@/lib/unofficial/gp-feed";
 import { activeLiveWindow } from "@/lib/live-schedule";
 
 export const dynamic = "force-dynamic";
 
 /**
- * What an open browser tab polls for: live (2026) results + the unofficial per-body tallies.
+ * What an open browser tab polls for: live (2026) results + unofficial per-body tallies + live GP district summaries.
  * CDN-cached briefly so thousands of open tabs cost one origin request per window.
  */
 export async function GET() {
   const live = activeLiveWindow();
-  const [races, summaries, status] = await Promise.all([getAllRaces({ year: 2026 }), getWardSummaries(), getUnofficialStatus()]);
+  const [races, summaries, status, gpDistrictSummaries] = await Promise.all([
+    getAllRaces({ year: 2026 }),
+    getWardSummaries(),
+    getUnofficialStatus(),
+    getGpDistrictSummaries(),
+  ]);
   return NextResponse.json(
-    { races, summaries, unofficialStatus: status, liveWindow: live, serverTime: new Date().toISOString() },
+    { races, summaries, gpDistrictSummaries, unofficialStatus: status, liveWindow: live, serverTime: new Date().toISOString() },
     {
       headers: {
         "Cache-Control": live

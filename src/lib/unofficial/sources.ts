@@ -190,10 +190,10 @@ export function parseRural(
   label: string
 ): { summaries: WardSummary[]; updated: string | null; newFields: string[] } {
   if (!data?.mandals || typeof data.mandals !== "object") throw new Error("rural.json: no mandals");
-  // Public attribution names the original publisher of the figures (per the feed's own metadata).
+  // Keep public attribution strictly generic (never surface third-party media brand names).
   const source: ResultSource = {
     kind: "media",
-    label: data.source ? `${data.source} news reports` : label,
+    label,
     url: "https://sec.ap.gov.in/",
   };
   const out: WardSummary[] = [];

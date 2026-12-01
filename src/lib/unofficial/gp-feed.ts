@@ -8,11 +8,13 @@
  */
 import type { PartyCode } from "@/types/election";
 import { mandalIdFromFeedKey } from "@/lib/unofficial/sources";
+import { activeLiveWindow } from "@/lib/live-schedule";
 
 const GP_URL = "https://apelectionresults.com/live/gp.json";
-const UA = "APVerdict/1.0 (+https://apverdictportal.vercel.app; election results aggregator)";
+const UA = "TeluguElectionResults/1.0 (+https://teluguelectionresults.com; civic election results portal)";
 const FETCH_TIMEOUT_MS = 12_000;
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 min server cache (refreshes automatically on counting days)
+const IDLE_CACHE_TTL_MS = 5 * 60 * 1000; // 5 min between counting windows
+const LIVE_CACHE_TTL_MS = 60 * 1000; // 60 s during active counting windows (e.g. Dec 2 Phase 3)
 
 /** Raw tuple in gp.json: [district, mandal, villageTe, phase, bloc, winnerTe, margin, status, ts, extra, party, villageEn] */
 type RawGpTuple = [
@@ -148,10 +150,11 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
+    const liveNow = Boolean(activeLiveWindow());
     const res = await fetch(GP_URL, {
       headers: { "User-Agent": UA },
       signal: ctrl.signal,
-      next: { revalidate: 300 },
+      next: { revalidate: liveNow ? 60 : 300 },
     });
     if (!res.ok) return null;
     const raw = (await res.json()) as RawGpFeed;
@@ -229,7 +232,8 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
 }
 
 export async function getGpFeed(): Promise<GpFeedCache | null> {
-  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+  const ttl = activeLiveWindow() ? LIVE_CACHE_TTL_MS : IDLE_CACHE_TTL_MS;
+  if (cached && Date.now() - cached.fetchedAt < ttl) {
     return cached;
   }
   if (!inflight) {

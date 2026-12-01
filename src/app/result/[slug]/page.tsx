@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAllRaces, getRaceBySlug, getRaceMargin } from "@/lib/db";
+import { getAllRaces, getRaceBySlug, getRaceMargin, getWardSummaries } from "@/lib/db";
+import { getWardBody } from "@/lib/ward-results";
 import { formatNumber } from "@/lib/parties";
 import { RaceDetailClient } from "@/components/RaceDetailClient";
 
@@ -54,7 +55,17 @@ export default async function RaceDetailPage({
   const race = await getRaceBySlug(slug);
   if (!race) notFound();
 
-  const all = await getAllRaces();
+  const [all, summaries] = await Promise.all([
+    getAllRaces(),
+    race.type === "municipal" && race.year === 2026 ? getWardSummaries() : Promise.resolve([]),
+  ]);
+  const baseSlug = race.slug.replace(/-mayor-2026$/, "");
+  const urbanBody =
+    race.type === "municipal" && race.year === 2026
+      ? summaries.find((w) => w.level === "urban" && w.slug.replace(/-(c|m|np)-2026$/, "") === baseSlug) ?? null
+      : null;
+  const wardBody = urbanBody ? getWardBody(urbanBody.slug) : null;
+
   const related = all
     .filter(
       (r) =>
@@ -63,5 +74,12 @@ export default async function RaceDetailPage({
     )
     .slice(0, 3);
 
-  return <RaceDetailClient race={race} relatedRaces={related} />;
+  return (
+    <RaceDetailClient
+      race={race}
+      relatedRaces={related}
+      urbanBody={urbanBody}
+      wardBody={wardBody}
+    />
+  );
 }

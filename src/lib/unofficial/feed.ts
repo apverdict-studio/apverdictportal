@@ -166,13 +166,13 @@ async function buildFeed(): Promise<UnofficialFeed> {
 
 const LIVE_REFRESH_SECONDS = Math.max(60, Number(process.env.LIVE_REFRESH_SECONDS) || 300);
 
-const getDailyFeed = unstable_cache(buildFeed, ["unofficial-feed-v4"], {
+const getDailyFeed = unstable_cache(buildFeed, ["unofficial-feed-v5"], {
   revalidate: REFRESH_SECONDS,
   tags: [UNOFFICIAL_FEED_TAG],
 });
 
 /** Counting-day copy: same sources, refreshed every LIVE_REFRESH_SECONDS (default 5 min). */
-const getLiveFeed = unstable_cache(buildFeed, ["unofficial-feed-live-v4"], {
+const getLiveFeed = unstable_cache(buildFeed, ["unofficial-feed-live-v5"], {
   revalidate: LIVE_REFRESH_SECONDS,
   tags: [UNOFFICIAL_FEED_TAG],
 });

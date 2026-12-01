@@ -10,6 +10,7 @@ import { TG_ULB_2026, TG_ULB_2026_SOURCE } from "@/data/tg-ulb-2026.data";
 import { TG_DISTRICTS } from "@/data/telangana-elections";
 import { AP_ULB_TELUGU } from "@/data/municipal-2026-te";
 import { Breadcrumb, PartyPill, UnofficialNote } from "@/components/HierarchyCards";
+import { MunicipalShareBar, MunicipalWardTable } from "@/components/MunicipalBodyActions";
 import type { ElectionRace, PartyCode, ResultSource } from "@/types/election";
 
 export const revalidate = 3600;
@@ -91,7 +92,8 @@ const partyLabel = (p: string) => (p === "AIFB" ? "AIFB" : (PARTIES[p as PartyCo
 const partyColor = (p: string) => (p === "AIFB" ? "#b91c1c" : (PARTIES[p as PartyCode]?.color ?? "#94a3b8"));
 
 export default async function BodyPage({ params }: { params: Promise<{ slug: string }> }) {
-  const b = await loadBody((await params).slug);
+  const { slug } = await params;
+  const b = await loadBody(slug);
   if (!b) notFound();
   const k = KIND_LABEL[b.kind];
   const wb = b.wardBody;
@@ -108,7 +110,9 @@ export default async function BodyPage({ params }: { params: Promise<{ slug: str
   const stateHome = b.state === "TG" ? { label: "Telangana · తెలంగాణ", href: "/telangana" } : { label: "Andhra Pradesh · ఏపీ", href: "/" };
   const winner = b.head?.candidates.find((c) => c.isWinner) ?? null;
   const runnerUp = b.head?.candidates.find((c) => !c.isWinner) ?? null;
-  const wardName = (code: string | null, label: string | null) => label ?? (code ? partyLabel(code) : "—");
+  const summaryLine = seats && seats.length > 0
+    ? seats.map(([p, n]) => `${partyLabel(p)}: ${n}`).join(" · ")
+    : "Results awaited";
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -154,6 +158,17 @@ export default async function BodyPage({ params }: { params: Promise<{ slug: str
         ) : (
           <p className="mt-4 text-sm font-semibold text-ink-muted">Party-wise ward results not reported yet · ఫలితాలు ఇంకా అందలేదు</p>
         )}
+
+        <MunicipalShareBar
+          slug={slug}
+          nameEn={b.nameEn}
+          nameTe={wb?.nameTe || b.nameTe}
+          kindEn={k.en}
+          kindTe={k.te}
+          districtName={b.districtName}
+          wards={total}
+          summaryLine={summaryLine}
+        />
       </header>
 
       {b.head && winner && (
@@ -214,53 +229,7 @@ export default async function BodyPage({ params }: { params: Promise<{ slug: str
             </section>
           )}
 
-          <section className="mt-6 overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
-            <h2 className="border-b border-line px-4 py-3 text-sm font-black text-ink">
-              Ward-wise results · వార్డుల వారీ ఫలితాలు ({wb.wards.length})
-            </h2>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="bg-surface-muted text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                  <tr>
-                    <th className="px-3 py-2.5">Ward</th>
-                    <th className="px-3 py-2.5">Winner · {k.seat}</th>
-                    <th className="px-3 py-2.5 text-right">Votes</th>
-                    <th className="px-3 py-2.5">Runner-up</th>
-                    <th className="px-3 py-2.5 text-right">Votes</th>
-                    <th className="px-3 py-2.5 text-right">Margin</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {wb.wards.map((w) => (
-                    <tr key={w.no} id={`ward-${w.no}`} className="hover:bg-surface-muted">
-                      <td className="px-3 py-2 align-top">
-                        <div className="font-mono-num font-black text-ink">{w.no}</div>
-                        {w.seat && !/^(ward|no\.?)\s*\d+$/i.test(w.seat) && <div className="text-[10px] font-semibold text-ink-muted">{w.seat}</div>}
-                      </td>
-                      <td className="px-3 py-2 align-top">
-                        <div className="font-bold text-ink">{w.winner}</div>
-                        <PartyPill party={w.party}>{wardName(w.party, w.partyLabel)}</PartyPill>
-                        {w.unopposed && <span className="ml-1 text-[10px] font-bold text-ink-muted">unopposed</span>}
-                      </td>
-                      <td className="font-mono-num px-3 py-2 text-right align-top font-semibold text-ink">{w.votes !== null ? formatNumber(w.votes) : "—"}</td>
-                      <td className="px-3 py-2 align-top">
-                        {w.runner ? (
-                          <>
-                            <div className="text-ink-muted">{w.runner}</div>
-                            {w.runnerParty && <PartyPill party={w.runnerParty}>{wardName(w.runnerParty, w.runnerPartyLabel)}</PartyPill>}
-                          </>
-                        ) : (
-                          <span className="text-ink-muted">—</span>
-                        )}
-                      </td>
-                      <td className="font-mono-num px-3 py-2 text-right align-top text-ink-muted">{w.runnerVotes !== null ? formatNumber(w.runnerVotes) : "—"}</td>
-                      <td className="font-mono-num px-3 py-2 text-right align-top font-bold text-ink">{w.margin !== null ? formatNumber(w.margin) : "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <MunicipalWardTable wards={wb.wards} seatEn={k.seat} seatTe={k.seatTe} />
         </>
       ) : (
         <section className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface-muted p-5 text-sm text-ink-muted">
