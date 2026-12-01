@@ -56,6 +56,7 @@ import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
 import type { SarpanchTreeDistrict } from "@/types/election";
+import type { GpTallyBucket } from "@/lib/unofficial/gp-feed";
 import {
   AnalyticsSuite,
   Phase3Countdown,
@@ -84,6 +85,10 @@ interface Props {
   }>;
   liveWebUpdates: LiveWebUpdate[];
   sarpanchTree: SarpanchTreeDistrict[];
+  gpDistrictSummaries: {
+    updated: string | null;
+    byDistrict: Record<string, Record<0 | 1 | 2 | 3, GpTallyBucket>>;
+  };
 }
 
 /**
@@ -143,6 +148,7 @@ export function HomeClient({
   bulletins,
   liveWebUpdates: initialWebUpdates,
   sarpanchTree,
+  gpDistrictSummaries,
 }: Props) {
   const sampleMode = tallyBook.sampleMode;
   const { lang, openAI } = usePortal();
@@ -1539,6 +1545,7 @@ export function HomeClient({
           <SarpanchExplorer
             tree={sarpanchTree}
             races={races}
+            gpDistrictSummaries={gpDistrictSummaries}
             lang={lang}
             phase={phaseFilter}
             onPhaseChange={setPhaseFilter}

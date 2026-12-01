@@ -3,24 +3,28 @@
 /**
  * Panchayat · Sarpanch drill-down: District → Constituency → Mandal → Gram Panchayat (village).
  *
- * The tree (districts, constituencies, mandals) is always complete. Village rows come only from recorded
- * results (Counting Room / CSV / Google Sheet sync) — nothing is invented. Every level shows what has been
- * loaded and says plainly what is still awaited.
+ * Uses live media-reported party-backed GP data via `/api/sarpanch` (cached at the edge across all 13,208 GPs,
+ * compiled upstream from ETV Bharat via apelectionresults.com) plus any official Counting Room uploads.
  */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, MapPin, Search, X } from "lucide-react";
+import { ChevronRight, Loader2, MapPin, Search, X } from "lucide-react";
 import { PartyFlag } from "@/components/PartyFlag";
 import { RaceCard } from "@/components/RaceCard";
 import { PARTIES, formatNumber } from "@/lib/parties";
 import { slugifyRace } from "@/lib/csv-races";
-import type { CandidateResult, ElectionRace, PartyCode, SarpanchTreeDistrict } from "@/types/election";
+import type { ElectionRace, PartyCode, SarpanchTreeDistrict } from "@/types/election";
+import type { GpTallyBucket, GpVillageRow } from "@/lib/unofficial/gp-feed";
 
 type Phase = 0 | 1 | 2 | 3;
 
 interface Props {
   tree: SarpanchTreeDistrict[];
   races: ElectionRace[];
+  gpDistrictSummaries: {
+    updated: string | null;
+    byDistrict: Record<string, Record<0 | 1 | 2 | 3, GpTallyBucket>>;
+  };
   lang: "te" | "en";
   phase: Phase;
   onPhaseChange: (p: Phase) => void;
@@ -38,35 +42,17 @@ const mandalIdOf = (r: ElectionRace) => `${r.districtSlug}-${slugifyRace(r.manda
 const villageNameOf = (r: ElectionRace, te: boolean) =>
   (te ? r.villageTe || r.titleTe : "") || r.villageEn || r.titleEn;
 
-function winnerOf(r: ElectionRace): CandidateResult | null {
-  if (!r.candidates?.length) return null;
-  const flagged = r.candidates.find((c) => c.isWinner) ?? r.candidates.find((c) => c.isLeading);
-  if (flagged) return flagged;
-  if (r.status !== "declared" && r.status !== "unopposed" && r.status !== "leading") return null;
-  return [...r.candidates].sort((a, b) => b.votes - a.votes)[0] ?? null;
-}
-
-function marginOf(r: ElectionRace): number | null {
-  if (r.status === "unopposed" || (r.candidates?.length ?? 0) < 2) return null;
-  const v = [...r.candidates].map((c) => c.votes).sort((a, b) => b - a);
-  return v[0] > 0 ? v[0] - v[1] : null;
-}
-
-type Tally = { results: number; byParty: Partial<Record<PartyCode, number>> };
-function tallyOf(rs: ElectionRace[]): Tally {
-  const t: Tally = { results: 0, byParty: {} };
-  for (const r of rs) {
-    const w = winnerOf(r);
-    if (!w) continue;
-    t.results += 1;
-    t.byParty[w.party] = (t.byParty[w.party] ?? 0) + 1;
+function PartyCounts({
+  byParty,
+  te,
+}: {
+  byParty: Partial<Record<PartyCode, number>>;
+  te: boolean;
+}) {
+  const entries = PARTY_ORDER.filter((p) => (byParty[p] ?? 0) > 0);
+  if (!entries.length) {
+    return <span className="text-xs text-slate-400">{te ? "ఫలితాలు ఇంకా అందలేదు" : "Results awaited"}</span>;
   }
-  return t;
-}
-
-function PartyCounts({ t, te }: { t: Tally; te: boolean }) {
-  const entries = PARTY_ORDER.filter((p) => (t.byParty[p] ?? 0) > 0);
-  if (!entries.length) return <span className="text-xs text-slate-400">{te ? "ఫలితాలు ఇంకా అందలేదు" : "Results awaited"}</span>;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {entries.map((p) => (
@@ -76,7 +62,7 @@ function PartyCounts({ t, te }: { t: Tally; te: boolean }) {
           style={{ background: PARTIES[p].softBg, color: PARTIES[p].tintText }}
         >
           <PartyFlag party={p} size="xs" />
-          {te ? PARTIES[p].shortTe : PARTIES[p].shortEn} {t.byParty[p]}
+          {te ? PARTIES[p].shortTe : PARTIES[p].shortEn} {formatNumber(byParty[p] ?? 0)}
         </span>
       ))}
     </div>
@@ -111,13 +97,21 @@ function Select({
   );
 }
 
-export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Props) {
+export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase, onPhaseChange }: Props) {
   const te = lang === "te";
   const [district, setDistrict] = useState("all");
   const [ac, setAc] = useState("all");
   const [mandal, setMandal] = useState("all");
   const [village, setVillage] = useState("all");
   const [villageQuery, setVillageQuery] = useState("");
+
+  // On-demand edge-cached data from /api/sarpanch
+  const [mandalTallies, setMandalTallies] = useState<Record<string, GpTallyBucket>>({});
+  const [loadingMandals, setLoadingMandals] = useState(false);
+  const [gpVillages, setGpVillages] = useState<GpVillageRow[]>([]);
+  const [loadingVillages, setLoadingVillages] = useState(false);
+  const [searchHits, setSearchHits] = useState<GpVillageRow[]>([]);
+  const [searching, setSearching] = useState(false);
 
   // Restore a shared selection (?d=&ac=&m=&v=) once on load.
   useEffect(() => {
@@ -138,8 +132,79 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
     window.history.replaceState(null, "", `${window.location.pathname}${s ? `?${s}` : ""}${window.location.hash}`);
   }, [district, ac, mandal, village]);
 
-  /** 2026 sarpanch results for the chosen phase. */
-  const gpRaces = useMemo(
+  // Fetch mandal tallies when a district is selected
+  useEffect(() => {
+    if (district === "all") {
+      setMandalTallies({});
+      return;
+    }
+    let cancelled = false;
+    setLoadingMandals(true);
+    fetch(`/api/sarpanch?district=${encodeURIComponent(district)}&phase=${phase}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && j?.mandals) setMandalTallies(j.mandals);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingMandals(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [district, phase]);
+
+  // Fetch villages when a mandal is selected
+  useEffect(() => {
+    if (mandal === "all") {
+      setGpVillages([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingVillages(true);
+    fetch(`/api/sarpanch?mandal=${encodeURIComponent(mandal)}&phase=${phase}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled && Array.isArray(j?.villages)) setGpVillages(j.villages);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingVillages(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mandal, phase]);
+
+  // Instant search across all 13,208 GPs (debounced 200ms)
+  useEffect(() => {
+    const q = villageQuery.trim();
+    if (q.length < 2) {
+      setSearchHits([]);
+      setSearching(false);
+      return;
+    }
+    let cancelled = false;
+    setSearching(true);
+    const t = setTimeout(() => {
+      fetch(`/api/sarpanch?q=${encodeURIComponent(q)}&phase=${phase}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (!cancelled && Array.isArray(j?.hits)) setSearchHits(j.hits);
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setSearching(false);
+        });
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [villageQuery, phase]);
+
+  /** Any Counting Room / Supabase official 2026 sarpanch races */
+  const officialRaces = useMemo(
     () =>
       races.filter(
         (r) => r.type === "panchayat" && r.year === 2026 && !r.isSampleData && (phase === 0 || r.phase === phase)
@@ -147,35 +212,7 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
     [races, phase]
   );
 
-  /** Tree plus any mandal that appears in results but not in the master list (never drop a result). */
-  const fullTree = useMemo(() => {
-    const extra = new Map<string, Map<string, string>>();
-    for (const d of tree) extra.set(d.slug, new Map());
-    for (const r of gpRaces) {
-      if (!r.mandalEn) continue;
-      const d = tree.find((x) => x.slug === r.districtSlug);
-      if (!d) continue;
-      const id = mandalIdOf(r);
-      if (!d.mandals.some((m) => m.id === id)) extra.get(d.slug)!.set(id, r.mandalEn);
-    }
-    return tree.map((d) => {
-      const add = [...extra.get(d.slug)!.entries()].map(([id, nameEn]) => ({ id, nameEn }));
-      return add.length
-        ? { ...d, mandals: [...d.mandals, ...add].sort((a, b) => a.nameEn.localeCompare(b.nameEn)) }
-        : d;
-    });
-  }, [tree, gpRaces]);
-
-  const racesByMandal = useMemo(() => {
-    const m = new Map<string, ElectionRace[]>();
-    for (const r of gpRaces) {
-      const id = mandalIdOf(r);
-      m.set(id, [...(m.get(id) ?? []), r]);
-    }
-    return m;
-  }, [gpRaces]);
-
-  const dNode = fullTree.find((d) => d.slug === district) ?? null;
+  const dNode = tree.find((d) => d.slug === district) ?? null;
   const acNode = dNode?.constituencies.find((c) => c.slug === ac) ?? null;
   const mandalOptions = dNode
     ? acNode
@@ -183,42 +220,42 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
       : dNode.mandals
     : [];
   const mNode = mandalOptions.find((m) => m.id === mandal) ?? null;
-  const villageRaces = useMemo(
-    () =>
-      (mNode ? racesByMandal.get(mNode.id) ?? [] : []).sort((a, b) =>
-        villageNameOf(a, false).localeCompare(villageNameOf(b, false))
-      ),
-    [mNode, racesByMandal]
+
+  const selectedOfficialRace = useMemo(
+    () => officialRaces.find((r) => r.slug === village && (!mNode || mandalIdOf(r) === mNode.id)) ?? null,
+    [officialRaces, village, mNode]
   );
-  const vRace = villageRaces.find((r) => r.slug === village) ?? null;
+  const selectedGpVillage = useMemo(
+    () => gpVillages.find((v) => v.id === village) ?? null,
+    [gpVillages, village]
+  );
 
   const acsOfMandal = (id: string) => (dNode?.constituencies ?? []).filter((c) => c.mandalIds.includes(id));
 
-  // Whole-state village search (fastest path for a voter who knows their village name).
-  const searchHits = useMemo(() => {
-    const q = villageQuery.trim().toLowerCase();
-    if (q.length < 2) return [];
-    return gpRaces
-      .filter((r) =>
-        [r.villageEn, r.villageTe, r.titleEn, r.titleTe, r.mandalEn, r.mandalTe]
-          .filter(Boolean)
-          .some((s) => s!.toLowerCase().includes(q))
-      )
-      .slice(0, 8);
-  }, [villageQuery, gpRaces]);
-
-  const jumpTo = (r: ElectionRace) => {
-    setDistrict(r.districtSlug);
-    const d = fullTree.find((x) => x.slug === r.districtSlug);
-    const id = mandalIdOf(r);
-    const c = d?.constituencies.find((x) => x.mandalIds.includes(id));
+  const jumpToGp = (row: GpVillageRow) => {
+    setDistrict(row.districtSlug);
+    const d = tree.find((x) => x.slug === row.districtSlug);
+    const c = d?.constituencies.find((x) => x.mandalIds.includes(row.mandalId));
     setAc(c?.slug ?? "all");
-    setMandal(id);
-    setVillage(r.slug);
+    setMandal(row.mandalId);
+    setVillage(row.id);
     setVillageQuery("");
   };
 
-  const stateTally = tallyOf(gpRaces);
+  // Statewide declared total across all 26 districts for the active phase
+  const stateTotals = useMemo(() => {
+    let total = 0;
+    let declared = 0;
+    for (const d of tree) {
+      const b = gpDistrictSummaries.byDistrict[d.slug]?.[phase];
+      if (b) {
+        total += b.total;
+        declared += b.declared;
+      }
+    }
+    return { total, declared };
+  }, [tree, gpDistrictSummaries, phase]);
+
   const phaseLabel = PHASES.find((p) => p.id === phase)!;
 
   const crumbs: Array<{ label: string; onClick: () => void }> = [
@@ -230,7 +267,8 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
   if (dNode) crumbs.push({ label: te ? dNode.nameTe : dNode.nameEn, onClick: () => { setAc("all"); setMandal("all"); setVillage("all"); } });
   if (acNode) crumbs.push({ label: te ? acNode.nameTe : acNode.nameEn, onClick: () => { setMandal("all"); setVillage("all"); } });
   if (mNode) crumbs.push({ label: mNode.nameEn, onClick: () => setVillage("all") });
-  if (vRace) crumbs.push({ label: villageNameOf(vRace, te), onClick: () => {} });
+  if (selectedOfficialRace) crumbs.push({ label: villageNameOf(selectedOfficialRace, te), onClick: () => {} });
+  else if (selectedGpVillage) crumbs.push({ label: te ? selectedGpVillage.villageTe : selectedGpVillage.villageEn, onClick: () => {} });
 
   const th = "px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400";
   const td = "px-3 py-2.5 align-middle";
@@ -269,13 +307,13 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
         </div>
       </div>
 
-      {/* Village search */}
+      {/* Whole-state village search (13,208 GPs in Telugu or English) */}
       <div className="relative mt-4">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
           value={villageQuery}
           onChange={(e) => setVillageQuery(e.target.value)}
-          placeholder={te ? "గ్రామం / పంచాయతీ పేరు టైప్ చేయండి…" : "Type a village / panchayat name…"}
+          placeholder={te ? "గ్రామం / పంచాయతీ / విజేత పేరు టైప్ చేయండి (13,208 గ్రామాలు)…" : "Search any village, panchayat or winner (13,208 GPs)…"}
           className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-9 text-sm font-semibold text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         />
         {villageQuery && (
@@ -284,28 +322,49 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
           </button>
         )}
         {villageQuery.trim().length >= 2 && (
-          <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
-            {searchHits.length === 0 ? (
+          <div className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            {searching ? (
+              <div className="flex items-center gap-2 px-4 py-3 text-xs text-slate-500">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                {te ? "వెతుకుతోంది…" : "Searching…"}
+              </div>
+            ) : searchHits.length === 0 ? (
               <div className="px-4 py-3 text-xs text-slate-500">
                 {te
-                  ? "ఈ పేరుతో ఫలితం ఇంకా నమోదు కాలేదు. కింద జిల్లా → మండలం ఎంచుకోండి."
-                  : "No result recorded under this name yet. Pick district → mandal below."}
+                  ? "ఈ పేరుతో గ్రామం కనబడలేదు. కింద జిల్లా → మండలం ఎంచుకోండి."
+                  : "No matching village found. Pick district → mandal below."}
               </div>
             ) : (
               searchHits.map((r) => {
-                const w = winnerOf(r);
+                const dist = tree.find((d) => d.slug === r.districtSlug);
                 return (
                   <button
-                    key={r.slug}
+                    key={r.id}
                     type="button"
-                    onClick={() => jumpTo(r)}
-                    className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm hover:bg-amber-50 dark:hover:bg-amber-950/20"
+                    onClick={() => jumpToGp(r)}
+                    className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 text-left text-sm last:border-0 hover:bg-amber-50 dark:border-slate-800 dark:hover:bg-amber-950/20"
                   >
-                    <span>
-                      <span className="font-bold text-slate-900 dark:text-white">{villageNameOf(r, te)}</span>
-                      <span className="ml-2 text-xs text-slate-500">{r.mandalEn} · {te ? r.districtTe : r.districtEn}</span>
+                    <span className="min-w-0">
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {te ? r.villageTe : r.villageEn}
+                      </span>
+                      <span className="ml-2 text-xs text-slate-500">
+                        {r.mandalSlug} · {dist ? (te ? dist.nameTe : dist.nameEn) : r.districtSlug} · P{r.phase}
+                      </span>
+                      {r.winnerTe && (
+                        <span className="block text-xs text-slate-600 dark:text-slate-300">
+                          {te ? "విజేత" : "Winner"}: {r.winnerTe}
+                        </span>
+                      )}
                     </span>
-                    {w && <PartyFlag party={w.party} size="xs" />}
+                    {r.party ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-black" style={{ background: PARTIES[r.party].softBg, color: PARTIES[r.party].tintText }}>
+                        <PartyFlag party={r.party} size="xs" />
+                        {te ? PARTIES[r.party].shortTe : PARTIES[r.party].shortEn}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-slate-400">{te ? "ఫలితం వేచి ఉంది" : "Awaited"}</span>
+                    )}
                   </button>
                 );
               })
@@ -322,9 +381,14 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
           onChange={(v) => { setDistrict(v); setAc("all"); setMandal("all"); setVillage("all"); }}
         >
           <option value="all">{te ? "అన్ని 26 జిల్లాలు" : "All 26 districts"}</option>
-          {fullTree.map((d) => (
-            <option key={d.slug} value={d.slug}>{te ? d.nameTe : d.nameEn}</option>
-          ))}
+          {tree.map((d) => {
+            const b = gpDistrictSummaries.byDistrict[d.slug]?.[phase];
+            return (
+              <option key={d.slug} value={d.slug}>
+                {te ? d.nameTe : d.nameEn}{b?.declared ? ` (${b.declared}/${b.total})` : ""}
+              </option>
+            );
+          })}
         </Select>
         <Select
           label={te ? "2. నియోజకవర్గం" : "2. Constituency"}
@@ -349,27 +413,33 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
             {dNode ? (te ? `అన్ని మండలాలు (${mandalOptions.length})` : `All mandals (${mandalOptions.length})`) : te ? "ముందు జిల్లా ఎంచుకోండి" : "Select a district first"}
           </option>
           {mandalOptions.map((m) => {
-            const n = racesByMandal.get(m.id)?.length ?? 0;
+            const b = mandalTallies[m.id];
             return (
-              <option key={m.id} value={m.id}>{m.nameEn}{n ? ` (${n})` : ""}</option>
+              <option key={m.id} value={m.id}>
+                {m.nameEn}{b?.total ? ` (${b.declared}/${b.total})` : ""}
+              </option>
             );
           })}
         </Select>
         <Select
           label={te ? "4. పంచాయతీ / గ్రామం" : "4. Panchayat / Village"}
-          value={vRace ? village : "all"}
-          disabled={!mNode || villageRaces.length === 0}
+          value={selectedGpVillage || selectedOfficialRace ? village : "all"}
+          disabled={!mNode || loadingVillages || gpVillages.length === 0}
           onChange={setVillage}
         >
           <option value="all">
             {!mNode
               ? te ? "ముందు మండలం ఎంచుకోండి" : "Select a mandal first"
-              : villageRaces.length
-              ? te ? `అన్ని పంచాయతీలు (${villageRaces.length})` : `All panchayats (${villageRaces.length})`
-              : te ? "ఫలితాలు ఇంకా అందలేదు" : "Results awaited"}
+              : loadingVillages
+              ? te ? "లోడ్ అవుతోంది…" : "Loading…"
+              : gpVillages.length
+              ? te ? `అన్ని పంచాయతీలు (${gpVillages.length})` : `All panchayats (${gpVillages.length})`
+              : te ? "ఈ దశలో పంచాయతీలు లేవు" : "No panchayats in this phase"}
           </option>
-          {villageRaces.map((r) => (
-            <option key={r.slug} value={r.slug}>{villageNameOf(r, te)}</option>
+          {gpVillages.map((v) => (
+            <option key={v.id} value={v.id}>
+              {te ? `${v.villageTe} (${v.villageEn})` : v.villageEn}
+            </option>
           ))}
         </Select>
       </div>
@@ -396,62 +466,159 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
       {/* Results panel */}
       <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
         {/* LEVEL 4: one village */}
-        {vRace ? (
+        {selectedOfficialRace ? (
           <div className="p-4">
-            <RaceCard race={vRace} />
-            <Link href={`/result/${vRace.slug}`} className="mt-3 inline-block text-xs font-bold text-amber-700 hover:underline dark:text-[#F5C400]">
+            <RaceCard race={selectedOfficialRace} />
+            <Link href={`/result/${selectedOfficialRace.slug}`} className="mt-3 inline-block text-xs font-bold text-amber-700 hover:underline dark:text-[#F5C400]">
               {te ? "పూర్తి ఫలితం & WhatsApp కార్డ్ →" : "Full result & WhatsApp card →"}
             </Link>
+          </div>
+        ) : selectedGpVillage ? (
+          <div className="p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+                    {te ? `${selectedGpVillage.phase}వ దశ · సర్పంచ్ 2026` : `Phase ${selectedGpVillage.phase} · Sarpanch 2026`}
+                  </span>
+                  {selectedGpVillage.status === "unopposed" && (
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                      {te ? "ఏకగ్రీవం" : "Unopposed"}
+                    </span>
+                  )}
+                  {selectedGpVillage.status === "won" && (
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                      {te ? "ఫలితం వెల్లడి" : "Declared"}
+                    </span>
+                  )}
+                  {selectedGpVillage.status === "awaited" && (
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {te ? "ఫలితం వేచి ఉంది" : "Result awaited"}
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-2 text-xl font-black text-slate-900 dark:text-white">
+                  {selectedGpVillage.villageTe}
+                  {selectedGpVillage.villageEn && selectedGpVillage.villageEn !== selectedGpVillage.villageTe && (
+                    <span className="ml-2 text-base font-bold text-slate-500 dark:text-slate-400">
+                      ({selectedGpVillage.villageEn})
+                    </span>
+                  )}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  {mNode?.nameEn} {te ? "మండలం" : "Mandal"} · {dNode ? (te ? dNode.nameTe : dNode.nameEn) : selectedGpVillage.districtSlug}
+                </p>
+              </div>
+              {selectedGpVillage.party && (
+                <div
+                  className="inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-black"
+                  style={{
+                    background: PARTIES[selectedGpVillage.party].softBg,
+                    color: PARTIES[selectedGpVillage.party].tintText,
+                  }}
+                >
+                  <PartyFlag party={selectedGpVillage.party} size="md" />
+                  <span>
+                    {te ? PARTIES[selectedGpVillage.party].nameTe : PARTIES[selectedGpVillage.party].nameEn}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                {te ? "సర్పంచ్ విజేత" : "Sarpanch Winner"}
+              </div>
+              <div className="mt-1 text-lg font-black text-slate-900 dark:text-white">
+                {selectedGpVillage.winnerTe || (te ? "ఫలితం ఇంకా ప్రకటించబడలేదు" : "Result not declared yet")}
+              </div>
+              {selectedGpVillage.margin > 0 && (
+                <div className="mt-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                  {te ? "మెజారిటీ" : "Margin"}: +{formatNumber(selectedGpVillage.margin)}
+                </div>
+              )}
+              {selectedGpVillage.rawParty && selectedGpVillage.party === "OTH" && (
+                <div className="mt-1 text-xs text-slate-500">
+                  {te ? "మద్దతు" : "Reported backing"}: {selectedGpVillage.rawParty}
+                </div>
+              )}
+            </div>
           </div>
         ) : mNode ? (
           /* LEVEL 3: all panchayats in a mandal */
           <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-slate-50 dark:bg-slate-900/60">
               <tr>
-                <th className={th}>{te ? "పంచాయతీ" : "Panchayat"}</th>
+                <th className={th}>{te ? "పంచాయతీ / గ్రామం" : "Panchayat / Village"}</th>
                 <th className={th}>{te ? "దశ" : "Phase"}</th>
                 <th className={th}>{te ? "సర్పంచ్ విజేత" : "Sarpanch winner"}</th>
                 <th className={th}>{te ? "మద్దతు పార్టీ" : "Backed by"}</th>
-                <th className={th}>{te ? "మెజారిటీ" : "Margin"}</th>
+                <th className={th}>{te ? "స్థితి" : "Status"}</th>
               </tr>
             </thead>
             <tbody>
-              {villageRaces.length === 0 ? (
+              {loadingVillages ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-500">
+                    <span className="inline-flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {te ? `${mNode.nameEn} పంచాయతీలు లోడ్ అవుతున్నాయి…` : `Loading ${mNode.nameEn} panchayats…`}
+                    </span>
+                  </td>
+                </tr>
+              ) : gpVillages.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
                     {te
-                      ? `${mNode.nameEn} మండలంలో పంచాయతీల వారీ ఫలితాలు ఇంకా నమోదు కాలేదు (${phaseLabel.te}).`
-                      : `Panchayat-wise results for ${mNode.nameEn} mandal haven't been recorded yet (${phaseLabel.en}).`}
+                      ? `${mNode.nameEn} మండలంలో ${phaseLabel.te} లో పంచాయతీలు లేవు. "అన్ని దశలు" ఎంచుకోండి.`
+                      : `No panchayats in ${mNode.nameEn} for ${phaseLabel.en}. Try selecting "All phases".`}
                   </td>
                 </tr>
               ) : (
-                villageRaces.map((r) => {
-                  const w = winnerOf(r);
-                  const m = marginOf(r);
-                  return (
-                    <tr key={r.slug} className={rowBtn} onClick={() => setVillage(r.slug)}>
-                      <td className={`${td} font-bold text-slate-900 dark:text-white`}>{villageNameOf(r, te)}</td>
-                      <td className={td}>{r.phase ?? "—"}</td>
-                      <td className={td}>
-                        {w ? (te && w.nameTe ? w.nameTe : w.nameEn) : <span className="text-slate-400">{te ? "లెక్కింపు జరుగుతోంది" : "Counting"}</span>}
-                        {r.status === "unopposed" && (
-                          <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                            {te ? "ఏకగ్రీవం" : "Unopposed"}
-                          </span>
-                        )}
-                      </td>
-                      <td className={td}>
-                        {w ? (
-                          <span className="inline-flex items-center gap-1.5 font-bold">
-                            <PartyFlag party={w.party} size="xs" />
-                            {te ? PARTIES[w.party].shortTe : PARTIES[w.party].shortEn}
-                          </span>
-                        ) : "—"}
-                      </td>
-                      <td className={`${td} font-mono`}>{m != null ? `+${formatNumber(m)}` : "—"}</td>
-                    </tr>
-                  );
-                })
+                gpVillages.map((v) => (
+                  <tr key={v.id} className={rowBtn} onClick={() => setVillage(v.id)}>
+                    <td className={`${td} font-bold text-slate-900 dark:text-white`}>
+                      <div>{te ? v.villageTe : v.villageEn}</div>
+                      {v.villageEn !== v.villageTe && (
+                        <div className="text-[11px] font-medium text-slate-500">{te ? v.villageEn : v.villageTe}</div>
+                      )}
+                    </td>
+                    <td className={td}>P{v.phase}</td>
+                    <td className={td}>
+                      {v.winnerTe ? (
+                        <span className="font-semibold text-slate-900 dark:text-white">{v.winnerTe}</span>
+                      ) : (
+                        <span className="text-slate-400">{te ? "ఫలితం వేచి ఉంది" : "Awaited"}</span>
+                      )}
+                    </td>
+                    <td className={td}>
+                      {v.party ? (
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-black"
+                          style={{ background: PARTIES[v.party].softBg, color: PARTIES[v.party].tintText }}
+                        >
+                          <PartyFlag party={v.party} size="xs" />
+                          {te ? PARTIES[v.party].shortTe : PARTIES[v.party].shortEn}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className={td}>
+                      {v.status === "unopposed" ? (
+                        <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                          {te ? "ఏకగ్రీవం" : "Unopposed"}
+                        </span>
+                      ) : v.status === "won" || v.status === "reported" ? (
+                        <span className="rounded bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+                          {te ? "గెలుపు" : "Won"}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-400">{te ? "వేచి ఉంది" : "Awaited"}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>
@@ -462,25 +629,39 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
               <tr>
                 <th className={th}>{te ? "మండలం" : "Mandal"}</th>
                 <th className={th}>{te ? "నియోజకవర్గం" : "Constituency"}</th>
-                <th className={th}>{te ? "ఫలితాలు" : "Results"}</th>
+                <th className={th}>{te ? "ఫలితాలు / మొత్తం" : "Declared / Total"}</th>
                 <th className={th}>{te ? "పార్టీల వారీగా సర్పంచ్‌లు" : "Sarpanch by party"}</th>
               </tr>
             </thead>
             <tbody>
-              {mandalOptions.map((m) => {
-                const rs = racesByMandal.get(m.id) ?? [];
-                const t = tallyOf(rs);
-                return (
-                  <tr key={m.id} className={rowBtn} onClick={() => { setMandal(m.id); setVillage("all"); }}>
-                    <td className={`${td} font-bold text-slate-900 dark:text-white`}>{m.nameEn}</td>
-                    <td className={`${td} text-xs text-slate-600 dark:text-slate-300`}>
-                      {acsOfMandal(m.id).map((c) => (te ? c.nameTe : c.nameEn)).join(", ") || "—"}
-                    </td>
-                    <td className={`${td} font-mono`}>{t.results}</td>
-                    <td className={td}><PartyCounts t={t} te={te} /></td>
-                  </tr>
-                );
-              })}
+              {loadingMandals ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-slate-500">
+                    <span className="inline-flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {te ? "మండల ఫలితాలు లోడ్ అవుతున్నాయి…" : "Loading mandal results…"}
+                    </span>
+                  </td>
+                </tr>
+              ) : (
+                mandalOptions.map((m) => {
+                  const b = mandalTallies[m.id];
+                  return (
+                    <tr key={m.id} className={rowBtn} onClick={() => { setMandal(m.id); setVillage("all"); }}>
+                      <td className={`${td} font-bold text-slate-900 dark:text-white`}>{m.nameEn}</td>
+                      <td className={`${td} text-xs text-slate-600 dark:text-slate-300`}>
+                        {acsOfMandal(m.id).map((c) => (te ? c.nameTe : c.nameEn)).join(", ") || "—"}
+                      </td>
+                      <td className={`${td} font-mono text-xs`}>
+                        {b ? `${formatNumber(b.declared)} / ${formatNumber(b.total)}` : "0"}
+                      </td>
+                      <td className={td}>
+                        <PartyCounts byParty={b?.byParty ?? {}} te={te} />
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         ) : (
@@ -490,19 +671,27 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
               <tr>
                 <th className={th}>{te ? "జిల్లా" : "District"}</th>
                 <th className={th}>{te ? "మండలాలు" : "Mandals"}</th>
-                <th className={th}>{te ? "ఫలితాలు" : "Results"}</th>
+                <th className={th}>{te ? "ఫలితాలు / మొత్తం" : "Declared / Total"}</th>
                 <th className={th}>{te ? "పార్టీల వారీగా సర్పంచ్‌లు" : "Sarpanch by party"}</th>
               </tr>
             </thead>
             <tbody>
-              {fullTree.map((d) => {
-                const t = tallyOf(gpRaces.filter((r) => r.districtSlug === d.slug));
+              {tree.map((d) => {
+                const b = gpDistrictSummaries.byDistrict[d.slug]?.[phase];
                 return (
-                  <tr key={d.slug} className={rowBtn} onClick={() => { setDistrict(d.slug); setAc("all"); setMandal("all"); setVillage("all"); }}>
+                  <tr
+                    key={d.slug}
+                    className={rowBtn}
+                    onClick={() => { setDistrict(d.slug); setAc("all"); setMandal("all"); setVillage("all"); }}
+                  >
                     <td className={`${td} font-bold text-slate-900 dark:text-white`}>{te ? d.nameTe : d.nameEn}</td>
                     <td className={`${td} font-mono`}>{d.mandals.length}</td>
-                    <td className={`${td} font-mono`}>{t.results}</td>
-                    <td className={td}><PartyCounts t={t} te={te} /></td>
+                    <td className={`${td} font-mono text-xs`}>
+                      {b ? `${formatNumber(b.declared)} / ${formatNumber(b.total)}` : "0"}
+                    </td>
+                    <td className={td}>
+                      <PartyCounts byParty={b?.byParty ?? {}} te={te} />
+                    </td>
                   </tr>
                 );
               })}
@@ -513,8 +702,8 @@ export function SarpanchExplorer({ tree, races, lang, phase, onPhaseChange }: Pr
 
       <p className="mt-3 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
         {te
-          ? `నమోదైన పంచాయతీ ఫలితాలు: ${formatNumber(stateTally.results)}. సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి — "మద్దతు పార్టీ" అనేది నివేదికల ప్రకారం. ప్రతి ఫలితానికి మూలం దాని పేజీలో ఉంటుంది; రాష్ట్ర ఎన్నికల సంఘం ప్రకటనే తుది.`
-          : `Panchayat results recorded: ${formatNumber(stateTally.results)}. Sarpanch polls are held without party symbols — "Backed by" is as reported. Each result's source is shown on its page; the State Election Commission's declaration is final.`}
+          ? `ఫలితాలు వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} పంచాయతీలు (${phaseLabel.te}). ఇవి మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat · apelectionresults.com). సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; రాష్ట్ర ఎన్నికల సంఘం (SEC) ప్రకటనే తుది.`
+          : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} Gram Panchayats (${phaseLabel.en}). Unofficial media-reported party-backed figures (compiled from ETV Bharat via apelectionresults.com). Sarpanch polls are held without party symbols; the State Election Commission (SEC) declaration is final.`}
       </p>
     </section>
   );
