@@ -395,7 +395,7 @@ export function AnalyticsSuite({
       <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               <BarChart3 className="h-3.5 w-3.5" />
               <span>{isTe ? "లోతైన విశ్లేషణ & చార్టులు" : "Election Analytics & Visual Insights"}</span>
             </span>
@@ -415,7 +415,7 @@ export function AnalyticsSuite({
 
         <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#F5C400] via-amber-500 to-emerald-500 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-slate-800 via-teal-600 to-emerald-500 transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>

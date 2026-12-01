@@ -31,7 +31,7 @@ export function Navbar() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Brand Logo */}
           <Link href="/" className="group flex items-center gap-2.5">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F5C400] via-amber-500 to-orange-600 text-slate-950 shadow-sm shadow-amber-500/25 transition-transform group-hover:scale-105">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-800 text-white shadow-sm shadow-slate-900/25 ring-1 ring-white/10 transition-transform group-hover:scale-105">
               <span className="text-sm font-black tracking-tight">AP</span>
               <span className="live-dot absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#070b14]" />
             </div>
@@ -40,7 +40,7 @@ export function Navbar() {
                 <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
                   APVerdict
                 </span>
-                <span className="hidden rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 sm:inline-block">
+                <span className="hidden rounded-full bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 sm:inline-block">
                   .com
                 </span>
               </div>
@@ -98,7 +98,7 @@ export function Navbar() {
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
               aria-label="Toggle Telugu and English"
             >
-              <Languages className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              <Languages className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
               <span>{isTe ? "EN" : "తెలుగు"}</span>
             </button>
 
@@ -141,7 +141,7 @@ export function Navbar() {
                     ? "bg-emerald-600 text-white"
                     : "text-emerald-600 dark:text-emerald-400"
                   : active
-                  ? "text-amber-600 dark:text-amber-400"
+                  ? "text-teal-700 dark:text-teal-400"
                   : "text-slate-500 dark:text-slate-400"
               }`}
             >

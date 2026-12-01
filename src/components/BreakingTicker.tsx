@@ -19,7 +19,7 @@ export function BreakingTicker({ bulletins }: { bulletins: Bulletin[] }) {
   return (
     <div className="overflow-hidden border-b border-slate-200/80 bg-slate-950 text-slate-100 dark:border-slate-800">
       <div className="mx-auto flex max-w-7xl items-center">
-        <div className="z-10 flex shrink-0 items-center gap-1.5 bg-amber-500 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-950">
+        <div className="z-10 flex shrink-0 items-center gap-1.5 bg-teal-600 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
           <Radio className="h-3.5 w-3.5 animate-pulse" />
           <span>{isTe ? "లైవ్ అప్‌డేట్స్" : "LIVE FEED"}</span>
         </div>
@@ -29,9 +29,9 @@ export function BreakingTicker({ bulletins }: { bulletins: Bulletin[] }) {
               <Link
                 key={`${b.id}-${idx}`}
                 href={b.raceSlug ? `/result/${b.raceSlug}` : "/"}
-                className="flex shrink-0 items-center gap-2 whitespace-nowrap text-slate-200 transition hover:text-amber-400"
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap text-slate-200 transition hover:text-teal-300"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
                 <span>{isTe ? b.textTe : b.textEn}</span>
               </Link>
             ))}

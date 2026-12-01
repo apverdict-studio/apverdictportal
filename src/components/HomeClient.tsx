@@ -817,13 +817,13 @@ export function HomeClient({
       )}
 
       {/* HERO + INSTANT 1-BOX VILLAGE SEARCH */}
-      <section className="relative z-20 border-b border-slate-200/80 bg-gradient-to-b from-amber-50/70 via-white to-slate-50/70 py-9 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-13">
+      <section className="relative z-20 border-b border-slate-200/80 bg-gradient-to-b from-slate-100/90 via-white to-slate-50/70 py-9 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-13">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-24 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-[#F5C400]/15 blur-3xl dark:bg-[#F5C400]/10" />
+          <div className="absolute -top-24 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-teal-500/10 blur-3xl dark:bg-teal-400/10" />
         </div>
 
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-white/90 px-3.5 py-1 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-sm dark:bg-slate-900/80 dark:text-slate-200">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-300/80 bg-white/90 px-3.5 py-1 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200">
             <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
             <span>
               {isTe
@@ -836,14 +836,14 @@ export function HomeClient({
             {isTe ? (
               <>
                 <span className="font-telugu">ప్రజల తీర్పు — </span>
-                <span className="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent dark:from-[#F5C400] dark:to-orange-400">
+                <span className="bg-gradient-to-r from-teal-700 via-slate-800 to-indigo-700 bg-clip-text text-transparent dark:from-teal-300 dark:via-slate-100 dark:to-indigo-300">
                   మీ ఊరి ఫలితం
                 </span>
               </>
             ) : (
               <>
                 Andhra Pradesh{" "}
-                <span className="bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent dark:from-[#F5C400] dark:to-orange-400">
+                <span className="bg-gradient-to-r from-teal-700 via-slate-800 to-indigo-700 bg-clip-text text-transparent dark:from-teal-300 dark:via-slate-100 dark:to-indigo-300">
                   Election Verdict
                 </span>
               </>
@@ -859,8 +859,8 @@ export function HomeClient({
           {/* 1-Box Instant Search Bar */}
           <div className="mx-auto mt-7 max-w-2xl text-left">
             <div className="relative">
-            <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/5 transition focus-within:border-[#F5C400] focus-within:ring-4 focus-within:ring-[#F5C400]/20 dark:border-slate-700 dark:bg-[#0e1525] dark:shadow-black/30">
-              <Search className="h-5 w-5 shrink-0 text-amber-600 dark:text-[#F5C400]" />
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/5 transition focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-500/15 dark:border-slate-700 dark:bg-[#0e1525] dark:shadow-black/30 dark:focus-within:border-teal-400">
+              <Search className="h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" />
               <input
                 type="search"
                 value={query}
@@ -1515,7 +1515,7 @@ export function HomeClient({
                     {isTe ? "నమూనా డేటా — నిజం కాదు" : "Sample data — not real results"}
                   </span>
                 ) : activeTally.isUnofficial ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-amber-900 dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/10 px-2.5 py-0.5 text-teal-800 dark:text-teal-300">
                     <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
                     {isTe ? "లైవ్ మీడియా లెక్కలు" : "Live Media Tally"}
                   </span>

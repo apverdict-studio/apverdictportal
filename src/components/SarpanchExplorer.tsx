@@ -308,7 +308,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
             <MapPin className="h-3.5 w-3.5" />
             {te ? "మీ ఊరి సర్పంచ్ ఫలితం" : "Find your village sarpanch"}
           </div>
@@ -340,7 +340,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
               onClick={() => { onPhaseChange(p.id); setVillage("all"); }}
               className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
                 phase === p.id
-                  ? "bg-amber-500 text-slate-950"
+                  ? "bg-slate-900 text-white shadow-xs dark:bg-teal-500 dark:text-slate-950"
                   : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               }`}
             >
