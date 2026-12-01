@@ -129,6 +129,10 @@ export function SupportBanner() {
                 <Share2 className="h-4 w-4 text-emerald-400" />
                 {isTe ? "WhatsApp లో షేర్ చేయండి" : "Share on WhatsApp"}
               </a>
+              <a href="/support" className={item}>
+                <Heart className="h-4 w-4 text-amber-400" />
+                {isTe ? "అన్ని మద్దతు మార్గాలు (UPI QR) →" : "All ways to support (UPI QR) →"}
+              </a>
               <a href={X_URL} target="_blank" rel="noopener noreferrer" className={item}>
                 <AtSign className="h-4 w-4 text-sky-400" />
                 {isTe ? "X లో @rangasayz ని ఫాలో అవ్వండి" : "Follow @rangasayz on X"}

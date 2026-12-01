@@ -197,6 +197,17 @@ export interface WardSummary {
   source: ResultSource;
 }
 
+/** District → Constituency → Mandal tree for the Sarpanch drop-downs (see lib/hierarchy.ts buildSarpanchTree). */
+export interface SarpanchTreeDistrict {
+  slug: string;
+  nameEn: string;
+  nameTe: string;
+  /** Rural mandals of the district (id = `${districtSlug}-${mandalSlug}`). */
+  mandals: Array<{ id: string; nameEn: string }>;
+  /** Assembly constituencies with at least one rural mandal; mandalIds ⊆ mandals[].id */
+  constituencies: Array<{ no: number; slug: string; nameEn: string; nameTe: string; mandalIds: string[] }>;
+}
+
 /** Server-prepared tally set for the home page (see lib/db.ts getTallyBook). */
 export interface TallyBook {
   sampleMode: boolean;

@@ -99,6 +99,10 @@ export default function RootLayout({
                   About · మా గురించి
                 </a>
                 <span>·</span>
+                <a href="/support" className="text-slate-500 underline-offset-2 hover:text-amber-600 hover:underline dark:text-slate-400">
+                  Support · మద్దతు
+                </a>
+                <span>·</span>
                 <a
                   href="https://x.com/rangasayz"
                   target="_blank"
@@ -107,6 +111,8 @@ export default function RootLayout({
                 >
                   @rangasayz
                 </a>
+                <span>·</span>
+                <span>Co-authored by Sravanth Reddy Kancharla</span>
               </div>
             </div>
           </footer>

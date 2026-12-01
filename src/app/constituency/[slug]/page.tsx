@@ -98,7 +98,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
           Mandals · మండలాలు ({mandals.length}) — 2026 ZPTC &amp; MPTC
         </h2>
         <div className="mt-2">
-          <UnofficialNote text="2026 ZPTC / MPTC results compiled from news reports (ETV Bharat via apelectionresults.com), refreshed daily — not SEC-certified." />
+          <UnofficialNote text="2026 ZPTC / MPTC results compiled from news reports (ETV Bharat), refreshed daily — not SEC-certified." />
         </div>
         {mandals.length > 0 ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

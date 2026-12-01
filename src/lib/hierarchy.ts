@@ -11,7 +11,7 @@ import { AC_MANDALS } from "@/data/ac-mandals.data";
 import { generalElectionSlug } from "@/data/general-elections";
 import { getAllDistricts, getAllRaces, getWardSummaries } from "@/lib/db";
 import { mandalIdFromFeedKey } from "@/lib/unofficial/sources";
-import type { DistrictInfo, ElectionRace, WardSummary } from "@/types/election";
+import type { DistrictInfo, ElectionRace, SarpanchTreeDistrict, WardSummary } from "@/types/election";
 
 export interface ConstituencyRef {
   no: number;
@@ -105,6 +105,38 @@ export async function getMandalsForConstituency(c: ConstituencyRef): Promise<{ m
 
 export async function getMandal(id: string): Promise<MandalResult | null> {
   return mandalsFrom(await getWardSummaries()).get(id) ?? null;
+}
+
+/**
+ * Compact District → Constituency → Mandal tree for the home-page Sarpanch drop-downs.
+ * Mandal list = the 659 rural mandals in the ZPTC/MPTC feed; constituency membership from AC_MANDALS,
+ * restricted to the constituency's own district (drops cross-district name collisions).
+ */
+export function buildSarpanchTree(summaries: WardSummary[]): SarpanchTreeDistrict[] {
+  const mandals = [...mandalsFrom(summaries).values()];
+  return getAllDistricts().map((d) => {
+    const ms = mandals
+      .filter((m) => m.districtSlug === d.slug)
+      .sort((a, b) => a.nameEn.localeCompare(b.nameEn))
+      .map((m) => ({ id: m.id, nameEn: m.nameEn }));
+    const known = new Set(ms.map((m) => m.id));
+    const constituencies = getConstituenciesForDistrict(d.slug)
+      .map((c) => ({
+        no: c.no,
+        slug: c.slug,
+        nameEn: c.nameEn,
+        nameTe: c.nameTe,
+        mandalIds: [
+          ...new Set(
+            (AC_MANDALS[c.no]?.[1] ?? [])
+              .map(mandalIdFromFeedKey)
+              .filter((id): id is string => Boolean(id && known.has(id)))
+          ),
+        ],
+      }))
+      .filter((c) => c.mandalIds.length > 0);
+    return { slug: d.slug, nameEn: d.nameEn, nameTe: d.nameTe, mandals: ms, constituencies };
+  });
 }
 
 export function getDistrict(slug: string): DistrictInfo | null {

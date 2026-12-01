@@ -139,13 +139,13 @@ export async function POST(req: NextRequest) {
     const sourceUrl = String(body.url || process.env.LIVE_SHEET_CSV_URL || "").trim();
     if (!sourceUrl) {
       revalidateTag("live-web-updates");
-      revalidateTag(UNOFFICIAL_FEED_TAG); // re-pull unofficial sources (Wikipedia, apelectionresults.com)
+      revalidateTag(UNOFFICIAL_FEED_TAG); // re-pull unofficial sources (Wikipedia, news feeds)
       revalidateTag(RACES_CACHE_TAG);
       revalidatePath("/");
       return NextResponse.json({
         ok: true,
         count: 0,
-        message: "Refreshed: live news, unofficial results (Wikipedia + apelectionresults.com) and page caches. New figures appear within a minute.",
+        message: "Refreshed: live news, unofficial results (Wikipedia + news sources) and page caches. New figures appear within a minute.",
       });
     }
 

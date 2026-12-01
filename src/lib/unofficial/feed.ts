@@ -115,8 +115,8 @@ async function buildFeed(): Promise<UnofficialFeed> {
   if (rural.status === "fulfilled") {
     ruralSummaries = rural.value.summaries;
     sources.push({
-      name: "apelectionresults.com — ZPTC / MPTC",
-      url: "https://apelectionresults.com/#/local",
+      name: "News reports (ETV Bharat) — ZPTC / MPTC",
+      url: "https://www.etvbharat.com/te/andhra-pradesh",
       ok: true,
       mode: "live",
       upstreamUpdated: rural.value.updated,
@@ -128,11 +128,11 @@ async function buildFeed(): Promise<UnofficialFeed> {
       console.warn("[unofficial-feed] rural.json has new fields:", rural.value.newFields);
     }
   } else {
-    const snap = parseRural(RURAL_2026_SNAPSHOT, "apelectionresults.com");
+    const snap = parseRural(RURAL_2026_SNAPSHOT, "News reports");
     ruralSummaries = snap.summaries;
     sources.push({
-      name: "apelectionresults.com — ZPTC / MPTC",
-      url: "https://apelectionresults.com/#/local",
+      name: "News reports (ETV Bharat) — ZPTC / MPTC",
+      url: "https://www.etvbharat.com/te/andhra-pradesh",
       ok: false,
       mode: "snapshot",
       upstreamUpdated: snap.updated,

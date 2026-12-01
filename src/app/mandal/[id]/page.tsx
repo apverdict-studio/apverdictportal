@@ -59,7 +59,7 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
       </header>
 
       <div className="mt-6">
-        <UnofficialNote text="2026 results compiled from news reports (ETV Bharat via apelectionresults.com), refreshed daily — not SEC-certified." />
+        <UnofficialNote text="2026 results compiled from news reports (ETV Bharat), refreshed daily — not SEC-certified." />
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">

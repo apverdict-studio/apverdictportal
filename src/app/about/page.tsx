@@ -34,17 +34,10 @@ const SOURCES: Array<{ name: string; nameTe: string; url: string; what: string; 
     kind: "official",
   },
   {
-    name: "apelectionresults.com (public data file)",
-    nameTe: "apelectionresults.com",
-    url: "https://apelectionresults.com/#/local",
-    what: "2026 ZPTC winners and MPTC seats per mandal, compiled there from ETV Bharat reports",
-    kind: "unofficial",
-  },
-  {
     name: "Telugu & national news media",
     nameTe: "తెలుగు & జాతీయ వార్తా మాధ్యమాలు",
     url: "https://www.etvbharat.com/",
-    what: "Party-backed sarpanch tallies and early municipal counts (ETV Bharat, Eenadu, The Hindu, NationPress, ap7am and others)",
+    what: "2026 ZPTC / MPTC results by mandal (ETV Bharat), party-backed sarpanch tallies and early municipal counts (Eenadu, The Hindu, NationPress, ap7am and others)",
     kind: "unofficial",
   },
 ];
@@ -165,6 +158,9 @@ export default function AboutPage() {
           <a href={X_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-700 underline dark:text-amber-300">
             @rangasayz on X
           </a>
+        </p>
+        <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+          Co-authored by <strong>Sravanth Reddy Kancharla</strong>
         </p>
 
         <h3 className="mt-6 text-sm font-black uppercase tracking-wider text-slate-500">Party flags &amp; election symbols</h3>

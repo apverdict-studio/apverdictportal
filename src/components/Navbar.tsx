@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Sparkles,
+  Heart,
   MapPin,
   Home,
   Sun,
@@ -20,7 +21,8 @@ export function Navbar() {
   const navItems = [
     { href: "/", labelEn: "Live Results", labelTe: "లైవ్ ఫలితాలు", icon: Home },
     { href: "/districts", labelEn: "26 Districts", labelTe: "26 జిల్లాలు", icon: MapPin },
-    { href: "/ai", labelEn: "Verdict AI", labelTe: "తీర్పు AI", icon: Sparkles },
+    // Verdict AI is opened from the single "Ask Verdict AI" button (works on every page).
+    { href: "/support", labelEn: "Support", labelTe: "మద్దతు", icon: Heart },
   ];
 
   return (

@@ -190,10 +190,11 @@ export function parseRural(
   label: string
 ): { summaries: WardSummary[]; updated: string | null; newFields: string[] } {
   if (!data?.mandals || typeof data.mandals !== "object") throw new Error("rural.json: no mandals");
+  // Public attribution names the original publisher of the figures (per the feed's own metadata).
   const source: ResultSource = {
     kind: "media",
-    label: `${label}${data.source ? ` (compiled from ${data.source})` : ""}`,
-    url: "https://apelectionresults.com/#/local",
+    label: data.source ? `${data.source} news reports` : label,
+    url: "https://www.etvbharat.com/te/andhra-pradesh",
   };
   const out: WardSummary[] = [];
   let zptcWon = 0;
@@ -242,5 +243,5 @@ export function parseRural(
 
 export async function fetchRuralFromApElectionResults() {
   const res = await fetchWithTimeout(`${RURAL_URL}?t=${Math.floor(Date.now() / 3_600_000)}`);
-  return parseRural((await res.json()) as RuralJson, "apelectionresults.com");
+  return parseRural((await res.json()) as RuralJson, "News reports");
 }

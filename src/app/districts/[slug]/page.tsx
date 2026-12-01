@@ -102,7 +102,7 @@ export default async function DistrictDetailPage({
             Mandals · మండలాలు ({mandals.length}) — 2026 ZPTC &amp; MPTC
           </h2>
           <div className="mt-2">
-            <UnofficialNote text="Compiled from news reports (ETV Bharat via apelectionresults.com), refreshed daily — not SEC-certified." />
+            <UnofficialNote text="Compiled from news reports (ETV Bharat), refreshed daily — not SEC-certified." />
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {mandals.map((m) => (

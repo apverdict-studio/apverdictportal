@@ -3,7 +3,7 @@ import { VerdictAIChat } from "@/components/VerdictAIChat";
 export const metadata = {
   title: "Verdict AI Analyst · తీర్పు AI",
   description:
-    "Interactive AI-powered Andhra Pradesh election analyst built with Vercel AI SDK — query villages, Sarpanch, Mayor, Assembly & Lok Sabha results in Telugu or English.",
+    "Ask about Andhra Pradesh election results — villages, Sarpanch, Mayor, Assembly & Lok Sabha — in Telugu or English.",
 };
 
 export default function AIStudioPage() {

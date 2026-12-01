@@ -54,6 +54,8 @@ import { usePortal } from "@/components/PortalProvider";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
+import { SarpanchExplorer } from "@/components/SarpanchExplorer";
+import type { SarpanchTreeDistrict } from "@/types/election";
 import {
   AnalyticsSuite,
   Phase3Countdown,
@@ -81,6 +83,7 @@ interface Props {
     raceSlug?: string;
   }>;
   liveWebUpdates: LiveWebUpdate[];
+  sarpanchTree: SarpanchTreeDistrict[];
 }
 
 /**
@@ -139,6 +142,7 @@ export function HomeClient({
   districts,
   bulletins,
   liveWebUpdates: initialWebUpdates,
+  sarpanchTree,
 }: Props) {
   const sampleMode = tallyBook.sampleMode;
   const { lang, openAI } = usePortal();
@@ -411,6 +415,11 @@ export function HomeClient({
     () => sampleMode || Object.values(districtLeads).some((l) => l.counted > 0),
     [sampleMode, districtLeads]
   );
+
+  // Sarpanch results so far exist only as statewide phase totals: no district map, no village cards.
+  // In that state the empty map / explorer are hidden and one notice explains what is available.
+  const panchayatStatewideOnly =
+    activeTab === "panchayat" && selectedYear === 2026 && !hasDistrictPanchayatData && scopeRaces.length === 0;
 
   // Declared / in-progress counts per panchayat phase, from recorded races.
   const phaseProgress = useMemo(() => {
@@ -1178,7 +1187,7 @@ export function HomeClient({
             <p className="mt-1 leading-relaxed">
               {isTe
                 ? "ఈ సంఖ్యలు వార్తా నివేదికల (ది హిందూ, ఈనాడు, డెక్కన్ క్రానికల్ మొదలైనవి) నుండి వికీపీడియాలో సంకలనం చేయబడ్డాయి. వేర్వేరు మూలాల మధ్య స్వల్ప తేడాలు ఉన్నాయి. SEC అధికారిక పత్రాలు అందిన వెంటనే వాటితో భర్తీ చేస్తాము."
-                : "These figures are compiled from news reports (via Wikipedia and apelectionresults.com / ETV Bharat). Sources differ slightly from each other. They will be replaced with official SEC figures as soon as those are available."}
+                : "These figures are compiled from news reports (via Wikipedia and ETV Bharat). Sources differ slightly from each other. They will be replaced with official SEC figures as soon as those are available."}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
               <span className="font-bold">
@@ -1494,17 +1503,19 @@ export function HomeClient({
           leadBasis={leadBasis}
         />
 
-        {/* INTERACTIVE 26-DISTRICT AP GEO-MAP + 1-CLICK PNG SHARE */}
-        <APDistrictMap
-          districts={districts}
-          selectedSlug={districtFilter}
-          activeTab={activeTab}
-          year={selectedYear}
-          districtLeads={districtLeads}
-          leadBasis={leadBasis}
-          isSample={Boolean(activeTally.isSample)}
-          onSelect={handleSelectDistrict}
-        />
+        {/* INTERACTIVE 26-DISTRICT AP GEO-MAP + 1-CLICK PNG SHARE (hidden when it could only be all grey) */}
+        {!panchayatStatewideOnly && (
+          <APDistrictMap
+            districts={districts}
+            selectedSlug={districtFilter}
+            activeTab={activeTab}
+            year={selectedYear}
+            districtLeads={districtLeads}
+            leadBasis={leadBasis}
+            isSample={Boolean(activeTally.isSample)}
+            onSelect={handleSelectDistrict}
+          />
+        )}
 
         {/* District → Constituency → Mandal drill-down entry point (all tabs) */}
         {selectedDistrict && (
@@ -1523,32 +1534,15 @@ export function HomeClient({
           </Link>
         )}
 
-        {/* District-wise sarpanch results are not published anywhere — say so instead of 26 empty cards. */}
-        {activeTab === "panchayat" && selectedYear === 2026 && !hasDistrictPanchayatData && (
-          <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 text-center shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
-            <div className="text-sm font-black text-slate-900 dark:text-white">
-              {isTe ? "జిల్లాల వారీగా సర్పంచ్ ఫలితాలు ఇంకా ప్రచురించబడలేదు" : "District-wise sarpanch results aren't published yet"}
-            </div>
-            <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              {isTe
-                ? "సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; ప్రస్తుతం దశల వారీగా రాష్ట్ర స్థాయి మొత్తాలు మాత్రమే అందుబాటులో ఉన్నాయి (పైన చూపబడ్డాయి). జిల్లా & మండల స్థాయి ఫలితాల కోసం ఎంపీటీసీ · జెడ్పీటీసీ చూడండి."
-                : "Sarpanch polls are held without party symbols, and only statewide totals per phase are available (shown above). For district- and mandal-level results, see MPTC · ZPTC."}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("mptc_zptc");
-                setSelectedYear(2026);
-                setParishadSubTab("all");
-                setDistrictFilter("all");
-                setMandalFilter("all");
-                setPartyFilter("all");
-              }}
-              className="mt-3 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
-            >
-              {isTe ? "జిల్లాల వారీగా ఎంపీటీసీ · జెడ్పీటీసీ ఫలితాలు →" : "District-wise MPTC · ZPTC results →"}
-            </button>
-          </section>
+        {/* PANCHAYAT · SARPANCH: District → Constituency → Mandal → Panchayat drill-down */}
+        {activeTab === "panchayat" && selectedYear === 2026 && (
+          <SarpanchExplorer
+            tree={sarpanchTree}
+            races={races}
+            lang={lang}
+            phase={phaseFilter}
+            onPhaseChange={setPhaseFilter}
+          />
         )}
 
         {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (Panchayat / All Districts at a Glance!) */}
@@ -1811,8 +1805,8 @@ export function HomeClient({
                       : "Sarpanch polls are held without party symbols — these are party-backed winners as reported by the media; no district breakdown is published"
                     : activeTab === "mptc_zptc"
                     ? isTe
-                      ? "వార్తా నివేదికల ఆధారంగా సంకలనం (ETV Bharat, apelectionresults.com ద్వారా) · ప్రతిరోజూ నవీకరణ"
-                      : "Compiled from news reports (ETV Bharat, via apelectionresults.com) · refreshed daily"
+                      ? "వార్తా నివేదికల ఆధారంగా సంకలనం (ETV Bharat) · ప్రతిరోజూ నవీకరణ"
+                      : "Compiled from news reports (ETV Bharat) · refreshed daily"
                     : isTe
                       ? "వార్తా నివేదికల ఆధారంగా సంకలనం · ప్రతిరోజూ నవీకరణ · ఇంకా అందని సంస్థలు 'ఫలితాలు ఇంకా అందలేదు' అని చూపబడతాయి"
                       : "Compiled from news reports · refreshed daily · bodies not yet reported show 'Results awaited'"}
@@ -1919,6 +1913,7 @@ export function HomeClient({
           </section>
         )}
 
+        {!(activeTab === "panchayat" && selectedYear === 2026) && (<>
         {/* RESULTS EXPLORER (Filters + Party Pills + Phase Pills + Card/Table Switcher) */}
         <section
           id={selectedDistrict && activeTab === "panchayat" ? undefined : "results-explorer"}
@@ -2247,6 +2242,7 @@ export function HomeClient({
             </div>
           )}
         </section>
+        </>)}
 
         {/* LIVE WEB ELECTION UPDATES & OFFICIAL SOURCES */}
         <section className="mt-10 grid gap-6 lg:grid-cols-12">
