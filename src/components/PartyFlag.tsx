@@ -17,16 +17,15 @@ const SIZE_MAP = {
 
 /**
  * Party flags. Real flag images from Wikimedia Commons (see /about for licences) for TDP, JSP, BJP, INC and
- * CPI(M). No freely licensed YSRCP flag exists, so YSRCP shows its official ECI election symbol (ceiling fan).
- * Independents / others keep a neutral drawn marker. Images are small PNG thumbnails in /public/parties.
+ * CPI(M). YSRCP uses a clean geometric SVG of its blue-white-green tricolor flag (so it never duplicates
+ * the ceiling-fan election symbol next to it). Independents / others keep a neutral drawn marker.
  */
-const FLAG_IMAGES: Partial<Record<PartyCode, { src: string; alt: string; symbol?: boolean }>> = {
+const FLAG_IMAGES: Partial<Record<PartyCode, { src: string; alt: string }>> = {
   TDP: { src: "/parties/tdp-flag.png", alt: "Telugu Desam Party flag" },
   JSP: { src: "/parties/jsp-flag.png", alt: "Janasena Party flag" },
   BJP: { src: "/parties/bjp-flag.png", alt: "Bharatiya Janata Party flag" },
   INC: { src: "/parties/inc-flag.png", alt: "Indian National Congress flag" },
   CPM: { src: "/parties/cpm-flag.png", alt: "CPI(M) flag" },
-  YSRCP: { src: "/parties/ysrcp-symbol.png", alt: "YSR Congress Party election symbol (ceiling fan)", symbol: true },
 };
 
 export function PartyFlag({ party, size = "sm", className = "" }: Props) {
@@ -42,7 +41,7 @@ export function PartyFlag({ party, size = "sm", className = "" }: Props) {
         title={img.alt}
         loading="lazy"
         decoding="async"
-        className={`${cls} ${img.symbol ? "bg-white object-contain p-[1px]" : "object-cover"}`}
+        className={`${cls} object-cover`}
       />
     );
   }

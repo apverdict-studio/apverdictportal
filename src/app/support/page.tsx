@@ -55,9 +55,9 @@ export default async function SupportPage() {
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         {/* UPI */}
-        <section className="rounded-3xl border-2 border-[#F5C400]/70 bg-white p-6 shadow-sm dark:bg-[#0e1525]">
+        <section className="rounded-3xl border-2 border-emerald-500/60 bg-white p-6 shadow-sm dark:border-emerald-500/40 dark:bg-[#0e1525]">
           <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
-            <Smartphone className="h-5 w-5 text-amber-500" /> UPI · యూపీఐ
+            <Smartphone className="h-5 w-5 text-emerald-600 dark:text-emerald-400" /> UPI · యూపీఐ
           </h2>
           <p className="mt-1 text-xs text-slate-500">PhonePe · Google Pay · Paytm · BHIM · any bank app — no fees</p>
           {validUpi && qrSvg ? (
@@ -76,15 +76,32 @@ export default async function SupportPage() {
               <p className="mt-1 text-[11px] text-slate-500">Name: {UPI_NAME}</p>
               <a
                 href={upiLink}
-                className="mt-4 block rounded-xl bg-slate-900 px-4 py-2.5 text-center text-sm font-extrabold text-white md:hidden dark:bg-[#F5C400] dark:text-slate-950"
+                className="mt-4 block rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-extrabold text-white hover:bg-emerald-700 md:hidden"
               >
                 Open UPI app · UPI యాప్ తెరవండి
               </a>
             </>
           ) : (
-            <p className="mt-4 rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-slate-900/50">
-              UPI payments are being set up and will appear here shortly.
-            </p>
+            <>
+              <div className="mx-auto mt-4 max-w-[260px] overflow-hidden rounded-2xl bg-white p-2 shadow-sm ring-1 ring-emerald-200 dark:ring-emerald-900/60">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/support-upi-qr.jpg"
+                  alt="UPI QR code to support APVerdict (PhonePe, Google Pay, Paytm, BHIM)"
+                  className="h-auto w-full rounded-xl object-contain"
+                />
+              </div>
+              <p className="mt-3 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Scan with PhonePe, Google Pay, Paytm or BHIM · ఏ UPI యాప్‌తోనైనా స్కాన్ చేయండి
+              </p>
+              <a
+                href="/support-upi-qr.jpg"
+                download="APVerdict-UPI-QR.jpg"
+                className="mt-4 block rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-extrabold text-white transition hover:bg-emerald-700"
+              >
+                Save QR to scan in UPI app · QR సేవ్ చేయండి
+              </a>
+            </>
           )}
         </section>
 

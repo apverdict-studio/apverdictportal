@@ -57,13 +57,18 @@ export function Navbar() {
                 item.href === "/"
                   ? pathname === "/"
                   : pathname.startsWith(item.href);
+              const isSupport = item.href === "/support";
               const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-                    active
+                    isSupport
+                      ? active
+                        ? "bg-emerald-700 text-white shadow-sm ring-2 ring-emerald-400/50"
+                        : "bg-emerald-600 text-white hover:bg-emerald-700"
+                      : active
                       ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-white"
                   }`}
@@ -124,13 +129,18 @@ export function Navbar() {
             item.href === "/"
               ? pathname === "/"
               : pathname.startsWith(item.href);
+          const isSupport = item.href === "/support";
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
               className={`flex flex-col items-center gap-0.5 rounded-lg px-4 py-1 text-[11px] font-semibold ${
-                active
+                isSupport
+                  ? active
+                    ? "bg-emerald-600 text-white"
+                    : "text-emerald-600 dark:text-emerald-400"
+                  : active
                   ? "text-amber-600 dark:text-amber-400"
                   : "text-slate-500 dark:text-slate-400"
               }`}
