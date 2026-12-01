@@ -76,6 +76,11 @@ export function buildGeneralElectionRaces(districts: DistrictInfo[]): ElectionRa
           turnout: typeof poll === "number" ? poll : 0,
           status: "declared",
           isSampleData: false,
+          source: {
+            kind: "official",
+            label: `ECI ${year} results (via Wikipedia, CC BY-SA)`,
+            url: `https://en.wikipedia.org/wiki/${year}_${isAc ? "Andhra_Pradesh_Legislative_Assembly_election" : "Indian_general_election_in_Andhra_Pradesh"}`,
+          },
           updatedAt: RESULT_DATE[year],
           candidates: [
             {

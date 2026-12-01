@@ -186,11 +186,18 @@ export const STATUS_LABELS: Record<
       "bg-violet-500/15 text-violet-800 dark:text-violet-300 border-violet-500/30",
   },
   upcoming: {
-    en: "Phase 3 · 2 Dec",
-    te: "3వ దశ · డిసెం 2",
+    en: "Upcoming",
+    te: "త్వరలో",
     dotColor: "#475569",
     pillClass:
       "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30",
+  },
+  deferred: {
+    en: "Poll Deferred",
+    te: "ఎన్నిక వాయిదా",
+    dotColor: "#64748B",
+    pillClass:
+      "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-400/40 border-dashed",
   },
 };
 

@@ -23,6 +23,7 @@ import { usePortal } from "@/components/PortalProvider";
 import { ShareCardModal } from "@/components/ShareCardModal";
 import { RaceCard } from "@/components/RaceCard";
 import { PartyFlag } from "@/components/PartyFlag";
+import { SourceBadge } from "@/components/SourceBadge";
 
 export function RaceDetailClient({
   race,
@@ -110,6 +111,9 @@ export function RaceDetailClient({
         <p className="mt-1 text-sm font-medium text-slate-500 dark:text-slate-400">
           {isTe ? race.subtitleTe : race.subtitleEn}
         </p>
+        <div className="mt-2">
+          <SourceBadge race={race} isTe={isTe} size="md" />
+        </div>
 
         {/* Winner + Margin Banner */}
         {leader && (

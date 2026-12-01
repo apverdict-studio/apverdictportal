@@ -10,82 +10,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { formatNumber, PARTIES } from "@/lib/parties";
-import type {
-  DistrictInfo,
-  ElectionRace,
-  ElectionType,
-  PartyCode,
-  ResultStatus,
-} from "@/types/election";
+import { CSV_TEMPLATE, parseRaceCsv } from "@/lib/csv-races";
+import type { DistrictInfo, ElectionRace } from "@/types/election";
 
 interface Props {
   districts: DistrictInfo[];
   pin: string;
   onImported: (count: number) => void;
-}
-
-const VALID_TYPES: ElectionType[] = [
-  "panchayat",
-  "municipal",
-  "mptc_zptc",
-  "assembly",
-  "loksabha",
-];
-
-const VALID_STATUS: ResultStatus[] = [
-  "declared",
-  "leading",
-  "counting",
-  "unopposed",
-  "upcoming",
-];
-
-const VALID_PARTIES: PartyCode[] = [
-  "TDP",
-  "YSRCP",
-  "JSP",
-  "BJP",
-  "INC",
-  "CPM",
-  "IND",
-  "OTH",
-];
-
-const SAMPLE_CSV = `type,year,district,mandal_en,mandal_te,title_en,title_te,status,total_voters,c1_name_en,c1_name_te,c1_party,c1_votes,c2_name_en,c2_name_te,c2_party,c2_votes,c3_name_en,c3_name_te,c3_party,c3_votes
-panchayat,2026,guntur,Tenali,తెనాలి,Angalakuduru Gram Panchayat,అంగలకుదురు గ్రామ పంచాయతీ,declared,7850,K. Venkata Rao,కె. వెంకట రావు,TDP,3840,M. Srinivas Reddy,ఎం. శ్రీనివాస్ రెడ్డి,YSRCP,2610,P. Lakshmi,పి. లక్ష్మి,IND,280
-panchayat,2026,kakinada,Pithapuram,పిఠాపురం,Uppada Gram Panchayat,ఉప్పాడ గ్రామ పంచాయతీ,leading,9200,Ch. Ramakrishna,సిహెచ్. రామకృష్ణ,JSP,4120,B. Suryanarayana,బి. సూర్యనారాయణ,YSRCP,3290,S. Apparao,ఎస్. అప్పారావు,IND,310
-panchayat,2026,krishna,Gudivada,గుడివాడ,Lingavaram Gram Panchayat,లింగవరం గ్రామ పంచాయతీ,declared,5400,G. Padmavathi,జి. పద్మావతి,TDP,2680,N. Raju,ఎన్. రాజు,YSRCP,1890,,,
-`;
-
-function slugify(str: string) {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
-function parseCsvLine(line: string): string[] {
-  const out: string[] = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === "," && !inQuotes) {
-      out.push(cur.trim());
-      cur = "";
-    } else {
-      cur += ch;
-    }
-  }
-  out.push(cur.trim());
-  return out;
 }
 
 export function BulkCsvUploader({ districts, pin, onImported }: Props) {
@@ -99,7 +30,7 @@ export function BulkCsvUploader({ districts, pin, onImported }: Props) {
 
   const downloadTemplate = () => {
     // Prefix UTF-8 BOM so Telugu characters open cleanly in Microsoft Excel
-    const blob = new Blob(["\uFEFF" + SAMPLE_CSV], {
+    const blob = new Blob(["\uFEFF" + CSV_TEMPLATE], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
@@ -112,132 +43,8 @@ export function BulkCsvUploader({ districts, pin, onImported }: Props) {
 
   const handleFile = async (file: File) => {
     setResultMsg(null);
-    const text = (await file.text()).replace(/^\uFEFF/, "");
-    const lines = text
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter((l) => l.length > 0);
-
-    if (lines.length < 2) {
-      setErrors(["CSV must include a header row and at least one data row."]);
-      setParsedRaces([]);
-      return;
-    }
-
-    const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
-    const idx = (name: string) => headers.indexOf(name);
-
-    const rowErrors: string[] = [];
-    const races: ElectionRace[] = [];
-
-    for (let r = 1; r < lines.length; r++) {
-      const cols = parseCsvLine(lines[r]);
-      const get = (name: string) => {
-        const i = idx(name);
-        return i >= 0 ? (cols[i] ?? "").trim() : "";
-      };
-
-      const rawType = get("type").toLowerCase() as ElectionType;
-      const type: ElectionType = VALID_TYPES.includes(rawType)
-        ? rawType
-        : "panchayat";
-      const year = Number(get("year")) || 2026;
-      const rawDist = get("district").toLowerCase();
-      const dist = districts.find(
-        (d) =>
-          d.slug === rawDist ||
-          d.nameEn.toLowerCase() === rawDist ||
-          d.nameTe === get("district")
-      );
-      if (!dist) {
-        rowErrors.push(`Row ${r + 1}: Unknown district "${get("district")}".`);
-        continue;
-      }
-
-      const titleEn = get("title_en");
-      const titleTe = get("title_te") || titleEn;
-      if (!titleEn) {
-        rowErrors.push(`Row ${r + 1}: Missing title_en.`);
-        continue;
-      }
-
-      const rawStatus = get("status").toLowerCase() as ResultStatus;
-      const status: ResultStatus = VALID_STATUS.includes(rawStatus)
-        ? rawStatus
-        : "declared";
-
-      const mandalEn = get("mandal_en") || undefined;
-      const mandalTe = get("mandal_te") || mandalEn;
-
-      const candsRaw = [1, 2, 3]
-        .map((n) => {
-          const nameEn = get(`c${n}_name_en`);
-          const nameTe = get(`c${n}_name_te`) || nameEn;
-          const pRaw = get(`c${n}_party`).toUpperCase() as PartyCode;
-          const party: PartyCode = VALID_PARTIES.includes(pRaw) ? pRaw : "IND";
-          const votes = Math.max(0, Number(get(`c${n}_votes`)) || 0);
-          return { nameEn, nameTe, party, votes };
-        })
-        .filter((c) => c.nameEn.length > 0);
-
-      if (candsRaw.length === 0) {
-        rowErrors.push(`Row ${r + 1} (${titleEn}): Needs at least Candidate 1.`);
-        continue;
-      }
-
-      const votesPolled = candsRaw.reduce((acc, c) => acc + c.votes, 0);
-      const totalVoters = Math.max(
-        Number(get("total_voters")) || votesPolled,
-        votesPolled,
-        1
-      );
-      const turnout = Number(
-        Math.min(100, (votesPolled / totalVoters) * 100).toFixed(2)
-      );
-
-      const candidates = [...candsRaw]
-        .sort((a, b) => b.votes - a.votes)
-        .map((c, i) => ({
-          id: `cand-${i + 1}`,
-          nameEn: c.nameEn,
-          nameTe: c.nameTe,
-          party: c.party,
-          votes: c.votes,
-          voteShare:
-            votesPolled > 0
-              ? Number(((c.votes / votesPolled) * 100).toFixed(2))
-              : 0,
-          isWinner: status === "declared" && i === 0,
-          isLeading: status === "leading" && i === 0,
-        }));
-
-      const slug = slugify(`${titleEn}-${year}`);
-      races.push({
-        id: `race-${slug}`,
-        slug,
-        type,
-        year,
-        titleEn,
-        titleTe,
-        subtitleEn: `${mandalEn ? `${mandalEn} Mandal · ` : ""}${dist.nameEn} District`,
-        subtitleTe: `${mandalTe ? `${mandalTe} మండలం · ` : ""}${dist.nameTe} జిల్లా`,
-        districtSlug: dist.slug,
-        districtEn: dist.nameEn,
-        districtTe: dist.nameTe,
-        mandalEn,
-        mandalTe,
-        villageEn: type === "panchayat" ? titleEn : undefined,
-        villageTe: type === "panchayat" ? titleTe : undefined,
-        totalVoters,
-        votesPolled,
-        turnout,
-        status,
-        isSampleData: false,
-        updatedAt: new Date().toISOString(),
-        candidates,
-      });
-    }
-
+    const text = await file.text();
+    const { races, errors: rowErrors } = parseRaceCsv(text, districts, { maxRows: 500 });
     setErrors(rowErrors);
     setParsedRaces(races);
   };
@@ -279,6 +86,12 @@ export function BulkCsvUploader({ districts, pin, onImported }: Props) {
           </h2>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             Prepare Sarpanch, Ward, or Mandal counts in Excel / Google Sheets, export as CSV, and publish all at once.
+          </p>
+          <p className="mt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+            Every row needs <code>source_kind</code> (<b>official</b> = SEC / Returning Officer, <b>media</b> = news report)
+            and <code>source_label</code>; add <code>source_url</code> where possible. 2026 rows also need{" "}
+            <code>phase</code> (panchayat) or <code>sub_type</code> (mayor / corporator / ward / zptc / mptc). Only
+            official rows are counted in totals. Leave <code>total_voters</code> blank if unknown — never estimate.
           </p>
         </div>
 
@@ -375,6 +188,7 @@ export function BulkCsvUploader({ districts, pin, onImported }: Props) {
                   <th className="px-3 py-2">Leader</th>
                   <th className="px-3 py-2 text-right">Margin</th>
                   <th className="px-3 py-2 text-right">Turnout</th>
+                  <th className="px-3 py-2">Source</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -414,7 +228,24 @@ export function BulkCsvUploader({ districts, pin, onImported }: Props) {
                         +{formatNumber(margin)}
                       </td>
                       <td className="font-mono-num px-3 py-2 text-right font-semibold">
-                        {r.turnout}%
+                        {r.turnout > 0 ? `${r.turnout}%` : "—"}
+                      </td>
+                      <td className="px-3 py-2">
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${
+                            r.source?.kind === "official"
+                              ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                              : "bg-amber-500/15 text-amber-900 dark:text-amber-300"
+                          }`}
+                        >
+                          {r.source?.kind === "official" ? "Official" : "Media"}
+                        </span>{" "}
+                        <span className="text-[10px] text-slate-500">{r.source?.label}</span>
+                        <div className="text-[10px] font-semibold text-slate-400">
+                          {r.status}
+                          {r.phase ? ` · Phase ${r.phase}` : ""}
+                          {r.subType ? ` · ${r.subType}` : ""}
+                        </div>
                       </td>
                     </tr>
                   );

@@ -14,10 +14,13 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { ELECTION_TYPE_LABELS, formatNumber, PARTIES } from "@/lib/parties";
+import { raceSlug } from "@/lib/csv-races";
 import type {
   DistrictInfo,
   ElectionRace,
   ElectionType,
+  MunicipalSubType,
+  ParishadSubType,
   PartyCode,
   ResultStatus,
 } from "@/types/election";
@@ -41,13 +44,6 @@ const PARTY_OPTIONS: PartyCode[] = [
   "IND",
   "OTH",
 ];
-
-function slugify(str: string) {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
 
 export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }: Props) {
   const { lang } = usePortal();
@@ -73,24 +69,30 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
   const [mandalTe, setMandalTe] = useState("");
   const [districtSlug, setDistrictSlug] = useState(districts[13]?.slug || "guntur");
   const [status, setStatus] = useState<ResultStatus>("leading");
-  const [totalVoters, setTotalVoters] = useState(6500);
+  const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0);
+  const [subType, setSubType] = useState<"" | MunicipalSubType | ParishadSubType>("");
+  const [sourceKind, setSourceKind] = useState<"official" | "media">("official");
+  const [sourceLabel, setSourceLabel] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  // 0 = not known. Never pre-fill or estimate.
+  const [totalVoters, setTotalVoters] = useState(0);
   const [roundsCounted, setRoundsCounted] = useState(3);
   const [totalRounds, setTotalRounds] = useState(5);
 
   const [c1NameEn, setC1NameEn] = useState("");
   const [c1NameTe, setC1NameTe] = useState("");
   const [c1Party, setC1Party] = useState<PartyCode>("TDP");
-  const [c1Votes, setC1Votes] = useState(2950);
+  const [c1Votes, setC1Votes] = useState(0);
 
   const [c2NameEn, setC2NameEn] = useState("");
   const [c2NameTe, setC2NameTe] = useState("");
   const [c2Party, setC2Party] = useState<PartyCode>("YSRCP");
-  const [c2Votes, setC2Votes] = useState(2180);
+  const [c2Votes, setC2Votes] = useState(0);
 
   const [c3NameEn, setC3NameEn] = useState("");
   const [c3NameTe, setC3NameTe] = useState("");
   const [c3Party, setC3Party] = useState<PartyCode>("IND");
-  const [c3Votes, setC3Votes] = useState(320);
+  const [c3Votes, setC3Votes] = useState(0);
 
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -110,21 +112,26 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       setMandalEn("");
       setMandalTe("");
       setStatus("leading");
-      setTotalVoters(6500);
+      setPhase(0);
+      setSubType("");
+      setSourceKind("official");
+      setSourceLabel("");
+      setSourceUrl("");
+      setTotalVoters(0);
       setRoundsCounted(3);
       setTotalRounds(5);
       setC1NameEn("");
       setC1NameTe("");
       setC1Party("TDP");
-      setC1Votes(2950);
+      setC1Votes(0);
       setC2NameEn("");
       setC2NameTe("");
       setC2Party("YSRCP");
-      setC2Votes(2180);
+      setC2Votes(0);
       setC3NameEn("");
       setC3NameTe("");
       setC3Party("IND");
-      setC3Votes(320);
+      setC3Votes(0);
       return;
     }
 
@@ -138,6 +145,11 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
     setMandalTe(r.mandalTe || "");
     setDistrictSlug(r.districtSlug);
     setStatus(r.status);
+    setPhase(r.phase ?? 0);
+    setSubType((r.subType as "" | MunicipalSubType | ParishadSubType) ?? "");
+    setSourceKind(r.source?.kind ?? "official");
+    setSourceLabel(r.source?.label ?? "");
+    setSourceUrl(r.source?.url ?? "");
     setTotalVoters(r.totalVoters);
     setRoundsCounted(r.roundsCounted ?? 1);
     setTotalRounds(r.totalRounds ?? 1);
@@ -173,14 +185,31 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       { nameEn: c3NameEn.trim(), nameTe: c3NameTe.trim() || c3NameEn.trim(), party: c3Party, votes: Number(c3Votes) || 0 },
     ].filter((c) => c.nameEn.length > 0);
 
-    if (!cleanTitleEn || rawCandidates.length < 1) {
+    const needsCandidates = status !== "deferred" && status !== "upcoming";
+    const problem = !cleanTitleEn
+      ? "Enter the village / seat name."
+      : needsCandidates && rawCandidates.length < 1
+        ? "Enter at least one candidate."
+        : sourceLabel.trim().length < 2
+          ? "Enter the source (e.g. 'SEC AP bulletin 03-11-2026' or the newspaper name)."
+          : sourceUrl.trim() && !/^https:\/\/\S+$/i.test(sourceUrl.trim())
+            ? "Source link must start with https://"
+            : year === 2026 && type === "panchayat" && !phase
+              ? "Choose the panchayat phase (1, 2 or 3)."
+              : year === 2026 && (type === "municipal" || type === "mptc_zptc") && !subType
+                ? "Choose the post (Mayor / Corporator / Ward, or ZPTC / MPTC)."
+                : null;
+    if (problem) {
       setSaving(false);
-      setFeedback({
-        type: "err",
-        msg: "Enter a race/village title and at least one candidate.",
-      });
+      setFeedback({ type: "err", msg: problem });
       return;
     }
+    const validSub =
+      type === "municipal" && ["mayor", "corporator", "ward"].includes(subType)
+        ? subType
+        : type === "mptc_zptc" && ["zptc", "mptc"].includes(subType)
+          ? subType
+          : undefined;
 
     const totalVotesPolled = rawCandidates.reduce((s, c) => s + c.votes, 0);
     const turnout =
@@ -200,13 +229,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
           totalVotesPolled > 0
             ? Number(((c.votes / totalVotesPolled) * 100).toFixed(2))
             : 0,
-        isWinner: status === "declared" && idx === 0,
-        isLeading: status === "leading" && idx === 0,
+        isWinner: (status === "declared" || status === "unopposed") && idx === 0,
+        isLeading: (status === "leading" || status === "counting") && idx === 0,
       }));
 
     const slug =
       selectedSlug === "__new__"
-        ? slugify(`${cleanTitleEn}-${year}`)
+        ? raceSlug(cleanTitleEn, type, year, validSub)
         : selectedSlug;
 
     const existing = races.find((r) => r.slug === slug);
@@ -215,7 +244,9 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       id: existing?.id || `race-${slug}`,
       slug,
       type,
+      subType: validSub,
       year,
+      phase: type === "panchayat" && phase ? phase : undefined,
       titleEn: cleanTitleEn,
       titleTe: cleanTitleTe,
       subtitleEn: `${mandalEn ? `${mandalEn} Mandal · ` : ""}${dist.nameEn} District`,
@@ -227,13 +258,18 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       mandalTe: mandalTe || undefined,
       villageEn: type === "panchayat" ? cleanTitleEn : undefined,
       villageTe: type === "panchayat" ? cleanTitleTe : undefined,
-      totalVoters: Math.max(totalVoters, totalVotesPolled, 1),
+      totalVoters: Math.max(0, totalVoters),
       votesPolled: totalVotesPolled,
       turnout,
       status,
       roundsCounted,
       totalRounds,
-      isSampleData: false,
+      isSampleData: false as const,
+      source: {
+        kind: sourceKind,
+        label: sourceLabel.trim(),
+        url: sourceUrl.trim() || undefined,
+      },
       candidates: sortedCandidates,
     };
 
@@ -614,8 +650,98 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                 <option value="counting">Counting Live</option>
                 <option value="unopposed">Unopposed</option>
                 <option value="upcoming">Upcoming</option>
+                <option value="deferred">Poll Deferred (not held)</option>
               </select>
             </div>
+          </div>
+
+          {(type === "panchayat" || type === "municipal" || type === "mptc_zptc") && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              {type === "panchayat" ? (
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                    Phase {year === 2026 ? "*" : ""}
+                  </label>
+                  <select
+                    value={phase}
+                    onChange={(e) => setPhase(Number(e.target.value) as 0 | 1 | 2 | 3)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    <option value={0}>— choose —</option>
+                    <option value={1}>Phase 1 · 26 Nov</option>
+                    <option value={2}>Phase 2 · 29 Nov</option>
+                    <option value={3}>Phase 3 · 2 Dec</option>
+                  </select>
+                </div>
+              ) : (
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                    Post {year === 2026 ? "*" : ""}
+                  </label>
+                  <select
+                    value={subType}
+                    onChange={(e) => setSubType(e.target.value as "" | MunicipalSubType | ParishadSubType)}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    <option value="">— choose —</option>
+                    {type === "municipal" ? (
+                      <>
+                        <option value="mayor">Mayor / Chairperson</option>
+                        <option value="corporator">Corporator (division)</option>
+                        <option value="ward">Ward Member</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="zptc">ZPTC</option>
+                        <option value="mptc">MPTC</option>
+                      </>
+                    )}
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Source of this result — required. Only official results count in totals. */}
+          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+            <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Source of this result *
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Type</label>
+                <select
+                  value={sourceKind}
+                  onChange={(e) => setSourceKind(e.target.value as "official" | "media")}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                >
+                  <option value="official">Official — SEC / Returning Officer / ECI</option>
+                  <option value="media">Media report — newspaper / TV</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Source name *</label>
+                <input
+                  value={sourceLabel}
+                  onChange={(e) => setSourceLabel(e.target.value)}
+                  placeholder={sourceKind === "official" ? "e.g. SEC AP result bulletin, 03-11-2026" : "e.g. Eenadu, 03-11-2026"}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Link (https)</label>
+                <input
+                  value={sourceUrl}
+                  onChange={(e) => setSourceUrl(e.target.value)}
+                  placeholder="https://…"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+              Media reports are shown with an amber “Media report” label and are <b>not</b> counted in totals, maps or
+              charts until you switch them to Official.
+            </p>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -669,7 +795,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
-                Total Voters
+                Total Voters (0 = not known)
               </label>
               <input
                 type="number"

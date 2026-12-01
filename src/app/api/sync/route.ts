@@ -3,70 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAllDistricts, RACES_CACHE_TAG, upsertRacesBulk } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyAdminPin, verifySameOrigin } from "@/lib/security";
-import type {
-  ElectionRace,
-  ElectionType,
-  PartyCode,
-  ResultStatus,
-} from "@/types/election";
+import { parseRaceCsv } from "@/lib/csv-races";
+import { describeZodError, raceSchema } from "@/lib/race-schema";
+import type { ElectionRace } from "@/types/election";
 
 export const dynamic = "force-dynamic";
-
-const VALID_TYPES: ElectionType[] = [
-  "panchayat",
-  "municipal",
-  "mptc_zptc",
-  "assembly",
-  "loksabha",
-];
-const VALID_STATUS: ResultStatus[] = [
-  "declared",
-  "leading",
-  "counting",
-  "unopposed",
-  "upcoming",
-];
-const VALID_PARTIES: PartyCode[] = [
-  "TDP",
-  "YSRCP",
-  "JSP",
-  "BJP",
-  "INC",
-  "CPM",
-  "IND",
-  "OTH",
-];
-
-function slugify(str: string) {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
-
-function parseCsvLine(line: string): string[] {
-  const out: string[] = [];
-  let cur = "";
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === "," && !inQuotes) {
-      out.push(cur.trim());
-      cur = "";
-    } else {
-      cur += ch;
-    }
-  }
-  out.push(cur.trim());
-  return out;
-}
 
 function isAllowedSyncUrl(rawUrl: string): boolean {
   try {
@@ -91,117 +32,16 @@ function isAllowedSyncUrl(rawUrl: string): boolean {
   }
 }
 
-function parseRemoteCsvToRaces(csvText: string): ElectionRace[] {
-  const districts = getAllDistricts();
-  const clean = csvText.replace(/^\uFEFF/, "");
-  const lines = clean
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
-  if (lines.length < 2) return [];
-
-  const headers = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
-  const idx = (name: string) => headers.indexOf(name);
-  const races: ElectionRace[] = [];
-  const now = new Date().toISOString();
-
-  for (let r = 1; r < Math.min(lines.length, 501); r++) {
-    const cols = parseCsvLine(lines[r]);
-    const get = (name: string) => {
-      const i = idx(name);
-      return i >= 0 ? (cols[i] ?? "").trim() : "";
-    };
-
-    const rawDist = get("district").toLowerCase();
-    const dist = districts.find(
-      (d) =>
-        d.slug === rawDist ||
-        d.nameEn.toLowerCase() === rawDist ||
-        d.nameTe === get("district")
-    );
-    const titleEn = get("title_en");
-    if (!dist || !titleEn) continue;
-
-    const rawType = get("type").toLowerCase() as ElectionType;
-    const type: ElectionType = VALID_TYPES.includes(rawType)
-      ? rawType
-      : "panchayat";
-    const year = Number(get("year")) || 2026;
-    const titleTe = get("title_te") || titleEn;
-    const mandalEn = get("mandal_en") || undefined;
-    const mandalTe = get("mandal_te") || mandalEn;
-    const rawStatus = get("status").toLowerCase() as ResultStatus;
-    const status: ResultStatus = VALID_STATUS.includes(rawStatus)
-      ? rawStatus
-      : "declared";
-
-    const candsRaw = [1, 2, 3]
-      .map((n) => {
-        const nameEn = get(`c${n}_name_en`);
-        const nameTe = get(`c${n}_name_te`) || nameEn;
-        const pRaw = get(`c${n}_party`).toUpperCase() as PartyCode;
-        const party: PartyCode = VALID_PARTIES.includes(pRaw) ? pRaw : "IND";
-        const votes = Math.max(0, Number(get(`c${n}_votes`)) || 0);
-        return { nameEn, nameTe, party, votes };
-      })
-      .filter((c) => c.nameEn.length > 0);
-
-    if (candsRaw.length === 0) continue;
-
-    const votesPolled = candsRaw.reduce((acc, c) => acc + c.votes, 0);
-    const totalVoters = Math.max(
-      Number(get("total_voters")) || votesPolled,
-      votesPolled,
-      1
-    );
-    const turnout = Number(
-      Math.min(100, (votesPolled / totalVoters) * 100).toFixed(2)
-    );
-
-    const candidates = [...candsRaw]
-      .sort((a, b) => b.votes - a.votes)
-      .map((c, i) => ({
-        id: `cand-${i + 1}`,
-        nameEn: c.nameEn,
-        nameTe: c.nameTe,
-        party: c.party,
-        votes: c.votes,
-        voteShare:
-          votesPolled > 0
-            ? Number(((c.votes / votesPolled) * 100).toFixed(2))
-            : 0,
-        isWinner: status === "declared" && i === 0,
-        isLeading: status === "leading" && i === 0,
-      }));
-
-    const slug = slugify(`${titleEn}-${year}`);
-    races.push({
-      id: `race-${slug}`,
-      slug,
-      type,
-      year,
-      titleEn,
-      titleTe,
-      subtitleEn: `${mandalEn ? `${mandalEn} Mandal · ` : ""}${dist.nameEn} District`,
-      subtitleTe: `${mandalTe ? `${mandalTe} మండలం · ` : ""}${dist.nameTe} జిల్లా`,
-      districtSlug: dist.slug,
-      districtEn: dist.nameEn,
-      districtTe: dist.nameTe,
-      mandalEn,
-      mandalTe,
-      villageEn: type === "panchayat" ? titleEn : undefined,
-      villageTe: type === "panchayat" ? titleTe : undefined,
-      totalVoters,
-      votesPolled,
-      turnout,
-      status,
-      isSampleData: false,
-      updatedAt: now,
-      candidates,
-    });
+function parseRemoteCsvToRaces(csvText: string): { races: ElectionRace[]; errors: string[] } {
+  const { races, errors } = parseRaceCsv(csvText, getAllDistricts(), { maxRows: 500 });
+  // Same server-side validation as the Counting Room and the CSV upload.
+  const valid: ElectionRace[] = [];
+  for (const r of races) {
+    const check = raceSchema.safeParse(r);
+    if (check.success) valid.push(r);
+    else errors.push(`${r.titleEn}: ${describeZodError(check.error)}`);
   }
-
-  return races;
+  return { races: valid, errors };
 }
 
 async function runSyncFromUrl(sourceUrl: string) {
@@ -221,11 +61,13 @@ async function runSyncFromUrl(sourceUrl: string) {
       throw new Error(`Remote sheet returned HTTP ${res.status}`);
     }
     const text = await res.text();
-    const races = parseRemoteCsvToRaces(text);
+    const { races, errors } = parseRemoteCsvToRaces(text);
     if (races.length === 0) {
-      throw new Error("No valid election rows found in CSV feed.");
+      throw new Error(
+        `No valid rows in the sheet.${errors.length ? ` First problems: ${errors.slice(0, 3).join(" | ")}` : ""}`
+      );
     }
-    const saved = await upsertRacesBulk(races);
+    const saved = { ...(await upsertRacesBulk(races)), skipped: errors.length, problems: errors.slice(0, 10) };
     revalidateTag(RACES_CACHE_TAG);
     revalidateTag("live-web-updates");
     revalidatePath("/");
@@ -263,6 +105,8 @@ export async function GET(req: NextRequest) {
       mode: "sheet-and-rss",
       syncedCount: saved.count,
       savedTo: saved.savedTo,
+      skipped: saved.skipped,
+      problems: saved.problems,
     });
   } catch (err) {
     return NextResponse.json(
@@ -308,7 +152,11 @@ export async function POST(req: NextRequest) {
       ok: true,
       count: saved.count,
       savedTo: saved.savedTo,
-      message: `Synced ${saved.count} live village/constituency results into ${saved.savedTo === "supabase" ? "Supabase" : "Local DB"}!`,
+      skipped: saved.skipped,
+      problems: saved.problems,
+      message: `Synced ${saved.count} result(s) into ${saved.savedTo === "supabase" ? "Supabase" : "Local DB"}.${
+        saved.skipped ? ` Skipped ${saved.skipped} invalid row(s): ${saved.problems.slice(0, 3).join(" | ")}` : ""
+      }`,
     });
   } catch (err) {
     return NextResponse.json(

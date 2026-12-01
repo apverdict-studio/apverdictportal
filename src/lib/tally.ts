@@ -24,6 +24,15 @@ export function isInProgressStatus(status: ElectionRace["status"]): boolean {
   return status === "leading" || status === "counting";
 }
 
+/**
+ * Whether a result may be counted in tallies, maps and charts: only officially declared
+ * figures (SEC / Returning Officer / ECI). Media reports and results without a recorded source
+ * are still shown on their own cards, but never added up. Demo records count only in sample mode.
+ */
+export function isCountable(race: ElectionRace): boolean {
+  return race.source?.kind === "official" || Boolean(race.isSampleData);
+}
+
 /** Winner (if declared) or current leader of a race. */
 export function raceLeader(race: ElectionRace): CandidateResult | null {
   const flagged = race.candidates.find((c) => c.isWinner);
@@ -45,9 +54,23 @@ export function deriveTally(template: StatewideTally, races: ElectionRace[]): St
   let declared = 0;
   let electorate = 0;
   let polled = 0;
+  let mediaReported = 0;
+  let unsourced = 0;
+  let deferred = 0;
+  let counted = 0;
 
   for (const r of races) {
+    if (r.status === "deferred") {
+      deferred += 1;
+      continue;
+    }
     if (r.status === "upcoming") continue;
+    if (!isCountable(r)) {
+      if (r.source?.kind === "media") mediaReported += 1;
+      else unsourced += 1;
+      continue;
+    }
+    counted += 1;
     const leader = raceLeader(r);
     if (!leader) continue;
 
@@ -86,7 +109,10 @@ export function deriveTally(template: StatewideTally, races: ElectionRace[]): St
     turnoutPct: electorate > 0 ? Number(((polled / electorate) * 100).toFixed(1)) : 0,
     standings,
     hasBaseline: false,
-    recordedCount: races.filter((r) => r.status !== "upcoming").length,
+    recordedCount: counted,
+    mediaReportedCount: mediaReported,
+    unsourcedCount: unsourced,
+    deferredCount: deferred,
   };
 }
 
@@ -138,6 +164,7 @@ export function districtLeadsFromRaces(
   }
   for (const r of races) {
     if (!(isFinalStatus(r.status) || isInProgressStatus(r.status))) continue;
+    if (!isCountable(r)) continue;
     const entry = map[r.districtSlug];
     if (!entry) continue;
     const leader = raceLeader(r);

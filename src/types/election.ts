@@ -12,7 +12,9 @@ export type ResultStatus =
   | "leading"
   | "counting"
   | "unopposed"
-  | "upcoming";
+  | "upcoming"
+  /** Poll not held / postponed for this body or seat (e.g. by SEC or court order). */
+  | "deferred";
 
 export type PartyCode =
   | "TDP"
@@ -65,6 +67,14 @@ export interface PreviousComparison {
   turnout: number;
 }
 
+/** Where a result came from. Only "official" results count toward tallies, maps and charts. */
+export interface ResultSource {
+  kind: "official" | "media";
+  /** e.g. "SEC AP bulletin 03-11-2026", "Eenadu", "Returning Officer, Guntur" */
+  label: string;
+  url?: string;
+}
+
 export type MunicipalSubType = "mayor" | "corporator" | "ward";
 export type ParishadSubType = "zptc" | "mptc";
 
@@ -93,6 +103,7 @@ export interface ElectionRace {
   roundsCounted?: number;
   totalRounds?: number;
   isSampleData?: boolean;
+  source?: ResultSource;
   updatedAt: string;
   candidates: CandidateResult[];
   previous?: PreviousComparison;
@@ -145,8 +156,14 @@ export interface StatewideTally {
   deriveFromRaces?: boolean;
   /** False when prevSeats has no verified baseline, so the UI hides the swing column. */
   hasBaseline?: boolean;
-  /** Number of non-upcoming races the derived tally was built from. */
+  /** Number of official races the derived tally was built from. */
   recordedCount?: number;
+  /** Results reported only by media (shown, but not counted). */
+  mediaReportedCount?: number;
+  /** Results with no source recorded (shown, but not counted). */
+  unsourcedCount?: number;
+  /** Bodies / seats whose poll is deferred. */
+  deferredCount?: number;
   standings: Array<{
     party: PartyCode;
     won: number;

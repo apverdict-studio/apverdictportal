@@ -13,6 +13,7 @@ import type { ElectionRace } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
 import { ShareCardModal } from "@/components/ShareCardModal";
 import { PartyFlag } from "@/components/PartyFlag";
+import { SourceBadge } from "@/components/SourceBadge";
 
 export function RaceCard({ race }: { race: ElectionRace }) {
   const { lang, openAI } = usePortal();
@@ -101,6 +102,9 @@ export function RaceCard({ race }: { race: ElectionRace }) {
               {isTe ? race.subtitleTe : race.subtitleEn}
             </p>
           </Link>
+          <div className="mt-1.5">
+            <SourceBadge race={race} isTe={isTe} />
+          </div>
 
           {/* Winner / Leader Banner with Authentic Party Flag */}
           {leader && (

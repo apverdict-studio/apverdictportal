@@ -29,6 +29,7 @@ import {
   districtLeadsFromPanchayatSeed,
   districtLeadsFromRaces,
   districtLeadsFromSeats2024,
+  isCountable,
   isFinalStatus,
   topParty,
   type DistrictLeadMap,
@@ -291,7 +292,9 @@ export function HomeClient({
         leadBasis: { en: "SAMPLE DATA — not real results", te: "నమూనా డేటా — నిజమైన ఫలితాలు కావు" },
       };
     }
-    const recorded = scopeRaces.filter((r) => r.status !== "upcoming").length;
+    const recorded = scopeRaces.filter(
+      (r) => isCountable(r) && (isFinalStatus(r.status) || r.status === "leading" || r.status === "counting")
+    ).length;
     return {
       districtLeads: districtLeadsFromRaces(
         districts,
@@ -299,8 +302,8 @@ export function HomeClient({
         activeTab === "panchayat" ? (d) => d.panchayats : () => 0
       ),
       leadBasis: {
-        en: `Based on ${formatNumber(recorded)} ${selectedYear} result${recorded === 1 ? "" : "s"} recorded on APVerdict`,
-        te: `APVerdictలో నమోదైన ${formatNumber(recorded)} ${selectedYear} ఫలితాల ఆధారంగా`,
+        en: `Based on ${formatNumber(recorded)} officially declared ${selectedYear} result${recorded === 1 ? "" : "s"}`,
+        te: `అధికారికంగా ప్రకటించిన ${formatNumber(recorded)} ${selectedYear} ఫలితాల ఆధారంగా`,
       },
     };
   }, [activeTab, selectedYear, districts, scopeRaces, sampleMode]);
@@ -314,7 +317,7 @@ export function HomeClient({
       3: { declared: 0, counting: 0 },
     };
     for (const r of races) {
-      if (r.type !== "panchayat" || r.year !== 2026) continue;
+      if (r.type !== "panchayat" || r.year !== 2026 || !isCountable(r)) continue;
       const bucketKeys: Array<0 | 1 | 2 | 3> = r.phase ? [0, r.phase] : [0];
       for (const k of bucketKeys) {
         if (isFinalStatus(r.status)) out[k].declared += 1;
@@ -1216,6 +1219,31 @@ export function HomeClient({
                 </table>
               </div>
             </div>
+
+            {(activeTally.mediaReportedCount || activeTally.unsourcedCount || activeTally.deferredCount) ? (
+              <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                {isTe ? "లెక్కలో చేర్చనివి: " : "Not counted above: "}
+                {[
+                  activeTally.mediaReportedCount
+                    ? isTe
+                      ? `${formatNumber(activeTally.mediaReportedCount)} మీడియా నివేదికలు (అధికారిక ప్రకటన కోసం వేచి ఉంది)`
+                      : `${formatNumber(activeTally.mediaReportedCount)} media-reported result(s) awaiting official declaration`
+                    : "",
+                  activeTally.unsourcedCount
+                    ? isTe
+                      ? `${formatNumber(activeTally.unsourcedCount)} మూలం నమోదు కాని ఫలితాలు`
+                      : `${formatNumber(activeTally.unsourcedCount)} result(s) with no source recorded`
+                    : "",
+                  activeTally.deferredCount
+                    ? isTe
+                      ? `${formatNumber(activeTally.deferredCount)} ఎన్నిక వాయిదా పడినవి`
+                      : `${formatNumber(activeTally.deferredCount)} poll(s) deferred`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </div>
+            ) : null}
 
             {/* Authentic AP Civic Disclaimer (Zero tech jargon!) */}
             <div className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:bg-slate-900/80 dark:text-slate-300">

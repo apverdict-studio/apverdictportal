@@ -93,6 +93,16 @@ const LOCAL_OVERRIDE_PATH = path.join(
 
 let lastDbReadError: string | null = null;
 
+function explainWriteError(message: string): string {
+  if (/source_kind|source_label|source_url|sub_type|'phase'|"phase"|column .* does not exist|schema cache/i.test(message)) {
+    return `Database is missing the new result-source columns — run supabase/add-result-sources.sql in the Supabase SQL Editor, then publish again. (${message})`;
+  }
+  if (/check constraint|violates check/i.test(message) && /status/i.test(message)) {
+    return `Database does not accept this status yet — run supabase/add-result-sources.sql (adds "deferred"). (${message})`;
+  }
+  return `Supabase save failed: ${message}`;
+}
+
 /**
  * Live check that the PUBLIC (anon) role can read results — the same read the site uses.
  * Shown in the Counting Room so a permissions problem is visible immediately.
@@ -187,6 +197,12 @@ function mapSupabaseRow(row: any): ElectionRace {
     roundsCounted: row.rounds_counted ?? undefined,
     totalRounds: row.total_rounds ?? undefined,
     isSampleData: Boolean(row.is_sample_data),
+    phase: row.phase === 1 || row.phase === 2 || row.phase === 3 ? row.phase : undefined,
+    subType: row.sub_type ?? undefined,
+    source:
+      row.source_kind === "official" || row.source_kind === "media"
+        ? { kind: row.source_kind, label: row.source_label ?? "", url: row.source_url ?? undefined }
+        : undefined,
     updatedAt: row.updated_at,
     candidates: Array.isArray(row.candidates) ? row.candidates : [],
     previous: row.previous ?? undefined,
@@ -338,6 +354,11 @@ export async function upsertRace(race: ElectionRace): Promise<{
       rounds_counted: normalized.roundsCounted ?? null,
       total_rounds: normalized.totalRounds ?? null,
       is_sample_data: Boolean(normalized.isSampleData),
+      phase: normalized.phase ?? null,
+      sub_type: normalized.subType ?? null,
+      source_kind: normalized.source?.kind ?? null,
+      source_label: normalized.source?.label ?? null,
+      source_url: normalized.source?.url ?? null,
       candidates: normalized.candidates,
       previous: normalized.previous ?? null,
       highlights_en: normalized.highlightsEn ?? [],
@@ -345,7 +366,7 @@ export async function upsertRace(race: ElectionRace): Promise<{
       updated_at: normalized.updatedAt,
     });
     if (error) {
-      throw new Error(`Supabase upsert failed: ${error.message}`);
+      throw new Error(explainWriteError(error.message));
     }
     return { savedTo: "supabase", race: normalized };
   }
@@ -398,6 +419,11 @@ export async function upsertRacesBulk(races: ElectionRace[]): Promise<{
       rounds_counted: r.roundsCounted ?? null,
       total_rounds: r.totalRounds ?? null,
       is_sample_data: Boolean(r.isSampleData),
+      phase: r.phase ?? null,
+      sub_type: r.subType ?? null,
+      source_kind: r.source?.kind ?? null,
+      source_label: r.source?.label ?? null,
+      source_url: r.source?.url ?? null,
       candidates: r.candidates,
       previous: r.previous ?? null,
       highlights_en: r.highlightsEn ?? [],
@@ -407,7 +433,7 @@ export async function upsertRacesBulk(races: ElectionRace[]): Promise<{
 
     const { error } = await sb.from("election_races").upsert(rows);
     if (error) {
-      throw new Error(`Supabase bulk upsert failed: ${error.message}`);
+      throw new Error(explainWriteError(error.message));
     }
     return {
       savedTo: "supabase",
@@ -552,7 +578,8 @@ export function getLiveBulletins(races: ElectionRace[] = []) {
   if (isSampleMode()) return LIVE_BULLETINS;
 
   const recent = races
-    .filter((r) => r.year === 2026 && r.status !== "upcoming")
+    // Ticker shows officially declared / counted results only — never media reports.
+    .filter((r) => r.year === 2026 && r.source?.kind === "official" && r.status !== "upcoming" && r.status !== "deferred")
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, 6);
 
