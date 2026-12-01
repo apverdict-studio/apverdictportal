@@ -4,6 +4,7 @@ import "./globals.css";
 import { PortalProvider } from "@/components/PortalProvider";
 import { SupportBanner } from "@/components/SupportBanner";
 import { Navbar } from "@/components/Navbar";
+import { SiteFooter } from "@/components/SiteFooter";
 import { VerdictAIDrawer } from "@/components/VerdictAIChat";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -76,46 +77,7 @@ export default function RootLayout({
           <SupportBanner />
           <Navbar />
           <main>{children}</main>
-          <footer className="mt-16 border-t border-slate-200/80 bg-white/60 py-8 dark:border-slate-800/80 dark:bg-[#070b14]">
-            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left">
-              <div>
-                <div className="text-sm font-extrabold text-slate-900 dark:text-white">
-                  APVerdict.com · <span className="font-telugu">ప్రజాతీర్పు</span>
-                </div>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  100% Independent &amp; Non-Partisan Andhra Pradesh Election Data Portal · Panchayat to Parliament
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <span>26 Districts</span>
-                <span>·</span>
-                <span>13,167 Panchayats</span>
-                <span>·</span>
-                <span>175 Assembly</span>
-                <span>·</span>
-                <span>25 Lok Sabha</span>
-                <span>·</span>
-                <a href="/about" className="text-slate-500 underline-offset-2 hover:text-amber-600 hover:underline dark:text-slate-400">
-                  About · మా గురించి
-                </a>
-                <span>·</span>
-                <a href="/support" className="text-slate-500 underline-offset-2 hover:text-amber-600 hover:underline dark:text-slate-400">
-                  Support · మద్దతు
-                </a>
-                <span>·</span>
-                <a
-                  href="https://x.com/rangasayz"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-slate-500 underline-offset-2 hover:text-amber-600 hover:underline dark:text-slate-400"
-                >
-                  @rangasayz
-                </a>
-                <span>·</span>
-                <span>Co-authored by Sravanth Reddy Kancharla</span>
-              </div>
-            </div>
-          </footer>
+          <SiteFooter />
           <VerdictAIDrawer />
         </PortalProvider>
       </body>
