@@ -209,7 +209,7 @@ function GenerativeElectionCards({
                   <div className="font-mono-num text-xs font-black text-emerald-600 dark:text-emerald-400">
                     +{formatNumber(r.margin)}
                   </div>
-                  <div className="text-[10px] text-slate-400">{r.turnout}%</div>
+                  {r.turnout > 0 && <div className="text-[10px] text-slate-400">{r.turnout}%</div>}
                 </div>
                 <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
               </div>

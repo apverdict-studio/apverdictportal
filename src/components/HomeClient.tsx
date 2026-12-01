@@ -1134,9 +1134,11 @@ export function HomeClient({
                             <div className="font-mono-num text-xs font-black text-emerald-600 dark:text-emerald-400">
                               +{formatNumber(margin)}
                             </div>
-                            <div className="text-[10px] text-slate-400">
-                              {r.turnout}%
-                            </div>
+                            {r.turnout > 0 && (
+                              <div className="text-[10px] text-slate-400">
+                                {r.turnout}%
+                              </div>
+                            )}
                           </div>
                         </Link>
                       );
@@ -1705,11 +1707,17 @@ export function HomeClient({
                   {isTe ? "ఏకగ్రీవ సర్పంచ్‌లు:" : "Unopposed Sarpanches:"}{" "}
                   <strong className="font-mono-num">{formatNumber(gpUnopposedForPhase)}</strong>
                 </span>
-              ) : (
+              ) : activeTally.turnoutPct > 0 ? (
                 <span className="font-semibold text-ink-muted">
                   {isTe ? "రాష్ట్ర పోలింగ్ శాతం:" : "Statewide Turnout:"}{" "}
+                  <strong className="font-mono-num text-ink">{activeTally.turnoutPct}%</strong>
+                </span>
+              ) : (
+                // Local-body results publish seats only — no turnout figure to show.
+                <span className="font-semibold text-ink-muted">
+                  {isTe ? "ఫలితాలు వెల్లడి:" : "Declared:"}{" "}
                   <strong className="font-mono-num text-ink">
-                    {activeTally.turnoutPct > 0 ? `${activeTally.turnoutPct}%` : "—"}
+                    {formatNumber(activeTally.declaredSeats)} / {formatNumber(activeTally.totalSeats)}
                   </strong>
                 </span>
               )}

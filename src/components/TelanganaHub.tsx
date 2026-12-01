@@ -840,10 +840,19 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
             </div>
 
             <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs">
-              <span className="font-semibold text-ink-muted">
-                {isTe ? "రాష్ట్ర పోలింగ్ శాతం:" : "Statewide Turnout:"}{" "}
-                <strong className="font-mono-num text-ink">{activeTally.turnoutPct}%</strong>
-              </span>
+              {activeTally.turnoutPct > 0 ? (
+                <span className="font-semibold text-ink-muted">
+                  {isTe ? "రాష్ట్ర పోలింగ్ శాతం:" : "Statewide Turnout:"}{" "}
+                  <strong className="font-mono-num text-ink">{activeTally.turnoutPct}%</strong>
+                </span>
+              ) : (
+                <span className="font-semibold text-ink-muted">
+                  {isTe ? "ఫలితాలు వెల్లడి:" : "Declared:"}{" "}
+                  <strong className="font-mono-num text-ink">
+                    {formatNumber(activeTally.declaredSeats)} / {formatNumber(activeTally.totalSeats)}
+                  </strong>
+                </span>
+              )}
               <span className="font-mono-num font-bold text-link">
                 {isTe
                   ? `మెజారిటీ: ${formatNumber(activeTally.majorityMark)}`

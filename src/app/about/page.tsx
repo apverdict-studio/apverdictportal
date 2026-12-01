@@ -161,7 +161,10 @@ export default function AboutPage() {
           </a>
         </p>
         <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-          Co-authored by <strong>Sravanthi Reddy Kancharla</strong>
+          Co-authored by <strong>Sravanthi Reddy Kancharla</strong> and{" "}
+          <a href="https://x.com/VManju06484910" target="_blank" rel="noopener noreferrer" className="font-bold text-link underline">
+            @VManju06484910 on X
+          </a>
         </p>
 
         <h3 className="mt-6 text-sm font-black uppercase tracking-wider text-slate-500">Party flags &amp; election symbols</h3>

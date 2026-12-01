@@ -260,7 +260,15 @@ export function SiteFooter() {
                   <span>@rangasayz on X</span>
                 </a>
                 <span className="text-[11px] text-[#434f68] dark:text-[#b2bdd2]">
-                  Co-authored by <strong className="text-[#121a2e] dark:text-white">Sravanthi Reddy Kancharla</strong>
+                  Co-authored by <strong className="text-[#121a2e] dark:text-white">Sravanthi Reddy Kancharla</strong> and{" "}
+                  <a
+                    href="https://x.com/VManju06484910"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-[#0070f2] hover:underline dark:text-[#4da6ff]"
+                  >
+                    @VManju06484910
+                  </a>
                 </span>
               </div>
             </div>

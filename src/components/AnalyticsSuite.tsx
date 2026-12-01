@@ -380,7 +380,8 @@ export function AnalyticsSuite({
     };
     const biggest = [...contested].sort((a, b) => marginOf(b) - marginOf(a))[0] ?? null;
     const closest = [...contested].sort((a, b) => marginOf(a) - marginOf(b))[0] ?? null;
-    const highestTurnout = [...contested].sort((a, b) => b.turnout - a.turnout)[0] ?? null;
+    // Only races with a published turnout (local-body results have none).
+    const highestTurnout = [...contested].filter((r) => r.turnout > 0).sort((a, b) => b.turnout - a.turnout)[0] ?? null;
     return { biggest, closest, highestTurnout, marginOf };
   }, [tabRaces]);
 
@@ -506,7 +507,7 @@ export function AnalyticsSuite({
               </div>
             </div>
           </div>
-        ) : (
+        ) : voteShareSlices.length > 0 ? (
           <InteractiveDonut
             title={isTe ? "పార్టీల ఓటు శాతం (పై చార్ట్)" : "Party Vote Share % (Pie Chart)"}
             centerValue={tally.turnoutPct > 0 ? `${tally.turnoutPct}%` : "—"}
@@ -515,6 +516,27 @@ export function AnalyticsSuite({
             unitSuffix="%"
             isTe={isTe}
           />
+        ) : (
+          // Local-body results are published as seats won only (no votes / turnout): show declared progress instead.
+          <div className="flex flex-col">
+            <InteractiveDonut
+              title={isTe ? "ఫలితాల వెల్లడి (పై చార్ట్)" : "Results Declared (Pie Chart)"}
+              centerValue={tally.totalSeats > 0 ? `${Math.round((tally.declaredSeats / tally.totalSeats) * 1000) / 10}%` : "—"}
+              centerLabel={isTe ? "వెల్లడి" : "Declared"}
+              slices={[
+                { key: "declared", labelEn: "Declared", labelTe: "వెల్లడి", value: tally.declaredSeats, color: "#10b981" },
+                ...(tally.totalSeats > tally.declaredSeats
+                  ? [{ key: "awaited", labelEn: "Awaited", labelTe: "రావాల్సినవి", value: tally.totalSeats - tally.declaredSeats, color: "#94a3b8" }]
+                  : []),
+              ]}
+              isTe={isTe}
+            />
+            <p className="mt-2 px-1 text-[11px] font-semibold text-ink-muted">
+              {isTe
+                ? "ఈ ఎన్నికలకు పార్టీల ఓటు శాతం, పోలింగ్ శాతం ప్రచురించబడవు — గెలిచిన స్థానాలు మాత్రమే."
+                : "Vote share and turnout are not published for these elections — only seats won."}
+            </p>
+          </div>
         )}
       </div>
 
