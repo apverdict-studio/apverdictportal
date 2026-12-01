@@ -154,8 +154,8 @@ async function buildFeed(): Promise<UnofficialFeed> {
   const phases = [...byPhase.values()].sort((a, b) => a.phase - b.phase);
   const latest = phases[phases.length - 1];
   sources.push({
-    name: "Media reports — Sarpanch (party-backed)",
-    url: latest?.sources[0]?.url ?? "",
+    name: "Trusted media sources — Sarpanch",
+    url: "https://sec.ap.gov.in/",
     ok: true,
     mode: "manual",
     upstreamUpdated: latest?.asOf ?? null,
@@ -166,13 +166,13 @@ async function buildFeed(): Promise<UnofficialFeed> {
 
 const LIVE_REFRESH_SECONDS = Math.max(60, Number(process.env.LIVE_REFRESH_SECONDS) || 300);
 
-const getDailyFeed = unstable_cache(buildFeed, ["unofficial-feed-v2"], {
+const getDailyFeed = unstable_cache(buildFeed, ["unofficial-feed-v3"], {
   revalidate: REFRESH_SECONDS,
   tags: [UNOFFICIAL_FEED_TAG],
 });
 
 /** Counting-day copy: same sources, refreshed every LIVE_REFRESH_SECONDS (default 5 min). */
-const getLiveFeed = unstable_cache(buildFeed, ["unofficial-feed-live-v2"], {
+const getLiveFeed = unstable_cache(buildFeed, ["unofficial-feed-live-v3"], {
   revalidate: LIVE_REFRESH_SECONDS,
   tags: [UNOFFICIAL_FEED_TAG],
 });

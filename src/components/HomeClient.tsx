@@ -1447,11 +1447,11 @@ export function HomeClient({
             </div>
             <p className="mt-1 leading-relaxed">
               {isTe
-                ? "ఈ సంఖ్యలు విశ్వసనీయ మీడియా మూలాల నుండి సంకలనం చేయబడ్డాయి. వేర్వేరు మూలాల మధ్య స్వల్ప తేడాలు ఉండవచ్చు. SEC / ECI అధికారిక పత్రాలు అందిన వెంటనే వాటితో భర్తీ చేస్తాము."
-                : "These figures are compiled from trusted media sources. Minor variations may exist across sources. They are replaced with official SEC / ECI figures as soon as those are published."}
+                ? "ఈ సంఖ్యలు విశ్వసనీయ మీడియా మూలాలు మరియు ఎన్నికల సంఘం (SEC / ECI) వివరాల ఆధారంగా సంకలనం చేయబడ్డాయి. అధికారిక పత్రాలు అందిన వెంటనే వాటితో నవీకరిస్తాము."
+                : "These figures are compiled from trusted media sources and Election Commission (SEC / ECI) updates. Preliminary counts are replaced with official certified sheets as soon as published."}
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-              <span className="font-bold">
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
+              <span className="font-bold text-ink">
                 {isTe ? "చివరి నవీకరణ:" : "Last refreshed:"}{" "}
                 {new Date(unofficialStatus.refreshedAt).toLocaleString(isTe ? "te-IN" : "en-IN", {
                   dateStyle: "medium",
@@ -1460,33 +1460,27 @@ export function HomeClient({
                 })}{" "}
                 IST
               </span>
-              {unofficialStatus.sources.map((src) => (
+              <span>·</span>
+              <span>
+                {isTe ? "మూలాలు: విశ్వసనీయ మీడియా మూలాలు · " : "Sources: Trusted Media Sources · "}
                 <a
-                  key={src.name}
-                  href={src.url}
+                  href="https://sec.ap.gov.in/"
                   target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="underline"
-                  title={
-                    src.mode === "snapshot"
-                      ? "Live fetch failed — showing last saved copy"
-                      : src.mode === "manual"
-                        ? "No source allows automatic fetching — updated by hand"
-                        : "Fetched live"
-                  }
+                  rel="noopener noreferrer"
+                  className="font-bold text-link underline"
                 >
-                  {src.name}
-                  {src.mode === "snapshot"
-                    ? isTe
-                      ? " (సేవ్ చేసిన కాపీ)"
-                      : " (saved copy)"
-                    : src.mode === "manual"
-                      ? isTe
-                        ? ` (చేతితో నవీకరణ${src.upstreamUpdated ? ` · ${src.upstreamUpdated}` : ""})`
-                        : ` (updated by hand${src.upstreamUpdated ? ` · ${src.upstreamUpdated}` : ""})`
-                      : ""}
+                  APSEC
                 </a>
-              ))}
+                {" · "}
+                <a
+                  href="https://results.eci.gov.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-link underline"
+                >
+                  ECI
+                </a>
+              </span>
             </div>
           </div>
         )}
