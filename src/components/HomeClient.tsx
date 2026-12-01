@@ -56,7 +56,6 @@ import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
 import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
-import { TelanganaHub } from "@/components/TelanganaHub";
 import { AdSlot } from "@/components/AdSlot";
 import type { SarpanchTreeDistrict } from "@/types/election";
 import type { GpTallyBucket, GpVillageRow } from "@/lib/unofficial/gp-feed";
@@ -165,7 +164,6 @@ export function HomeClient({
   const [refreshing, setRefreshing] = useState(false);
   const [lastSyncedLabel, setLastSyncedLabel] = useState<string>("");
 
-  const [selectedState, setSelectedState] = useState<"ap" | "tg">("ap");
   const [query, setQuery] = useState("");
   const [heroGpHits, setHeroGpHits] = useState<GpVillageRow[]>([]);
   const [heroGpSearching, setHeroGpSearching] = useState(false);
@@ -830,55 +828,28 @@ export function HomeClient({
             <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
             <span>
               {isTe
-                ? "ఆంధ్రప్రదేశ్ & తెలంగాణ · పంచాయతీ నుండి పార్లమెంట్ వరకు 100% స్వతంత్ర పోర్టల్"
-                : "Andhra Pradesh & Telangana · 100% Independent Telugu Election Results Portal"}
+                ? "ఆంధ్రప్రదేశ్ లైవ్ · 26 జిల్లాలు · 656 మండలాలు · 13,208 పంచాయతీలు"
+                : "Andhra Pradesh Live · 26 Districts · 656 Mandals · 13,208 Panchayats"}
             </span>
           </div>
 
           <h1 className="mt-4 text-3xl font-black tracking-tight text-[#121a2e] dark:text-[#eef2fa] sm:text-5xl">
             {isTe ? (
               <>
-                <span className="font-telugu">తెలుగు ఎన్నికల ఫలితాలు — </span>
+                <span className="font-telugu">ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాలు — </span>
                 <span className="bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
                   మీ ఊరి తీర్పు
                 </span>
               </>
             ) : (
               <>
-                Telugu{" "}
+                Andhra Pradesh{" "}
                 <span className="bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
                   Election Results
                 </span>
               </>
             )}
           </h1>
-
-          {/* State Switcher: Andhra Pradesh (Live) | Telangana */}
-          <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#14213a]/15 bg-surface/95 p-1 shadow-sm dark:border-white/15">
-            <button
-              type="button"
-              onClick={() => setSelectedState("ap")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold transition sm:text-sm ${
-                selectedState === "ap"
-                  ? "bg-gradient-to-r from-[#0070f2] to-[#4b5ef2] text-white shadow-sm"
-                  : "text-[#434f68] hover:text-[#121a2e] dark:text-[#b2bdd2] dark:hover:text-white"
-              }`}
-            >
-              <span className="live-dot h-2 w-2 rounded-full bg-emerald-400" />
-              <span>{isTe ? "ఆంధ్రప్రదేశ్ (AP · 26 జిల్లాలు)" : "Andhra Pradesh (Live · 26 Districts)"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedState("tg")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold transition sm:text-sm ${
-                selectedState === "tg"
-                  ? "bg-gradient-to-r from-[#0070f2] to-[#4b5ef2] text-white shadow-sm"
-                  : "text-[#434f68] hover:text-[#121a2e] dark:text-[#b2bdd2] dark:hover:text-white"
-              }`}
-            >
-              <span>{isTe ? "తెలంగాణ (TG · 33 జిల్లాలు)" : "Telangana (TG · 33 Districts)"}</span>
-            </button>
-          </div>
 
           <p className="mx-auto mt-3 max-w-2xl text-sm font-medium text-[#434f68] dark:text-[#b2bdd2] sm:text-base">
             {isTe
@@ -1110,10 +1081,6 @@ export function HomeClient({
 
       {/* MAIN CONTENT */}
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {selectedState === "tg" ? (
-          <TelanganaHub />
-        ) : (
-          <>
         {/* Election Tier Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
@@ -2733,8 +2700,6 @@ export function HomeClient({
             </div>
           </div>
         </section>
-          </>
-        )}
       </div>
     </div>
   );

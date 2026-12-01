@@ -165,20 +165,22 @@ export const TG_LOKSABHA_TALLIES: Record<2024 | 2019 | 2014, StatewideTally> = {
 export const TG_PANCHAYAT_2025_TALLY: StatewideTally = {
   type: "panchayat",
   year: 2025,
-  titleEn: "Telangana Gram Panchayat (Sarpanch) Elections 2025 — 12,728 GPs",
-  titleTe: "తెలంగాణ గ్రామ పంచాయతీ (సర్పంచ్) ఎన్నికలు 2025 — 12,728 పంచాయతీలు",
-  subtitleEn: "3-Phase Dec 2025 (Dec 11, 14, 17) · Media / ETV Bharat party-backed tally (non-party symbol polls · TSEC final)",
-  subtitleTe: "3 దశలు (డిసెం 11, 14, 17, 2025) · ETV భారత్ & మీడియా పార్టీ-మద్దతు గణాంకాలు (పార్టీ గుర్తుల్లేని ఎన్నికలు · TSEC తుది)",
-  totalSeats: 12728,
-  declaredSeats: 12728,
-  majorityMark: 6365,
+  titleEn: "Telangana Gram Panchayat (Sarpanch) Elections 2025 — 12,727 GPs",
+  titleTe: "తెలంగాణ గ్రామ పంచాయతీ (సర్పంచ్) ఎన్నికలు 2025 — 12,727 పంచాయతీలు",
+  subtitleEn: "3-Phase Dec 2025 (12,674 declared · 1,205 unopposed) · TSEC & Eenadu / ETV Bharat party-backed tally (non-party symbol polls)",
+  subtitleTe: "3 దశలు డిసెం 2025 (12,674 ప్రకటించబడినవి · 1,205 ఏకగ్రీవాలు) · TSEC & మీడియా పార్టీ-మద్దతు గణాంకాలు (పార్టీ గుర్తుల్లేని ఎన్నికలు)",
+  totalSeats: 12727,
+  declaredSeats: 12674,
+  majorityMark: 6364,
   turnoutPct: 80.4,
   hasBaseline: false,
   standings: [
-    { party: "INC", won: 6842, leading: 0, voteShare: 53.8, prevSeats: 0 },
-    { party: "BRS", won: 3502, leading: 0, voteShare: 27.5, prevSeats: 0 },
-    { party: "BJP", won: 697, leading: 0, voteShare: 5.5, prevSeats: 0 },
-    { party: "OTH", won: 1687, leading: 0, voteShare: 13.2, prevSeats: 0 },
+    { party: "INC", won: 6804, leading: 0, voteShare: 53.7, prevSeats: 0 },
+    { party: "BRS", won: 3514, leading: 0, voteShare: 27.7, prevSeats: 0 },
+    { party: "BJP", won: 703, leading: 0, voteShare: 5.5, prevSeats: 0 },
+    { party: "CPI", won: 78, leading: 0, voteShare: 0.6, prevSeats: 0 },
+    { party: "CPM", won: 70, leading: 0, voteShare: 0.6, prevSeats: 0 },
+    { party: "OTH", won: 1505, leading: 0, voteShare: 11.9, prevSeats: 0 },
   ],
 };
 
@@ -193,9 +195,9 @@ export interface TgGpPhaseRow {
 }
 
 export const TG_PANCHAYAT_2025_PHASES: TgGpPhaseRow[] = [
-  { phase: 1, dateEn: "Dec 11, 2025", dateTe: "డిసెం 11, 2025", inc: 2158, brs: 1090, bjp: 185, oth: 520 },
-  { phase: 2, dateEn: "Dec 14, 2025", dateTe: "డిసెం 14, 2025", inc: 2376, brs: 1228, bjp: 268, oth: 585 },
-  { phase: 3, dateEn: "Dec 17, 2025", dateTe: "డిసెం 17, 2025", inc: 2308, brs: 1184, bjp: 244, oth: 582 },
+  { phase: 1, dateEn: "Dec 11, 2025", dateTe: "డిసెం 11, 2025", inc: 2331, brs: 1168, bjp: 189, oth: 539 },
+  { phase: 2, dateEn: "Dec 14, 2025", dateTe: "డిసెం 14, 2025", inc: 2245, brs: 1188, bjp: 268, oth: 624 },
+  { phase: 3, dateEn: "Dec 17, 2025", dateTe: "డిసెం 17, 2025", inc: 2228, brs: 1158, bjp: 246, oth: 490 },
 ];
 
 export const TG_MUNICIPAL_2026_TALLY: StatewideTally = {

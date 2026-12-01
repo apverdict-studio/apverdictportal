@@ -41,6 +41,13 @@ const SOURCES: Array<{ name: string; nameTe: string; url: string; what: string; 
     kind: "official",
   },
   {
+    name: "Telangana Local Elections Open Dataset (in-rolls, MIT License)",
+    nameTe: "తెలంగాణ స్థానిక ఎన్నికల ఓపెన్ డేటాసెట్ (MIT)",
+    url: "https://github.com/in-rolls/local_elections_telangana",
+    what: "Structured 2025 Telangana Gram Panchayat Sarpanch results (12,727 GPs across 31 rural districts & 563 mandals) and 150 GHMC 2020 ward winners compiled from TSEC & Eenadu",
+    kind: "official",
+  },
+  {
     name: "Telugu & national news media",
     nameTe: "తెలుగు & జాతీయ వార్తా మాధ్యమాలు",
     url: "https://www.etvbharat.com/",

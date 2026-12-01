@@ -7,6 +7,7 @@ import {
 } from "@/lib/ai-analyst";
 import { getAllDistricts, getAllRaces, getStatewideTallies } from "@/lib/db";
 import { searchGpForAI } from "@/lib/unofficial/gp-feed";
+import { searchTgForAI } from "@/lib/tg-gp";
 import {
   TG_ASSEMBLY_TALLIES,
   TG_LOKSABHA_TALLIES,
@@ -176,40 +177,56 @@ export async function POST(req: Request) {
       ? await searchGpForAI(lastUserMsg.content, lang, districtNames).catch(() => null)
       : null;
 
-  // Check if user is asking about Telangana (TG) elections
-  const asksTelangana = /telangana|\btg\b|ghmc|revanth|kcr|ktr|harish\s*rao|kodangal|gajwel|sircilla|siddipet|kamareddy|hyderabad\s*(ls|lok|mp|assembly)|secunderabad|malkajgiri|brs|aimim|owaisi|తెలంగాణ|రేవంత్|కేసీఆర్|కేటీఆర్/i.test(
+  // Check if user is asking about Telangana (TG) elections (or a specific TG village/mandal/MLA/MP/GHMC ward)
+  const asksTelangana = /telangana|\btg\b|ghmc|revanth|kcr|ktr|harish\s*rao|kodangal|gajwel|sircilla|siddipet|kamareddy|nalgonda|khammam|warangal|karimnagar|nizamabad|adilabad|mahabubnagar|hyderabad|secunderabad|malkajgiri|brs|aimim|owaisi|తెలంగాణ|రేవంత్|కేసీఆర్|కేటీఆర్|సిద్దిపేట|నల్గొండ|ఖమ్మం|వరంగల్|కరీంనగర్|హైదరాబాద్/i.test(
     lastUserMsg.content
   );
 
-  // Build deterministic Telangana answer if asked
-  const tgFallbackText = asksTelangana
-    ? lang === "te"
-      ? `### తెలంగాణ ఎన్నికల ఫలితాలు (TSEC · ECI · ETV భారత్)\n\n` +
-        `- **2025 గ్రామ పంచాయతీ (12,728 స్థానాలు · 3 దశలు):** **కాంగ్రెస్ (INC) 6,842** (53.8%) · **బీఆర్ఎస్ (BRS) 3,502** (27.5%) · **బీజేపీ 697** · **ఇతరులు 1,687** *(ETV భారత్ / మీడియా పార్టీ-మద్దతు)*\n` +
-        `- **2026 మున్సిపల్ (123 ULBs · 2,996 వార్డులు):** **కాంగ్రెస్ 1,537** · **బీఆర్ఎస్ 781** · **బీజేపీ 336** · **ఎంఐఎం 70** · **సీపీఐ 38**\n` +
-        `- **2023 అసెంబ్లీ (119 స్థానాలు):** **కాంగ్రెస్ 64** (39.4%) · **బీఆర్ఎస్ 39** (37.3%) · **బీజేపీ 8** · **ఎంఐఎం 7** · **సీపీఐ 1**\n` +
-        `- **2024 లోక్‌సభ (17 స్థానాలు):** **కాంగ్రెస్ 8** · **బీజేపీ 8** · **ఎంఐఎం 1** · **బీఆర్ఎస్ 0**\n` +
-        `- **GHMC 2020 (150 వార్డులు):** BRS 56 · BJP 48 · AIMIM 44 · INC 2\n\n` +
-        `పూర్తి 33 జిల్లాల వివరాల కోసం **తెలంగాణ (TG)** ట్యాబ్ చూడండి.`
-      : `### Telangana Election Results (TSEC · ECI · ETV Bharat)\n\n` +
-        `- **2025 Gram Panchayat (12,728 GPs · 3 Phases):** **INC 6,842** (53.8%) · **BRS 3,502** (27.5%) · **BJP 697** · **OTH 1,687** *(ETV Bharat / media party-backed)*\n` +
-        `- **2026 Municipal (123 ULBs · 2,996 wards):** **INC 1,537** · **BRS 781** · **BJP 336** · **AIMIM 70** · **CPI 38**\n` +
-        `- **2023 Assembly (119 seats):** **INC 64** (39.4%) · **BRS 39** (37.3%) · **BJP 8** (13.9%) · **AIMIM 7** · **CPI 1**\n` +
-        `- **2024 Lok Sabha (17 seats):** **INC 8** (40.1%) · **BJP 8** (35.1%) · **AIMIM 1** · **BRS 0** (16.7%)\n` +
-        `- **GHMC 2020 (150 wards):** BRS 56 · BJP 48 · AIMIM 44 · INC 2\n\n` +
-        `Switch to the **Telangana (TG)** tab or visit **/telangana** for local bodies, 33 districts & marquee seats.`
+  const tgSpecificMatch = asksTelangana
+    ? searchTgForAI(lastUserMsg.content, lang)
+    : !gpMatch && localReply.toolName === "none"
+    ? searchTgForAI(lastUserMsg.content, lang)
     : null;
+
+  // Build deterministic Telangana overview if asked generally about Telangana
+  const tgFallbackText =
+    tgSpecificMatch?.text ??
+    (asksTelangana
+      ? lang === "te"
+        ? `### తెలంగాణ ఎన్నికల ఫలితాలు (TSEC · ECI · ETV భారత్)\n\n` +
+          `- **2025 గ్రామ పంచాయతీ (12,727 స్థానాలు · 3 దశలు):** **కాంగ్రెస్ (INC) 6,804** (53.7%) · **బీఆర్ఎస్ (BRS) 3,514** (27.7%) · **బీజేపీ 703** · **సీపీఐ 78** · **సీపీఎం 70** · **ఇతరులు 1,505** *(1,205 ఏకగ్రీవాలు)*\n` +
+          `- **2026 మున్సిపల్ (123 ULBs · 2,996 వార్డులు):** **కాంగ్రెస్ 1,537** · **బీఆర్ఎస్ 781** · **బీజేపీ 336** · **ఎంఐఎం 70** · **సీపీఐ 38**\n` +
+          `- **2023 అసెంబ్లీ (119 స్థానాలు):** **కాంగ్రెస్ 64** (39.4%) · **బీఆర్ఎస్ 39** (37.3%) · **బీజేపీ 8** · **ఎంఐఎం 7** · **సీపీఐ 1**\n` +
+          `- **2024 లోక్‌సభ (17 స్థానాలు):** **కాంగ్రెస్ 8** · **బీజేపీ 8** · **ఎంఐఎం 1** · **బీఆర్ఎస్ 0**\n` +
+          `- **GHMC 2020 (150 వార్డులు):** BRS 56 · BJP 48 · AIMIM 44 · INC 2\n\n` +
+          `పూర్తి 33 జిల్లాలు, 563 మండలాలు & 12,727 గ్రామ పంచాయతీల కోసం **తెలంగాణ** ట్యాబ్ చూడండి.`
+        : `### Telangana Election Results (TSEC · ECI · ETV Bharat)\n\n` +
+          `- **2025 Gram Panchayat (12,727 GPs · 3 Phases):** **INC 6,804** (53.7%) · **BRS 3,514** (27.7%) · **BJP 703** · **CPI 78** · **CPM 70** · **OTH 1,505** *(1,205 unopposed)*\n` +
+          `- **2026 Municipal (123 ULBs · 2,996 wards):** **INC 1,537** · **BRS 781** · **BJP 336** · **AIMIM 70** · **CPI 38**\n` +
+          `- **2023 Assembly (119 seats):** **INC 64** (39.4%) · **BRS 39** (37.3%) · **BJP 8** (13.9%) · **AIMIM 7** · **CPI 1**\n` +
+          `- **2024 Lok Sabha (17 seats):** **INC 8** (40.1%) · **BJP 8** (35.1%) · **AIMIM 1** · **BRS 0** (16.7%)\n` +
+          `- **GHMC 2020 (150 wards):** BRS 56 · BJP 48 · AIMIM 44 · INC 2\n\n` +
+          `Visit **/telangana** for all 33 districts, 563 mandals, 12,727 Gram Panchayats & 119 MLAs.`
+      : null);
 
   const effectiveLocalText = tgFallbackText ?? (gpMatch ? gpMatch.text : localReply.text);
 
-  // For full 26-district percentage tables, return the verified Markdown table directly
+  // For full district percentage tables, return the verified Markdown table directly
   // so Gemini doesn't truncate or drop districts due to its 420-token limit.
-  const skipGemini = gpMatch?.kind === "district_table";
+  const skipGemini = gpMatch?.kind === "district_table" || tgSpecificMatch?.skipGemini === true;
 
   // Build compact grounding payload for Gemini enhancement (if key is set)
   const groundingPayload = JSON.stringify({
-    matchedTool: asksTelangana ? "telangana_eci" : gpMatch ? `gp_${gpMatch.kind}` : localReply.toolName,
-    matchedData: asksTelangana
+    matchedTool: tgSpecificMatch
+      ? tgSpecificMatch.kind
+      : asksTelangana
+      ? "telangana_eci"
+      : gpMatch
+      ? `gp_${gpMatch.kind}`
+      : localReply.toolName,
+    matchedData: tgSpecificMatch
+      ? tgSpecificMatch.data
+      : asksTelangana
       ? {
           panchayat2025: TG_PANCHAYAT_2025_TALLY,
           municipal2026: TG_MUNICIPAL_2026_TALLY,
