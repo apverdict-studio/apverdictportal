@@ -118,7 +118,7 @@ function mapGpParty(raw: string): PartyCode | null {
   if (s === "BJP") return "BJP";
   if (s === "INC") return "INC";
   if (s === "CPM" || s === "CPI (M)" || s === "CPI(M)") return "CPM";
-  if (s === "INDEPENDENT" || s === "IND") return "IND";
+  // Merge Independent & all other non-major / rebel candidates into a single Others bucket
   return "OTH";
 }
 

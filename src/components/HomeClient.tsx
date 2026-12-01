@@ -612,21 +612,37 @@ export function HomeClient({
 
   const standingsDisplay = useMemo(() => {
     if (!combineAlliance) {
-      return activeTally.standings.map((s) => ({
-        key: s.party,
-        party: s.party,
-        labelEn: PARTIES[s.party].nameEn,
-        labelTe: PARTIES[s.party].nameTe,
-        shortEn: PARTIES[s.party].shortEn,
-        shortTe: PARTIES[s.party].shortTe,
-        color: PARTIES[s.party].color,
-        badgeBg: PARTIES[s.party].badgeBg,
-        badgeText: PARTIES[s.party].badgeText,
-        won: s.won,
-        leading: s.leading,
-        voteShare: s.voteShare,
-        swing: s.won + s.leading - s.prevSeats,
-      }));
+      // Merge IND into OTH so there is always a single clean "Others & Independents" row/card
+      const merged = new Map<
+        PartyCode,
+        { party: PartyCode; won: number; leading: number; voteShare: number; prevSeats: number }
+      >();
+      for (const s of activeTally.standings) {
+        const key: PartyCode = s.party === "IND" ? "OTH" : s.party;
+        const cur = merged.get(key) ?? { party: key, won: 0, leading: 0, voteShare: 0, prevSeats: 0 };
+        cur.won += s.won;
+        cur.leading += s.leading;
+        cur.voteShare = Math.round((cur.voteShare + s.voteShare) * 10) / 10;
+        cur.prevSeats += s.prevSeats;
+        merged.set(key, cur);
+      }
+      return Array.from(merged.values())
+        .sort((a, b) => b.won + b.leading - (a.won + a.leading))
+        .map((s) => ({
+          key: s.party,
+          party: s.party,
+          labelEn: PARTIES[s.party].nameEn,
+          labelTe: PARTIES[s.party].nameTe,
+          shortEn: PARTIES[s.party].shortEn,
+          shortTe: PARTIES[s.party].shortTe,
+          color: PARTIES[s.party].color,
+          badgeBg: PARTIES[s.party].badgeBg,
+          badgeText: PARTIES[s.party].badgeText,
+          won: s.won,
+          leading: s.leading,
+          voteShare: s.voteShare,
+          swing: s.won + s.leading - s.prevSeats,
+        }));
     }
 
     const groups = {
@@ -662,13 +678,13 @@ export function HomeClient({
       },
       OTH: {
         key: "OTH",
-        party: "IND" as PartyCode,
+        party: "OTH" as PartyCode,
         labelEn: "Others & Independents",
-        labelTe: "ఇతరులు & స్వతంత్రులు",
-        shortEn: "IND / OTH",
-        shortTe: "స్వతంత్రులు",
-        color: "#059669",
-        badgeBg: "#059669",
+        labelTe: "స్వతంత్ర అభ్యర్థులు · ఇతరులు",
+        shortEn: "Others",
+        shortTe: "ఇతరులు",
+        color: "#334155",
+        badgeBg: "#334155",
         badgeText: "#FFFFFF",
         won: 0,
         leading: 0,

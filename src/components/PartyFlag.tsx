@@ -21,8 +21,9 @@ const SIZE_MAP = {
  * CPI(M). YSRCP uses a clean geometric SVG of its blue-white-green tricolor flag (so it never duplicates
  * the ceiling-fan election symbol next to it). Independents / others keep a neutral drawn marker.
  */
-const FLAG_IMAGES: Partial<Record<PartyCode, { src: string; alt: string }>> = {
+const FLAG_IMAGES: Partial<Record<PartyCode, { src: string; alt: string; contain?: boolean }>> = {
   TDP: { src: "/parties/tdp-flag.png", alt: "Telugu Desam Party flag" },
+  YSRCP: { src: "/parties/ysrcp-flag.png", alt: "YSR Congress Party flag", contain: true },
   JSP: { src: "/parties/jsp-flag.png", alt: "Janasena Party flag" },
   BJP: { src: "/parties/bjp-flag.png", alt: "Bharatiya Janata Party flag" },
   INC: { src: "/parties/inc-flag.png", alt: "Indian National Congress flag" },
@@ -42,7 +43,7 @@ export function PartyFlag({ party, size = "sm", className = "" }: Props) {
         title={img.alt}
         loading="lazy"
         decoding="async"
-        className={`${cls} object-cover`}
+        className={`${cls} ${img.contain ? "bg-white object-contain p-[1px]" : "object-cover"}`}
       />
     );
   }
@@ -69,18 +70,25 @@ export function PartyFlag({ party, size = "sm", className = "" }: Props) {
     case "YSRCP":
       return (
         <svg viewBox="0 0 36 24" className={cls} aria-label="YSRCP Flag" role="img">
-          {/* Authentic YSRCP Blue - White - Green horizontal stripes */}
-          <rect width="36" height="8" y="0" fill="#0B5ED7" />
+          {/* Authentic YSRCP Blue - White - Green horizontal tricolor */}
+          <rect width="36" height="8" y="0" fill="#0052A5" />
           <rect width="36" height="8" y="8" fill="#FFFFFF" />
-          <rect width="36" height="8" y="16" fill="#15803D" />
-          {/* Subtle center fan hub */}
-          <circle cx="18" cy="12" r="2.2" fill="#0B5ED7" />
+          <rect width="36" height="8" y="16" fill="#0F7B3A" />
+          {/* Crisp centered Ceiling Fan emblem */}
+          <rect x="17.1" y="3.2" width="1.8" height="7.2" rx="0.8" fill="#FFFFFF" stroke="#003B7A" strokeWidth="0.45" />
           <path
-            d="M18 9.2 L19.4 11.2 M20.8 12.8 L18.6 13.4 M15.2 12.8 L17.4 13.4"
-            stroke="#0B5ED7"
-            strokeWidth="1.2"
-            strokeLinecap="round"
+            d="M18 11.4 L6.8 8.3 L6.2 10.3 L16.9 12.6 Z"
+            fill="#0F172A"
           />
+          <path
+            d="M18 11.4 L29.2 8.3 L29.8 10.3 L19.1 12.6 Z"
+            fill="#0F172A"
+          />
+          <path
+            d="M17.3 12.4 L14.4 17.8 L16.4 18.6 L18.8 12.9 Z"
+            fill="#0F172A"
+          />
+          <circle cx="18" cy="11.8" r="2.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" />
         </svg>
       );
 
@@ -143,25 +151,22 @@ export function PartyFlag({ party, size = "sm", className = "" }: Props) {
       );
 
     case "IND":
+    default:
       return (
-        <svg viewBox="0 0 36 24" className={cls} aria-label="Independent Flag" role="img">
-          <rect width="36" height="24" fill="#059669" />
+        <svg viewBox="0 0 36 24" className={cls} aria-label="Others & Independent Candidates" role="img">
+          <rect width="36" height="24" fill="#1E293B" />
+          {/* Clean civic ballot box & ballot paper emblem */}
+          <rect x="8.5" y="11" width="19" height="9.5" rx="1.5" fill="none" stroke="#F8FAFC" strokeWidth="1.7" />
+          <line x1="12.5" y1="11" x2="23.5" y2="11" stroke="#1E293B" strokeWidth="2.2" />
+          <rect x="13.5" y="4.2" width="9" height="7.6" rx="1" fill="#F8FAFC" />
           <path
-            d="M12.5 12.4 L16.2 16 L24 8.5"
+            d="M15.8 8 L17.4 9.5 L20.4 6.4"
             fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
+            stroke="#1E293B"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-        </svg>
-      );
-
-    default:
-      return (
-        <svg viewBox="0 0 36 24" className={cls} aria-label="Other Party Flag" role="img">
-          <rect width="36" height="24" fill="#475569" />
-          <circle cx="18" cy="12" r="3.5" fill="#FFFFFF" />
         </svg>
       );
   }
