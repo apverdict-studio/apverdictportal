@@ -120,7 +120,13 @@ export function buildSarpanchTree(summaries: WardSummary[]): SarpanchTreeDistric
       .sort((a, b) => a.nameEn.localeCompare(b.nameEn))
       .map((m) => ({ id: m.id, nameEn: m.nameEn }));
     const known = new Set(ms.map((m) => m.id));
-    const constituencies = getConstituenciesForDistrict(d.slug)
+    // After the 2025 district changes some constituencies span two districts (e.g. Punganur's rural mandals
+    // are now in Annamayya). A constituency is listed here if it belongs to this district, or if at least two
+    // of its mandals are in it — a single match is usually a mandal-name clash between districts.
+    const inDistrict = (c: ConstituencyRef) =>
+      (AC_MANDALS[c.no]?.[1] ?? []).map(mandalIdFromFeedKey).filter((id) => id && known.has(id)).length;
+    const constituencies = CONSTITUENCIES.filter((c) => c.districtSlug === d.slug || inDistrict(c) >= 2)
+      .sort((a, b) => a.no - b.no)
       .map((c) => ({
         no: c.no,
         slug: c.slug,
