@@ -303,11 +303,17 @@ function matchDistrict(q: string, districts: DistrictInfo[]): DistrictInfo | nul
   return null;
 }
 
+function detectYearMention(q: string): number | null {
+  const m = q.match(/\b(2014|2019|2021|2024|2026)\b/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
 function scoreRaces(
   races: ElectionRace[],
   placeTokens: string[],
   requestedType: ElectionType | null,
-  requestedParty: PartyCode | null
+  requestedParty: PartyCode | null,
+  requestedYear: number | null
 ): ElectionRace[] {
   if (placeTokens.length === 0) return [];
 
@@ -351,6 +357,9 @@ function scoreRaces(
 
       if (!strongHit) return { race, score: 0 };
 
+      if (requestedYear && race.year === requestedYear) {
+        score += 15;
+      }
       if (requestedType && race.type === requestedType) {
         score += 6;
       }
@@ -362,7 +371,7 @@ function scoreRaces(
       return { race, score };
     })
     .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score || b.race.year - a.race.year);
 
   return scored.slice(0, 4).map((x) => x.race);
 }
@@ -489,22 +498,25 @@ export function buildLocalAnalystReply(
     };
   }
 
-  // 3. Specific Village / Constituency / Candidate Match (weighted, high accuracy!)
-  const matchedRaces = scoreRaces(races, placeTokens, requestedType, requestedParty);
+  // 3. Specific Village / Constituency / Candidate Match (weighted, year-aware, high accuracy!)
+  const requestedYear = detectYearMention(rawQuery);
+  const matchedRaces = scoreRaces(races, placeTokens, requestedType, requestedParty, requestedYear);
   if (matchedRaces.length > 0) {
     const top = matchedRaces[0];
     const { leader, runnerUp, margin } = getRaceMargin(top);
     const party = leader ? PARTIES[leader.party] : null;
+    const turnoutPartTe = top.turnout > 0 ? ` · **పోలింగ్:** ${top.turnout}%` : "";
+    const turnoutPartEn = top.turnout > 0 ? ` · **Turnout:** ${top.turnout}%` : "";
     const prevLineEn = top.previous
-      ? `\n- **Previous Election (${top.previous.year}):** ${top.previous.winnerNameEn} (${top.previous.party}) won by +${formatNumber(top.previous.margin)} votes (${top.previous.turnout}% turnout).`
+      ? `\n- **Previous Election (${top.previous.year}):** ${top.previous.winnerNameEn} (${top.previous.party}) won by +${formatNumber(top.previous.margin)} votes${top.previous.turnout > 0 ? ` (${top.previous.turnout}% turnout)` : ""}.`
       : "";
     const prevLineTe = top.previous
-      ? `\n- **గత ఎన్నిక (${top.previous.year}):** ${top.previous.winnerNameTe} (${PARTIES[top.previous.party].shortTe}) +${formatNumber(top.previous.margin)} మెజారిటీ (${top.previous.turnout}% పోలింగ్).`
+      ? `\n- **గత ఎన్నిక (${top.previous.year}):** ${top.previous.winnerNameTe} (${PARTIES[top.previous.party].shortTe}) +${formatNumber(top.previous.margin)} మెజారిటీ${top.previous.turnout > 0 ? ` (${top.previous.turnout}% పోలింగ్)` : ""}.`
       : "";
 
     const text = isTe
-      ? `**${top.titleTe}** (${top.subtitleTe}):\n\n- **విజేత / ఆధిక్యం:** **${leader?.nameTe}** (${party?.shortTe}) — **${formatNumber(leader?.votes ?? 0)}** ఓట్లు (${leader?.voteShare}%)\n- **సమీప ప్రత్యర్థి:** ${runnerUp?.nameTe ?? "—"} — ${formatNumber(runnerUp?.votes ?? 0)} ఓట్లు\n- **మెజారిటీ:** **+${formatNumber(margin)} ఓట్లు** · **పోలింగ్:** ${top.turnout}%${prevLineTe}`
-      : `**${top.titleEn}** (${top.subtitleEn}):\n\n- **Winner / Leader:** **${leader?.nameEn}** (${party?.shortEn}) — **${formatNumber(leader?.votes ?? 0)}** votes (${leader?.voteShare}%)\n- **Runner-up:** ${runnerUp?.nameEn ?? "—"} — ${formatNumber(runnerUp?.votes ?? 0)} votes\n- **Margin:** **+${formatNumber(margin)} votes** · **Turnout:** ${top.turnout}%${prevLineEn}`;
+      ? `**${top.titleTe}** (${top.subtitleTe}):\n\n- **విజేత / ఆధిక్యం:** **${leader?.nameTe}** (${party?.shortTe}) — **${formatNumber(leader?.votes ?? 0)}** ఓట్లు (${leader?.voteShare}%)\n- **సమీప ప్రత్యర్థి:** ${runnerUp?.nameTe ?? "—"} — ${formatNumber(runnerUp?.votes ?? 0)} ఓట్లు\n- **మెజారిటీ:** **+${formatNumber(margin)} ఓట్లు**${turnoutPartTe}${prevLineTe}`
+      : `**${top.titleEn}** (${top.subtitleEn}):\n\n- **Winner / Leader:** **${leader?.nameEn}** (${party?.shortEn}) — **${formatNumber(leader?.votes ?? 0)}** votes (${leader?.voteShare}%)\n- **Runner-up:** ${runnerUp?.nameEn ?? "—"} — ${formatNumber(runnerUp?.votes ?? 0)} votes\n- **Margin:** **+${formatNumber(margin)} votes**${turnoutPartEn}${prevLineEn}`;
 
     return {
       text,

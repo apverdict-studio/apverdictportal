@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Loader2, MapPin, Search, X } from "lucide-react";
+import { Check, ChevronRight, Copy, Loader2, MapPin, Search, Share2, X } from "lucide-react";
 import { PartyFlag } from "@/components/PartyFlag";
 import { RaceCard } from "@/components/RaceCard";
 import { PARTIES, formatNumber } from "@/lib/parties";
@@ -136,6 +136,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
   const [loadingVillages, setLoadingVillages] = useState(false);
   const [searchHits, setSearchHits] = useState<GpVillageRow[]>([]);
   const [searching, setSearching] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // Restore a shared selection (?d=&ac=&m=&v=) once on load.
   useEffect(() => {
@@ -266,18 +267,20 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
     setVillageQuery("");
   };
 
-  // Statewide declared total across all 26 districts for the active phase
+  // Statewide declared + unopposed total across all 26 districts for the active phase
   const stateTotals = useMemo(() => {
     let total = 0;
     let declared = 0;
+    let unopposed = 0;
     for (const d of tree) {
       const b = gpDistrictSummaries.byDistrict[d.slug]?.[phase];
       if (b) {
         total += b.total;
         declared += b.declared;
+        unopposed += b.unopposed;
       }
     }
-    return { total, declared };
+    return { total, declared, unopposed };
   }, [tree, gpDistrictSummaries, phase]);
 
   const phaseLabel = PHASES.find((p) => p.id === phase)!;
@@ -312,6 +315,22 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
           <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white">
             {te ? "జిల్లా → నియోజకవర్గం → మండలం → పంచాయతీ" : "District → Constituency → Mandal → Panchayat"}
           </h2>
+          {stateTotals.total > 0 && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                {te
+                  ? `వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)}`
+                  : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)}`}
+              </span>
+              {stateTotals.unopposed > 0 && (
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  {te
+                    ? `ఏకగ్రీవాలు: ${formatNumber(stateTotals.unopposed)}`
+                    : `Unopposed: ${formatNumber(stateTotals.unopposed)}`}
+                </span>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-1.5">
           {PHASES.map((p) => (
@@ -565,6 +584,53 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                 <div className="mt-1 text-xs text-slate-500">
                   {te ? "మద్దతు" : "Reported backing"}: {selectedGpVillage.rawParty}
                 </div>
+              )}
+            </div>
+
+            {/* 1-Tap Village WhatsApp Share & Copy Link */}
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  te
+                    ? `${selectedGpVillage.villageTe} (${mNode?.nameEn ?? selectedGpVillage.mandalSlug} మండలం, ${dNode?.nameTe ?? selectedGpVillage.districtSlug}) సర్పంచ్ ఫలితం 2026: ${
+                        selectedGpVillage.winnerTe || "ఫలితం వేచి ఉంది"
+                      }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortTe})` : ""}${
+                        selectedGpVillage.status === "unopposed" ? " · ఏకగ్రీవం" : ""
+                      }\nమీ ఊరి ఫలితం చూడండి: ${typeof window !== "undefined" ? window.location.href : "https://apverdictportal.vercel.app"}`
+                    : `${selectedGpVillage.villageEn} (${mNode?.nameEn ?? selectedGpVillage.mandalSlug} Mandal, ${dNode?.nameEn ?? selectedGpVillage.districtSlug}) Sarpanch Result 2026: ${
+                        selectedGpVillage.winnerTe || "Result awaited"
+                      }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortEn})` : ""}${
+                        selectedGpVillage.status === "unopposed" ? " · Unopposed" : ""
+                      }\nCheck your village result: ${typeof window !== "undefined" ? window.location.href : "https://apverdictportal.vercel.app"}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-500"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                <span>{te ? "WhatsApp లో షేర్ చేయండి" : "Share Village Result on WhatsApp"}</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof navigator !== "undefined" && navigator.clipboard) {
+                    navigator.clipboard.writeText(window.location.href).catch(() => {});
+                    setCopiedLink(true);
+                    setTimeout(() => setCopiedLink(false), 2000);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedLink ? (te ? "లింక్ కాపీ అయింది" : "Link Copied") : te ? "లింక్ కాపీ" : "Copy Link"}</span>
+              </button>
+              {mNode && (
+                <Link
+                  href={`/mandal/${mNode.id}`}
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-500/40 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900 transition hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300"
+                >
+                  {te ? `${mNode.nameEn} పూర్తి మండల పేజీ →` : `Full ${mNode.nameEn} Mandal Page →`}
+                </Link>
               )}
             </div>
           </div>

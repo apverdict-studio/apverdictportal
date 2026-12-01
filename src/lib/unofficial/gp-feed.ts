@@ -256,7 +256,7 @@ export async function getGpDistrictSummaries(): Promise<{
 }
 
 export interface GpAiMatch {
-  kind: "mandal" | "village";
+  kind: "district" | "mandal" | "village";
   text: string;
   data: Record<string, unknown>;
 }
@@ -295,6 +295,72 @@ export async function searchGpForAI(
   if (terms.length === 0 && rawClean.length < 2) return null;
   const searchStr = terms.length > 0 ? terms.join(" ") : rawClean;
   const searchSlug = searchStr.replace(/\s+/g, "-");
+  const isTe = lang === "te";
+
+  // 0. Check for a District-level Panchayat query FIRST (e.g. "అనంతపురం జిల్లా పంచాయతీ ఫలితాలు", "Guntur district sarpanch")
+  const mentionsDistrict = /district|జిల్లా/i.test(query);
+  let matchedDistrictSlug: string | null = null;
+  for (const [slug, names] of Object.entries(districtNames)) {
+    const en = names.en.toLowerCase();
+    const te = names.te.toLowerCase();
+    if (
+      rawClean.includes(en) ||
+      rawClean.includes(slug) ||
+      rawClean.includes(te) ||
+      (slug === "ananthapuramu" && (rawClean.includes("anantapur") || rawClean.includes("అనంతపురం"))) ||
+      (slug === "ysr-kadapa" && (rawClean.includes("kadapa") || rawClean.includes("కడప"))) ||
+      (slug === "nellore" && (rawClean.includes("nellore") || rawClean.includes("నెల్లూరు"))) ||
+      (slug === "konaseema" && (rawClean.includes("konaseema") || rawClean.includes("కోనసీమ")))
+    ) {
+      matchedDistrictSlug = slug;
+      break;
+    }
+  }
+
+  if (matchedDistrictSlug && (mentionsDistrict || searchStr === matchedDistrictSlug || searchStr === districtNames[matchedDistrictSlug]?.en.toLowerCase() || searchStr === districtNames[matchedDistrictSlug]?.te.toLowerCase())) {
+    const dPhases = feed.byDistrict[matchedDistrictSlug];
+    if (dPhases && dPhases[0].total > 0) {
+      const all = dPhases[0];
+      const dist = districtNames[matchedDistrictSlug];
+      const partySummary = Object.entries(all.byParty)
+        .filter(([, n]) => (n ?? 0) > 0)
+        .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+        .map(([p, n]) => `**${p}**: ${n}`)
+        .join(" · ");
+      const phaseLines = ([1, 2, 3] as const)
+        .filter((ph) => dPhases[ph].total > 0)
+        .map((ph) =>
+          isTe
+            ? `- **${ph}వ దశ:** ${dPhases[ph].declared}/${dPhases[ph].total} వెల్లడి${dPhases[ph].unopposed ? ` (ఏకగ్రీవాలు: ${dPhases[ph].unopposed})` : ""}`
+            : `- **Phase ${ph}:** ${dPhases[ph].declared}/${dPhases[ph].total} declared${dPhases[ph].unopposed ? ` (Unopposed: ${dPhases[ph].unopposed})` : ""}`
+        );
+
+      const text = isTe
+        ? `### ${dist.te} జిల్లా — 2026 గ్రామ పంచాయతీ సర్పంచ్ ఫలితాలు\n\n` +
+          `- **మొత్తం పంచాయతీలు:** ${all.total} | **ఫలితాలు వెల్లడి:** ${all.declared} (ఏకగ్రీవాలు: ${all.unopposed})\n` +
+          `- **పార్టీ మద్దతు లెక్క:** ${partySummary}\n\n` +
+          `**దశల వారీ వివరాలు:**\n${phaseLines.join("\n")}\n\n` +
+          `*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
+        : `### ${dist.en} District — 2026 Gram Panchayat Sarpanch Results\n\n` +
+          `- **Total Gram Panchayats:** ${all.total} | **Declared:** ${all.declared} (Unopposed: ${all.unopposed})\n` +
+          `- **Party-backed tally:** ${partySummary}\n\n` +
+          `**Phase-wise Breakdown:**\n${phaseLines.join("\n")}\n\n` +
+          `*Note: Unofficial media-reported party-backed figures (ETV Bharat · apelectionresults.com). SEC declaration is final.*`;
+
+      return {
+        kind: "district",
+        text,
+        data: {
+          district: dist.en,
+          totalGps: all.total,
+          declared: all.declared,
+          unopposed: all.unopposed,
+          byParty: all.byParty,
+          phases: { 1: dPhases[1], 2: dPhases[2], 3: dPhases[3] },
+        },
+      };
+    }
+  }
 
   // 1. Check for a Mandal match (e.g. "galiveedu", "ichapuram", "kuppam")
   const matchedMandalIds: string[] = [];
@@ -328,8 +394,6 @@ export async function searchGpForAI(
       if (villageHits.length >= 25) break;
     }
   }
-
-  const isTe = lang === "te";
 
   if (exactMandal) {
     const bucket = feed.byMandal[exactMandal]?.[0];

@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { formatNumber, PARTIES } from "@/lib/parties";
 import type { PartyCode } from "@/types/election";
 import { getDistrict, getMandal } from "@/lib/hierarchy";
+import { getGpFeed } from "@/lib/unofficial/gp-feed";
 import { Breadcrumb, PartyPill, UnofficialNote } from "@/components/HierarchyCards";
+import { PartyFlag } from "@/components/PartyFlag";
 
 export const revalidate = 300;
 
@@ -18,13 +20,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function MandalPage({ params }: { params: Promise<{ id: string }> }) {
-  const m = await getMandal((await params).id);
+  const { id } = await params;
+  const [m, gpFeed] = await Promise.all([getMandal(id), getGpFeed().catch(() => null)]);
   if (!m) notFound();
   const district = getDistrict(m.districtSlug);
   const zParty = m.zptc?.won ? (Object.keys(m.zptc.won)[0] as PartyCode) : null;
   const mptc = (m.mptc?.won ? (Object.entries(m.mptc.won) as Array<[PartyCode, number]>) : []).sort((a, b) => b[1] - a[1]);
   const mTotal = mptc.reduce((a, [, n]) => a + n, 0);
   const ac = m.constituencies[0];
+  const gpRows = (gpFeed?.rowsByMandal.get(m.id) ?? []).slice().sort((a, b) => a.villageEn.localeCompare(b.villageEn));
+  const gpBucket = gpFeed?.byMandal[m.id]?.[0] ?? null;
+  const gpParties = gpBucket
+    ? (Object.entries(gpBucket.byParty) as Array<[PartyCode, number]>).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+    : [];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -101,13 +109,91 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
         </section>
       </div>
 
-      <section className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-5 text-sm dark:border-slate-700 dark:bg-slate-900/40">
-        <h2 className="font-black text-slate-900 dark:text-white">Villages (Gram Panchayats) · గ్రామ పంచాయతీలు</h2>
-        <p className="mt-1 text-slate-600 dark:text-slate-300">
-          Village-level sarpanch results aren’t published by any source yet — sarpanch polls are held without party symbols
-          and only statewide totals per phase have been reported. Village results will appear here once they are available
-          (official SEC lists or results entered in the Counting Room).
-        </p>
+      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-black text-slate-900 dark:text-white">
+              Villages (Gram Panchayats · Sarpanch 2026) · గ్రామ పంచాయతీలు
+            </h2>
+            {gpBucket && (
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {formatNumber(gpBucket.declared)} / {formatNumber(gpBucket.total)} declared
+                {gpBucket.unopposed > 0 ? ` · ${formatNumber(gpBucket.unopposed)} unopposed (ఏకగ్రీవం)` : ""}
+              </p>
+            )}
+          </div>
+          {gpParties.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {gpParties.map(([p, n]) => (
+                <PartyPill key={p} party={p}>
+                  {PARTIES[p]?.shortEn ?? p} {formatNumber(n)}
+                </PartyPill>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {gpRows.length > 0 ? (
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+            <table className="w-full min-w-[560px] text-left text-sm">
+              <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                <tr>
+                  <th className="px-3 py-2.5">Panchayat / పంచాయతీ</th>
+                  <th className="px-3 py-2.5">Phase</th>
+                  <th className="px-3 py-2.5">Sarpanch Winner / విజేత</th>
+                  <th className="px-3 py-2.5">Backed by</th>
+                  <th className="px-3 py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {gpRows.map((v) => (
+                  <tr key={v.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
+                    <td className="px-3 py-2.5 font-bold text-slate-900 dark:text-white">
+                      <div>{v.villageTe}</div>
+                      {v.villageEn !== v.villageTe && (
+                        <div className="text-[11px] font-medium text-slate-500">{v.villageEn}</div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300">P{v.phase}</td>
+                    <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">
+                      {v.winnerTe || <span className="font-normal text-slate-400">Result awaited</span>}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {v.party ? (
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-black"
+                          style={{ background: PARTIES[v.party].softBg, color: PARTIES[v.party].tintText }}
+                        >
+                          <PartyFlag party={v.party} size="xs" />
+                          {PARTIES[v.party].shortEn}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs">
+                      {v.status === "unopposed" ? (
+                        <span className="rounded bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                          Unopposed · ఏకగ్రీవం
+                        </span>
+                      ) : v.status === "won" || v.status === "reported" ? (
+                        <span className="rounded bg-sky-100 px-2 py-0.5 font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+                          Won
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">Awaited</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+            Village-level Sarpanch results for this mandal are awaited.
+          </p>
+        )}
       </section>
     </div>
   );
