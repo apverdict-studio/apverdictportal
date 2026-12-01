@@ -85,9 +85,9 @@ export function SupportBanner() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C400] px-3.5 py-1 text-xs font-black text-slate-950 shadow-[0_2px_0_#b89b00] transition hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1 text-xs font-black text-white shadow-[0_2px_0_#047857] transition hover:-translate-y-0.5 hover:bg-emerald-400"
           >
-            <Heart className="h-3.5 w-3.5 fill-rose-600 text-rose-600" />
+            <Heart className="h-3.5 w-3.5 fill-white text-white" />
             <span>{isTe ? "మద్దతు ఇవ్వండి" : "Support APVerdict"}</span>
           </button>
 
