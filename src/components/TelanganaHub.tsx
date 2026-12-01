@@ -40,6 +40,7 @@ import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { PartyFlag } from "@/components/PartyFlag";
 import { PartySymbol } from "@/components/PartySymbol";
 import { TelanganaSarpanchExplorer } from "@/components/TelanganaSarpanchExplorer";
+import { TgUlbTable } from "@/components/TgUlbTable";
 import type { PartyCode } from "@/types/election";
 
 type TgTab = "panchayat" | "municipal" | "parishad" | "assembly" | "loksabha";
@@ -1120,6 +1121,8 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
             </div>
           </section>
         )}
+
+        {tab === "municipal" && municipalMode === "ulb2026" && <TgUlbTable />}
 
         {tab === "municipal" && municipalMode === "ghmc2020" && (
           <section className="rounded-3xl border border-line bg-surface p-6 shadow-sm">

@@ -8,6 +8,8 @@ import type { PartyCode } from "@/types/election";
 import { RaceCard } from "@/components/RaceCard";
 import { getConstituenciesForDistrict, getMandalsForDistrict } from "@/lib/hierarchy";
 import { ConstituencyCard, MandalCard, UnofficialNote } from "@/components/HierarchyCards";
+import { ZpChairCard } from "@/components/ZpChairsSection";
+import { ZP_CHAIRS_2026 } from "@/data/zp-chairs-2026.data";
 
 // ISR: Edge-cached for 60s across all 26 districts.
 export const revalidate = 60;
@@ -40,6 +42,8 @@ export default async function DistrictDetailPage({
     getMandalsForDistrict(district.slug),
   ]);
   const constituencies = getConstituenciesForDistrict(district.slug);
+  // Markapuram is a new Zilla Parishad; on our 26-district map its area is in Prakasam.
+  const zpRows = ZP_CHAIRS_2026.filter((r) => r.districtSlug === district.slug || (district.slug === "prakasam" && r.zp === "markapuram"));
   const latestBySlug = new Map(races.filter((r) => r.type === "assembly" && r.year === 2024).map((r) => [r.slug, r]));
   // Assembly results live on each constituency page; list everything else (Lok Sabha, 2026 local bodies) below.
   const otherRaces = races.filter((r) => r.type !== "assembly");
@@ -96,6 +100,21 @@ export default async function DistrictDetailPage({
           </div>
         </div>
       </div>
+
+      {/* Zilla Parishad chairperson (2026) for this district */}
+      {zpRows.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-lg font-extrabold text-ink">Zilla Parishad 2026 · జిల్లా పరిషత్</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {zpRows.map((r) => (
+              <ZpChairCard key={r.zp} row={r} compact />
+            ))}
+          </div>
+          <div className="mt-2">
+            <UnofficialNote text="Chairperson and vice-chairperson as reported from the State Election Commission's list (elected by ZPTC members)." />
+          </div>
+        </section>
+      )}
 
       {/* Step 1 of the drill-down: constituencies */}
       <section className="mt-8">

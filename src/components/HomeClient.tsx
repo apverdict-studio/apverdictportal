@@ -67,6 +67,11 @@ import {
 import { APDistrictMap } from "@/components/APDistrictMap";
 import { PartyFlag } from "@/components/PartyFlag";
 import { PartySymbol } from "@/components/PartySymbol";
+import { WARD_BODY_INDEX } from "@/data/ward-bodies.index";
+import { ZpChairsSection } from "@/components/ZpChairsSection";
+
+/** Urban bodies with a ward-by-ward page (/municipal/[slug]); slugs match the per-body summary slugs. */
+const AP_WARD_PAGES: ReadonlySet<string> = new Set(WARD_BODY_INDEX.filter((b) => b.state === "AP").map((b) => b.slug));
 
 interface Props {
   races: ElectionRace[];
@@ -173,6 +178,7 @@ export function HomeClient({
   const [activeTab, setActiveTab] = useState<ElectionType>("panchayat");
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [municipalSubTab, setMunicipalSubTab] = useState<"all" | MunicipalSubType>("all");
+  const [bodyKindFilter, setBodyKindFilter] = useState<"all" | "C" | "M" | "NP">("all");
   const [parishadSubTab, setParishadSubTab] = useState<"all" | ParishadSubType>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   const [mandalFilter, setMandalFilter] = useState<string>("all");
@@ -1372,6 +1378,7 @@ export function HomeClient({
                   type="button"
                   onClick={() => {
                     setMunicipalSubTab(sub.id);
+                    setBodyKindFilter("all");
                     setPartyFilter("all");
                   }}
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
@@ -2099,6 +2106,9 @@ export function HomeClient({
           </section>
         )}
 
+        {/* 2026 ZILLA PARISHAD CHAIRPERSONS (elected by ZPTC members) */}
+        {activeTab === "mptc_zptc" && selectedYear === 2026 && <ZpChairsSection districtFilter={districtFilter} />}
+
         {/* 2026 URBAN WARD RESULTS PER BODY (unofficial, published per body rather than ward-by-ward) */}
         {scopeWardSummaries && scopeWardSummaries.length > 0 && (
           <section className="mt-8 rounded-3xl border border-amber-500/40 bg-surface p-5 shadow-sm sm:p-6">
@@ -2143,6 +2153,36 @@ export function HomeClient({
                 {isTe ? "మూలం" : "Source"}
               </a>
             </div>
+            {activeTab === "municipal" && (
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { id: "all", en: "All bodies", te: "అన్నీ" },
+                    { id: "C", en: "Corporations", te: "కార్పొరేషన్లు" },
+                    { id: "M", en: "Municipalities", te: "మున్సిపాలిటీలు" },
+                    { id: "NP", en: "Nagar Panchayats", te: "నగర పంచాయతీలు" },
+                  ] as const
+                ).map((k) => {
+                  const n = k.id === "all" ? scopeWardSummaries.length : scopeWardSummaries.filter((w) => w.kind === k.id).length;
+                  if (k.id !== "all" && n === 0) return null;
+                  return (
+                    <button
+                      key={k.id}
+                      type="button"
+                      onClick={() => setBodyKindFilter(k.id)}
+                      className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                        bodyKindFilter === k.id ? "bg-accent text-accent-fg" : "border border-line bg-surface text-ink-muted hover:bg-surface-muted"
+                      }`}
+                    >
+                      {isTe ? k.te : k.en} <span className="font-mono-num opacity-80">{n}</span>
+                    </button>
+                  );
+                })}
+                <span className="text-[11px] font-semibold text-ink-muted">
+                  {isTe ? "సంస్థ పేరుపై నొక్కితే వార్డు ఫలితాలు" : "Tap a body for its seats, Mayor/Chair and wards"}
+                </span>
+              </div>
+            )}
             <div className="max-h-[28rem] overflow-auto rounded-xl border border-line">
               <table className="w-full text-left text-xs">
                 <thead className="sticky top-0 bg-surface-strong text-[11px] font-bold uppercase text-slate-500">
@@ -2174,6 +2214,7 @@ export function HomeClient({
                 <tbody className="divide-y divide-line">
                   {scopeWardSummaries
                     .filter((w) => districtFilter === "all" || w.districtSlug === districtFilter)
+                    .filter((w) => activeTab !== "municipal" || bodyKindFilter === "all" || w.kind === bodyKindFilter)
                     .map((w) => {
                       const dist = districts.find((d) => d.slug === w.districtSlug);
                       const top = w.won
@@ -2182,7 +2223,13 @@ export function HomeClient({
                       return (
                         <tr key={w.slug}>
                           <td className="px-3 py-2 font-bold text-ink">
-                            {w.nameEn}
+                            {w.level === "urban" ? (
+                              <Link href={`/municipal/${w.slug}`} className="hover:text-accent-text hover:underline">
+                                {w.nameEn}
+                              </Link>
+                            ) : (
+                              w.nameEn
+                            )}
                             <span className="ml-1 text-[10px] font-semibold text-slate-400">
                               {w.level === "zptc"
                                 ? "ZPTC"
@@ -2200,6 +2247,14 @@ export function HomeClient({
                             </span>
                             {w.winnerName && (
                               <div className="text-[10px] font-semibold text-ink-muted">{w.winnerName}</div>
+                            )}
+                            {AP_WARD_PAGES.has(w.slug) && (
+                              <Link
+                                href={`/municipal/${w.slug}`}
+                                className="ml-2 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent-text hover:bg-accent hover:text-accent-fg"
+                              >
+                                {isTe ? "వార్డుల వారీ →" : "Ward-wise →"}
+                              </Link>
                             )}
                           </td>
                           <td className="px-3 py-2 text-ink-muted">

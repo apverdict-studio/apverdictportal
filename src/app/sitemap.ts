@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getAllDistricts, getWardSummaries } from "@/lib/db";
 import { CONSTITUENCIES } from "@/lib/hierarchy";
+import { ULB_WARDS } from "@/data/municipal-2026.real";
+import { TG_ULB_2026 } from "@/data/tg-ulb-2026.data";
+import { WARD_BODY_INDEX } from "@/data/ward-bodies.index";
+import { apBodySlug, tgBodySlug } from "@/lib/body-slug";
 
 export const revalidate = 3600;
 
@@ -47,5 +51,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...districtRoutes, ...constituencyRoutes, ...mandalRoutes];
+  const withWards = new Set(WARD_BODY_INDEX.map((b) => b.slug));
+  const bodySlugs = [...ULB_WARDS.map((r) => apBodySlug(r[1], r[2])), ...TG_ULB_2026.map((r) => tgBodySlug(r[0], r[1]))];
+  const wardRoutes: MetadataRoute.Sitemap = bodySlugs.map((slug) => ({
+    url: `${base}/municipal/${slug}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: withWards.has(slug) ? 0.7 : 0.5,
+  }));
+
+  return [...staticRoutes, ...districtRoutes, ...constituencyRoutes, ...mandalRoutes, ...wardRoutes];
 }
