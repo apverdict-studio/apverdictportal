@@ -28,6 +28,7 @@ import {
 } from "@/data/historical-elections";
 import { isSampleMode, LOCAL_BODY_TYPES } from "@/lib/data-mode";
 import { buildGeneralElectionRaces } from "@/data/general-elections";
+import { getUnofficialFeed } from "@/lib/unofficial/feed";
 import {
   attachDerivedPanchayatTallies,
   deriveTally,
@@ -55,17 +56,26 @@ const SAMPLE_DISTRICTS = attachDistrictPanchayatTallies(AP_DISTRICTS);
  * The older hand-written Assembly/Lok Sabha cards are dropped: their turnout/electorate figures
  * were unsourced.
  */
-const ALL_SEED_RACES: ElectionRace[] = [
-  ...buildGeneralElectionRaces(AP_DISTRICTS),
+const REAL_SEED_RACES: ElectionRace[] = buildGeneralElectionRaces(AP_DISTRICTS);
+const SAMPLE_SEED_RACES: ElectionRace[] = [
   ...INITIAL_RACES.filter((r) => r.type === "panchayat"),
   ...buildMunicipal2026Races(SAMPLE_DISTRICTS),
   ...buildParishad2026Races(SAMPLE_DISTRICTS),
   ...buildAllDistrictPanchayatRaces(SAMPLE_DISTRICTS),
   ...HISTORICAL_RACES.filter((r) => LOCAL_BODY_TYPES.has(r.type)),
-].map((r) => ({
-  ...r,
-  isSampleData: LOCAL_BODY_TYPES.has(r.type) ? true : Boolean(r.isSampleData),
-}));
+].map((r) => ({ ...r, isSampleData: true }));
+const ALL_SEED_RACES: ElectionRace[] = [...REAL_SEED_RACES, ...SAMPLE_SEED_RACES];
+
+/** Real 2026 per-body results (urban wards, ZPTC, MPTC) — unofficial, refreshed daily. */
+export async function getWardSummaries() {
+  return (await getUnofficialFeed()).summaries;
+}
+
+/** Status of the unofficial sources (live vs snapshot, last refresh) for display. */
+export async function getUnofficialStatus() {
+  const f = await getUnofficialFeed();
+  return { refreshedAt: f.refreshedAt, sources: f.sources };
+}
 
 export const RACES_CACHE_TAG = "races";
 
@@ -214,7 +224,9 @@ function mapSupabaseRow(row: any): ElectionRace {
 }
 
 async function fetchAllRacesUncached(): Promise<ElectionRace[]> {
-  let races: ElectionRace[] = ALL_SEED_RACES.map(normalizeRace);
+  // 2026 Mayor / Chairperson results — real but UNOFFICIAL (source kind "media"), refreshed daily.
+  const feed = await getUnofficialFeed().catch(() => null);
+  let races: ElectionRace[] = [...ALL_SEED_RACES, ...(feed?.mayorRaces ?? [])].map(normalizeRace);
 
   const sb = getSupabaseReadClient();
   if (sb) {

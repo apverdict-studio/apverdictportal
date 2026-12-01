@@ -14,9 +14,9 @@ export const PARISHAD_SUB_TALLIES: Record<"all" | ParishadSubType, StatewideTall
     titleTe: "ఏపీ జెడ్పీటీసీ · ఎంపీటీసీ ఫలితాలు 2026",
     subtitleEn: "659 ZPTC & 9,829 MPTC seats across all 26 districts · Counting 7 Nov 2026",
     subtitleTe: "26 జిల్లాలలో 659 జెడ్పీటీసీ & 9,829 ఎంపీటీసీ స్థానాలు · 2026",
-    totalSeats: 659,
+    totalSeats: 10480,
     declaredSeats: 659,
-    majorityMark: 330,
+    majorityMark: 5241,
     turnoutPct: 78.6,
     standings: [
       { party: "TDP", won: 446, leading: 0, voteShare: 47.4, prevSeats: 6 },
@@ -52,9 +52,9 @@ export const PARISHAD_SUB_TALLIES: Record<"all" | ParishadSubType, StatewideTall
     titleTe: "ఏపీ ఎంపీటీసీ (మండల పరిషత్) ఫలితాలు 2026",
     subtitleEn: "All 9,829 MPTC Segments across 663 Mandals in Andhra Pradesh",
     subtitleTe: "663 మండలాలలోని మొత్తం 9,829 ఎంపీటీసీ స్థానాలు 2026",
-    totalSeats: 9829,
+    totalSeats: 9821,
     declaredSeats: 9829,
-    majorityMark: 4915,
+    majorityMark: 4911,
     turnoutPct: 78.9,
     standings: [
       { party: "TDP", won: 6340, leading: 0, voteShare: 47.1, prevSeats: 840 },

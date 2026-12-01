@@ -38,7 +38,7 @@ export function SourceBadge({
     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
     : "border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-300";
   const Icon = official ? BadgeCheck : Newspaper;
-  const prefix = official ? (isTe ? "అధికారిక" : "Official") : isTe ? "మీడియా నివేదిక" : "Media report";
+  const prefix = official ? (isTe ? "అధికారిక" : "Official") : isTe ? "అనధికారికం" : "Unofficial";
   const content = (
     <>
       <Icon className={`${icon} shrink-0`} />
@@ -54,8 +54,8 @@ export function SourceBadge({
       ? "అధికారికంగా ప్రకటించిన ఫలితం — మొత్తాలలో లెక్కించబడుతుంది"
       : "Officially declared — counted in totals"
     : isTe
-      ? "మీడియా నివేదిక — అధికారిక ప్రకటన వచ్చే వరకు మొత్తాలలో లెక్కించబడదు"
-      : "Media report — not counted in totals until officially declared";
+      ? "అనధికారికం (వార్తా నివేదికలు) — SEC ధృవీకరించలేదు; అధికారిక మొత్తాలలో కలపబడదు"
+      : "Unofficial (news reports) — not SEC-certified; never mixed into official totals";
 
   return src.url ? (
     <a href={src.url} target="_blank" rel="noopener noreferrer nofollow" className={`${base} hover:underline`} title={title}>

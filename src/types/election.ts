@@ -164,6 +164,8 @@ export interface StatewideTally {
   unsourcedCount?: number;
   /** Bodies / seats whose poll is deferred. */
   deferredCount?: number;
+  /** Built from media-reported (unofficial) figures — must be shown with a clear "Unofficial" label. */
+  isUnofficial?: boolean;
   standings: Array<{
     party: PartyCode;
     won: number;
@@ -171,6 +173,26 @@ export interface StatewideTally {
     voteShare: number;
     prevSeats: number;
   }>;
+}
+
+/**
+ * Per-body result where only body-level totals are published:
+ *  - level "urban": one urban local body (wards = ward seats)
+ *  - level "mptc":  one mandal's MPTC seats (wards = seats declared)
+ *  - level "zptc":  one mandal's single ZPTC seat (wards = 1, winnerName set)
+ */
+export interface WardSummary {
+  slug: string;
+  level: "urban" | "zptc" | "mptc";
+  urbanPhase?: 1 | 2;
+  kind?: "C" | "M" | "NP";
+  nameEn: string;
+  districtSlug: string;
+  wards: number;
+  /** Party-wise seats won; null = results for this body not reported yet. */
+  won: Partial<Record<PartyCode, number>> | null;
+  winnerName?: string;
+  source: ResultSource;
 }
 
 /** Server-prepared tally set for the home page (see lib/db.ts getTallyBook). */

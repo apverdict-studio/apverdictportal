@@ -11,6 +11,8 @@ interface Props {
 }
 
 export function HemicycleChart({ tally, combineAlliance }: Props) {
+  // Local bodies are thousands of separate polls — there is no statewide "majority".
+  const hasMajority = tally.type === "assembly" || tally.type === "loksabha";
   const { lang } = usePortal();
   const isTe = lang === "te";
 
@@ -115,8 +117,8 @@ export function HemicycleChart({ tally, combineAlliance }: Props) {
           role="img"
           aria-label={isTe ? tally.titleTe : tally.titleEn}
         >
-          {/* Majority line at 50% (vertical center dashed) */}
-          <line
+          {/* Majority line at 50% — only meaningful for a legislature (Assembly / Lok Sabha) */}
+          {hasMajority && <line
             x1="140"
             y1="8"
             x2="140"
@@ -125,7 +127,7 @@ export function HemicycleChart({ tally, combineAlliance }: Props) {
             strokeDasharray="3 3"
             className="text-slate-300 dark:text-slate-700"
             strokeWidth="1.2"
-          />
+          />}
           {dots.map((d, i) => (
             <circle
               key={i}
@@ -141,7 +143,11 @@ export function HemicycleChart({ tally, combineAlliance }: Props) {
         {/* Center Summary */}
         <div className="pointer-events-none absolute inset-x-0 bottom-1 flex flex-col items-center text-center">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {isTe ? "మెజారిటీ మార్క్" : "Majority"} · {formatNumber(tally.majorityMark)}
+            {hasMajority
+              ? `${isTe ? "మెజారిటీ మార్క్" : "Majority"} · ${formatNumber(tally.majorityMark)}`
+              : isTe
+                ? "ఫలితాలు వెల్లడి"
+                : "Results declared"}
           </span>
           <span className="font-mono-num text-2xl font-black text-slate-900 dark:text-white">
             {formatNumber(tally.declaredSeats)}

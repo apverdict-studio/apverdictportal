@@ -5,6 +5,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyAdminPin, verifySameOrigin } from "@/lib/security";
 import { parseRaceCsv } from "@/lib/csv-races";
 import { describeZodError, raceSchema } from "@/lib/race-schema";
+import { UNOFFICIAL_FEED_TAG } from "@/lib/unofficial/feed";
 import type { ElectionRace } from "@/types/election";
 
 export const dynamic = "force-dynamic";
@@ -138,12 +139,13 @@ export async function POST(req: NextRequest) {
     const sourceUrl = String(body.url || process.env.LIVE_SHEET_CSV_URL || "").trim();
     if (!sourceUrl) {
       revalidateTag("live-web-updates");
+      revalidateTag(UNOFFICIAL_FEED_TAG); // re-pull unofficial sources (Wikipedia, apelectionresults.com)
       revalidateTag(RACES_CACHE_TAG);
       revalidatePath("/");
       return NextResponse.json({
         ok: true,
         count: 0,
-        message: "Live news feed and page caches refreshed!",
+        message: "Refreshed: live news, unofficial results (Wikipedia + apelectionresults.com) and page caches. New figures appear within a minute.",
       });
     }
 

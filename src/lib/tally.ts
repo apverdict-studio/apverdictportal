@@ -12,7 +12,11 @@ import type {
   ElectionRace,
   PartyCode,
   StatewideTally,
+  WardSummary,
 } from "@/types/election";
+
+/** "official" counts SEC / RO / ECI results; "unofficial" counts media-reported results only. */
+export type TallyMode = "official" | "unofficial";
 
 const PARTY_ORDER: PartyCode[] = ["TDP", "YSRCP", "JSP", "BJP", "INC", "CPM", "IND", "OTH"];
 
@@ -29,7 +33,8 @@ export function isInProgressStatus(status: ElectionRace["status"]): boolean {
  * figures (SEC / Returning Officer / ECI). Media reports and results without a recorded source
  * are still shown on their own cards, but never added up. Demo records count only in sample mode.
  */
-export function isCountable(race: ElectionRace): boolean {
+export function isCountable(race: ElectionRace, mode: TallyMode = "official"): boolean {
+  if (mode === "unofficial") return race.source?.kind === "media";
   return race.source?.kind === "official" || Boolean(race.isSampleData);
 }
 
@@ -46,7 +51,11 @@ export function raceLeader(race: ElectionRace): CandidateResult | null {
  * total seats and majority mark. Standings, declared count, vote share and
  * turnout all come from the races passed in.
  */
-export function deriveTally(template: StatewideTally, races: ElectionRace[]): StatewideTally {
+export function deriveTally(
+  template: StatewideTally,
+  races: ElectionRace[],
+  mode: TallyMode = "official"
+): StatewideTally {
   const won: Partial<Record<PartyCode, number>> = {};
   const leading: Partial<Record<PartyCode, number>> = {};
   const votes: Partial<Record<PartyCode, number>> = {};
@@ -65,9 +74,9 @@ export function deriveTally(template: StatewideTally, races: ElectionRace[]): St
       continue;
     }
     if (r.status === "upcoming") continue;
-    if (!isCountable(r)) {
+    if (!isCountable(r, mode)) {
       if (r.source?.kind === "media") mediaReported += 1;
-      else unsourced += 1;
+      else if (!r.source) unsourced += 1;
       continue;
     }
     counted += 1;
@@ -110,10 +119,69 @@ export function deriveTally(template: StatewideTally, races: ElectionRace[]): St
     standings,
     hasBaseline: false,
     recordedCount: counted,
-    mediaReportedCount: mediaReported,
+    mediaReportedCount: mode === "official" ? mediaReported : 0,
     unsourcedCount: unsourced,
     deferredCount: deferred,
+    isUnofficial: mode === "unofficial",
   };
+}
+
+/** Tally from per-body ward summaries (unofficial, media-compiled). totalSeats = all wards, incl. pending bodies. */
+export function deriveTallyFromSummaries(
+  template: StatewideTally,
+  summaries: WardSummary[],
+  opts: { useTemplateTotal?: boolean } = {}
+): StatewideTally {
+  const won: Partial<Record<PartyCode, number>> = {};
+  let declared = 0;
+  let total = 0;
+  let reportedBodies = 0;
+  for (const s of summaries) {
+    total += s.wards;
+    if (!s.won) continue;
+    reportedBodies += 1;
+    for (const [p, n] of Object.entries(s.won) as Array<[PartyCode, number]>) {
+      won[p] = (won[p] ?? 0) + n;
+      declared += n;
+    }
+  }
+  const standings = PARTY_ORDER.map((party) => ({ party, won: won[party] ?? 0, leading: 0, voteShare: 0, prevSeats: 0 }))
+    .filter((s) => s.won > 0)
+    .sort((a, b) => b.won - a.won);
+  // Urban: total = wards of all listed bodies (incl. pending). Parishad: MPTC sources list only
+  // declared seats, so use the known statewide seat total from the template instead.
+  const totalSeats = opts.useTemplateTotal ? Math.max(template.totalSeats, declared) : total || template.totalSeats;
+  return {
+    ...template,
+    totalSeats,
+    majorityMark: Math.floor(totalSeats / 2) + 1,
+    declaredSeats: declared,
+    turnoutPct: 0,
+    standings,
+    hasBaseline: false,
+    recordedCount: reportedBodies,
+    mediaReportedCount: 0,
+    unsourcedCount: 0,
+    deferredCount: 0,
+    isUnofficial: true,
+  };
+}
+
+export function districtLeadsFromSummaries(districts: DistrictInfo[], summaries: WardSummary[]): DistrictLeadMap {
+  const map: DistrictLeadMap = {};
+  for (const d of districts) map[d.slug] = { counted: 0, final: 0, total: 0, counts: {} };
+  for (const s of summaries) {
+    const e = map[s.districtSlug];
+    if (!e) continue;
+    e.total += s.wards;
+    if (!s.won) continue;
+    for (const [p, n] of Object.entries(s.won) as Array<[PartyCode, number]>) {
+      e.counts[p] = (e.counts[p] ?? 0) + n;
+      e.counted += n;
+      e.final += n;
+    }
+  }
+  return map;
 }
 
 /** Per-district party counts used by the map, region chart and district grid. */
@@ -156,7 +224,8 @@ export function topParty(lead: DistrictLead | undefined): PartyCode | null {
 export function districtLeadsFromRaces(
   districts: DistrictInfo[],
   races: ElectionRace[],
-  totalFor: (d: DistrictInfo) => number = () => 0
+  totalFor: (d: DistrictInfo) => number = () => 0,
+  mode: TallyMode = "official"
 ): DistrictLeadMap {
   const map: DistrictLeadMap = {};
   for (const d of districts) {
@@ -164,7 +233,7 @@ export function districtLeadsFromRaces(
   }
   for (const r of races) {
     if (!(isFinalStatus(r.status) || isInProgressStatus(r.status))) continue;
-    if (!isCountable(r)) continue;
+    if (!isCountable(r, mode)) continue;
     const entry = map[r.districtSlug];
     if (!entry) continue;
     const leader = raceLeader(r);

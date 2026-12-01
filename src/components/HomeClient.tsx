@@ -26,7 +26,9 @@ import {
 } from "@/lib/parties";
 import {
   deriveTally,
+  deriveTallyFromSummaries,
   districtLeadsFromPanchayatSeed,
+  districtLeadsFromSummaries,
   districtLeadsFromRaces,
   districtLeadsFromSeats2024,
   isCountable,
@@ -45,6 +47,7 @@ import type {
   PartyCode,
   StatewideTally,
   TallyBook,
+  WardSummary,
 } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
 import { BreakingTicker } from "@/components/BreakingTicker";
@@ -62,6 +65,12 @@ interface Props {
   races: ElectionRace[];
   tallies: Record<ElectionType, StatewideTally>;
   tallyBook: TallyBook;
+  /** 2026 per-body results: urban wards, ZPTC, MPTC (unofficial, refreshed daily) */
+  wardSummaries: WardSummary[];
+  unofficialStatus: {
+    refreshedAt: string;
+    sources: Array<{ name: string; url: string; ok: boolean; mode: "live" | "snapshot"; upstreamUpdated?: string | null }>;
+  };
   districts: DistrictInfo[];
   bulletins: Array<{
     id: string;
@@ -107,6 +116,7 @@ const ELECTION_TAB_GROUPS: Array<{
 
 const PARTY_FILTER_LIST: PartyCode[] = ["TDP", "YSRCP", "JSP", "BJP", "IND"];
 
+
 const QUICK_SEARCH_CHIPS = [
   { en: "Undavalli", te: "ఉండవల్లి", q: "Undavalli" },
   { en: "Mangalagiri", te: "మంగళగిరి", q: "Mangalagiri" },
@@ -122,6 +132,8 @@ export function HomeClient({
   races: initialRaces,
   tallies,
   tallyBook,
+  wardSummaries,
+  unofficialStatus,
   districts,
   bulletins,
   liveWebUpdates: initialWebUpdates,
@@ -259,6 +271,39 @@ export function HomeClient({
     [races, activeTab, selectedYear, municipalSubTab, parishadSubTab, phaseFilter]
   );
 
+  // Ward results for municipal 2026 (published per body): Corporators = corporations, Ward members = the rest.
+  const scopeWardSummaries = useMemo((): WardSummary[] | null => {
+    if (selectedYear !== 2026) return null;
+    if (activeTab === "mptc_zptc") {
+      if (parishadSubTab === "zptc") return wardSummaries.filter((w) => w.level === "zptc");
+      if (parishadSubTab === "mptc") return wardSummaries.filter((w) => w.level === "mptc");
+      return wardSummaries.filter((w) => w.level === "zptc" || w.level === "mptc");
+    }
+    if (activeTab !== "municipal" || municipalSubTab === "mayor") return null;
+    const urban = wardSummaries.filter((w) => w.level === "urban");
+    if (municipalSubTab === "corporator") return urban.filter((w) => w.kind === "C");
+    if (municipalSubTab === "ward") return urban.filter((w) => w.kind !== "C");
+    return urban;
+  }, [activeTab, selectedYear, municipalSubTab, parishadSubTab, wardSummaries]);
+
+  // Real body / ward counts for the 2026 urban polls (both phases), from the per-body results.
+  const urbanCounts = useMemo(() => {
+    const urban = wardSummaries.filter((w) => w.level === "urban");
+    const c = { bodies: urban.length, corps: 0, munis: 0, nps: 0, wards: 0, corpWards: 0, otherWards: 0 };
+    for (const w of urban) {
+      c.wards += w.wards;
+      if (w.kind === "C") {
+        c.corps += 1;
+        c.corpWards += w.wards;
+      } else {
+        c.otherWards += w.wards;
+        if (w.kind === "M") c.munis += 1;
+        else c.nps += 1;
+      }
+    }
+    return c;
+  }, [wardSummaries]);
+
   const activeTally: StatewideTally = useMemo(() => {
     const histKey = `${activeTab}:${selectedYear}`;
     let base: StatewideTally | undefined = tallyBook.historical[histKey];
@@ -268,9 +313,16 @@ export function HomeClient({
       else if (activeTab === "mptc_zptc") base = tallyBook.parishadSubs[parishadSubTab];
       else base = tallies[activeTab];
     }
-    // Live local-body tallies are always recomputed from the latest recorded races.
-    return base.deriveFromRaces ? deriveTally(base, scopeRaces) : base;
-  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces]);
+    if (!base.deriveFromRaces) return base;
+    // Live local-body tallies are always recomputed from the latest recorded results.
+    // Official results win; if none exist yet, fall back to a clearly labelled UNOFFICIAL tally.
+    const official = deriveTally(base, scopeRaces, "official");
+    if ((official.recordedCount ?? 0) > 0) return official;
+    const unofficial = scopeWardSummaries
+      ? deriveTallyFromSummaries(base, scopeWardSummaries, { useTemplateTotal: activeTab === "mptc_zptc" })
+      : deriveTally(base, scopeRaces, "unofficial");
+    return (unofficial.recordedCount ?? 0) > 0 ? unofficial : official;
+  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces, scopeWardSummaries]);
 
   // Per-district party lead for map / region chart / district grid — with an explicit basis label.
   const { districtLeads, leadBasis } = useMemo((): {
@@ -292,21 +344,38 @@ export function HomeClient({
         leadBasis: { en: "SAMPLE DATA — not real results", te: "నమూనా డేటా — నిజమైన ఫలితాలు కావు" },
       };
     }
+    if (activeTally.isUnofficial && scopeWardSummaries) {
+      const wards = activeTally.declaredSeats;
+      return {
+        districtLeads: districtLeadsFromSummaries(districts, scopeWardSummaries),
+        leadBasis: {
+          en: `UNOFFICIAL — ${formatNumber(wards)} ward results compiled from news reports (not SEC-certified)`,
+          te: `అనధికారికం — వార్తా నివేదికల ఆధారంగా ${formatNumber(wards)} వార్డు ఫలితాలు (SEC ధృవీకరణ కాదు)`,
+        },
+      };
+    }
+    const mode = activeTally.isUnofficial ? "unofficial" : "official";
     const recorded = scopeRaces.filter(
-      (r) => isCountable(r) && (isFinalStatus(r.status) || r.status === "leading" || r.status === "counting")
+      (r) => isCountable(r, mode) && (isFinalStatus(r.status) || r.status === "leading" || r.status === "counting")
     ).length;
     return {
       districtLeads: districtLeadsFromRaces(
         districts,
         scopeRaces,
-        activeTab === "panchayat" ? (d) => d.panchayats : () => 0
+        activeTab === "panchayat" ? (d) => d.panchayats : () => 0,
+        mode
       ),
-      leadBasis: {
-        en: `Based on ${formatNumber(recorded)} officially declared ${selectedYear} result${recorded === 1 ? "" : "s"}`,
-        te: `అధికారికంగా ప్రకటించిన ${formatNumber(recorded)} ${selectedYear} ఫలితాల ఆధారంగా`,
-      },
+      leadBasis: activeTally.isUnofficial
+        ? {
+            en: `UNOFFICIAL — ${formatNumber(recorded)} ${selectedYear} results compiled from news reports (not SEC-certified)`,
+            te: `అనధికారికం — వార్తా నివేదికల ఆధారంగా ${formatNumber(recorded)} ${selectedYear} ఫలితాలు (SEC ధృవీకరణ కాదు)`,
+          }
+        : {
+            en: `Based on ${formatNumber(recorded)} officially declared ${selectedYear} result${recorded === 1 ? "" : "s"}`,
+            te: `అధికారికంగా ప్రకటించిన ${formatNumber(recorded)} ${selectedYear} ఫలితాల ఆధారంగా`,
+          },
     };
-  }, [activeTab, selectedYear, districts, scopeRaces, sampleMode]);
+  }, [activeTab, selectedYear, districts, scopeRaces, sampleMode, activeTally, scopeWardSummaries]);
 
   // Declared / in-progress counts per panchayat phase, from recorded races.
   const phaseProgress = useMemo(() => {
@@ -900,37 +969,37 @@ export function HomeClient({
                 id: "all" as const,
                 titleTe: "అన్ని విభాగాలు (2026)",
                 titleEn: "All Urban Polls (2026)",
-                subTe: "100 పట్టణ సంస్థలు",
-                subEn: "100 Urban Bodies",
-                badgeTe: "మేయర్ + వార్డులు",
-                badgeEn: "Overview",
+                subTe: `${formatNumber(urbanCounts.bodies)} పట్టణ సంస్థలు`,
+                subEn: `${formatNumber(urbanCounts.bodies)} Urban Bodies`,
+                badgeTe: `${formatNumber(urbanCounts.wards)} వార్డులు`,
+                badgeEn: `${formatNumber(urbanCounts.wards)} Wards`,
               },
               {
                 id: "mayor" as const,
                 titleTe: "మేయర్ · ఛైర్‌పర్సన్",
                 titleEn: "Mayor & Chairperson",
-                subTe: "13 కార్పొరేషన్లు + 87 మున్సిపల్",
-                subEn: "13 Corps + 87 Municipalities",
-                badgeTe: "100 స్థానాలు",
-                badgeEn: "100 Posts",
+                subTe: `${urbanCounts.corps} కార్పొరేషన్లు + ${urbanCounts.munis} మున్సిపాలిటీలు + ${urbanCounts.nps} నగర పంచాయతీలు`,
+                subEn: `${urbanCounts.corps} Corps + ${urbanCounts.munis} Municipalities + ${urbanCounts.nps} NPs`,
+                badgeTe: `${formatNumber(urbanCounts.bodies)} స్థానాలు`,
+                badgeEn: `${formatNumber(urbanCounts.bodies)} Posts`,
               },
               {
                 id: "corporator" as const,
                 titleTe: "కార్పొరేటర్లు (డివిజన్లు)",
                 titleEn: "Corporators (Divisions)",
-                subTe: "13 కార్పొరేషన్ల డివిజన్లు",
-                subEn: "Municipal Corp Divisions",
-                badgeTe: "734 డివిజన్లు",
-                badgeEn: "734 Divisions",
+                subTe: `${urbanCounts.corps} కార్పొరేషన్ల డివిజన్లు`,
+                subEn: `${urbanCounts.corps} Municipal Corporations`,
+                badgeTe: `${formatNumber(urbanCounts.corpWards)} డివిజన్లు`,
+                badgeEn: `${formatNumber(urbanCounts.corpWards)} Divisions`,
               },
               {
                 id: "ward" as const,
                 titleTe: "వార్డు సభ్యులు",
                 titleEn: "Ward Members",
                 subTe: "మున్సిపాలిటీలు & నగర పంచాయతీలు",
-                subEn: "Municipal & Nagar Wards",
-                badgeTe: "3,208 వార్డులు",
-                badgeEn: "3,208 Wards",
+                subEn: "Municipalities & Nagar Panchayats",
+                badgeTe: `${formatNumber(urbanCounts.otherWards)} వార్డులు`,
+                badgeEn: `${formatNumber(urbanCounts.otherWards)} Wards`,
               },
             ].map((sub) => {
               const active = municipalSubTab === sub.id;
@@ -1041,6 +1110,48 @@ export function HomeClient({
           </div>
         )}
 
+        {activeTally.isUnofficial && (
+          <div
+            role="note"
+            className="mt-6 rounded-2xl border-2 border-amber-500/60 bg-amber-50 px-5 py-3.5 text-xs font-semibold text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <div className="text-sm font-black">
+              {isTe
+                ? "అనధికారిక ఫలితాలు — రాష్ట్ర ఎన్నికల సంఘం (SEC) ధృవీకరించలేదు"
+                : "UNOFFICIAL RESULTS — not certified by the State Election Commission"}
+            </div>
+            <p className="mt-1 leading-relaxed">
+              {isTe
+                ? "ఈ సంఖ్యలు వార్తా నివేదికల (ది హిందూ, ఈనాడు, డెక్కన్ క్రానికల్ మొదలైనవి) నుండి వికీపీడియాలో సంకలనం చేయబడ్డాయి. వేర్వేరు మూలాల మధ్య స్వల్ప తేడాలు ఉన్నాయి. SEC అధికారిక పత్రాలు అందిన వెంటనే వాటితో భర్తీ చేస్తాము."
+                : "These figures are compiled from news reports (via Wikipedia and apelectionresults.com / ETV Bharat). Sources differ slightly from each other. They will be replaced with official SEC figures as soon as those are available."}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+              <span className="font-bold">
+                {isTe ? "చివరి నవీకరణ:" : "Last refreshed:"}{" "}
+                {new Date(unofficialStatus.refreshedAt).toLocaleString(isTe ? "te-IN" : "en-IN", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                  timeZone: "Asia/Kolkata",
+                })}{" "}
+                IST
+              </span>
+              {unofficialStatus.sources.map((src) => (
+                <a
+                  key={src.name}
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="underline"
+                  title={src.mode === "snapshot" ? "Live fetch failed — showing last saved copy" : "Fetched live"}
+                >
+                  {src.name}
+                  {src.mode === "snapshot" ? (isTe ? " (సేవ్ చేసిన కాపీ)" : " (saved copy)") : ""}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* STATEWIDE SCOREBOARD + HEMICYCLE */}
         <section className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Left: Hemicycle Visualization */}
@@ -1050,6 +1161,10 @@ export function HomeClient({
                 {activeTally.isSample ? (
                   <span className="rounded bg-rose-600 px-1.5 py-0.5 text-white">
                     {isTe ? "నమూనా డేటా — నిజం కాదు" : "Sample data — not real results"}
+                  </span>
+                ) : activeTally.isUnofficial ? (
+                  <span className="rounded bg-amber-500 px-1.5 py-0.5 text-slate-950">
+                    {isTe ? "అనధికారిక లెక్క · వార్తా నివేదికలు" : "Unofficial tally · news reports"}
                   </span>
                 ) : activeTally.isLivePreview ? (
                   <>
@@ -1075,10 +1190,48 @@ export function HomeClient({
               </p>
 
               <div className="mt-6">
-                <HemicycleChart
-                  tally={activeTally}
-                  combineAlliance={combineAlliance}
-                />
+                {activeTally.deriveFromRaces && activeTally.standings.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 px-5 py-8 text-center dark:border-slate-700 dark:bg-slate-900/50">
+                    <div className="text-sm font-black text-slate-900 dark:text-white">
+                      {isTe ? "అధికారిక ఫలితాలు ఇంకా ఇక్కడ నమోదు కాలేదు" : "Official results not yet added here"}
+                    </div>
+                    <p className="mx-auto mt-1.5 max-w-sm text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
+                      {isTe
+                        ? "రాష్ట్ర ఎన్నికల సంఘం (APSEC) ప్రకటించిన ఫలితాలను మాత్రమే మేము చూపిస్తాము — అంచనాలు లేదా ఊహించిన సంఖ్యలు చూపించము. ఫలితాలు నమోదైన వెంటనే ఇక్కడ కనిపిస్తాయి."
+                        : "We only show results declared by the AP State Election Commission — never estimates. They appear here as soon as they are entered."}
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                      <a
+                        href="https://sec.ap.gov.in/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        {isTe ? "SEC అధికారిక వెబ్‌సైట్" : "Official SEC website"}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab("assembly");
+                          setSelectedYear(tallyBook.availableYears.assembly[0]);
+                          setDistrictFilter("all");
+                          setMandalFilter("all");
+                          setPartyFilter("all");
+                          setPhaseFilter(0);
+                        }}
+                        className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      >
+                        {isTe ? "2024 అసెంబ్లీ ఫలితాలు చూడండి →" : "See 2024 Assembly results →"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <HemicycleChart
+                    tally={activeTally}
+                    combineAlliance={combineAlliance}
+                  />
+                )}
               </div>
             </div>
 
@@ -1512,6 +1665,116 @@ export function HomeClient({
                 </div>
               </div>
             )}
+          </section>
+        )}
+
+        {/* 2026 URBAN WARD RESULTS PER BODY (unofficial, published per body rather than ward-by-ward) */}
+        {scopeWardSummaries && scopeWardSummaries.length > 0 && (
+          <section className="mt-8 rounded-3xl border border-amber-500/40 bg-white p-5 shadow-sm dark:bg-[#0e1525] sm:p-6">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-black uppercase text-slate-950">
+                  {isTe ? "అనధికారికం" : "Unofficial"}
+                </span>
+                <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">
+                  {activeTab === "mptc_zptc"
+                    ? isTe
+                      ? "మండలాల వారీగా పరిషత్ ఫలితాలు (2026)"
+                      : "Parishad Results by Mandal (2026)"
+                    : isTe
+                      ? "సంస్థల వారీగా వార్డు ఫలితాలు (2026)"
+                      : "Ward Results by Urban Body (2026)"}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {activeTab === "mptc_zptc"
+                    ? isTe
+                      ? "వార్తా నివేదికల ఆధారంగా సంకలనం (ETV Bharat, apelectionresults.com ద్వారా) · ప్రతిరోజూ నవీకరణ"
+                      : "Compiled from news reports (ETV Bharat, via apelectionresults.com) · refreshed daily"
+                    : isTe
+                      ? "వార్తా నివేదికల ఆధారంగా సంకలనం · ప్రతిరోజూ నవీకరణ · ఇంకా అందని సంస్థలు 'ఫలితాలు ఇంకా అందలేదు' అని చూపబడతాయి"
+                      : "Compiled from news reports · refreshed daily · bodies not yet reported show 'Results awaited'"}
+                </p>
+              </div>
+              <a
+                href={scopeWardSummaries[0]?.source.url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="text-xs font-bold text-amber-700 underline dark:text-amber-300"
+              >
+                {isTe ? "మూలం" : "Source"}
+              </a>
+            </div>
+            <div className="max-h-[28rem] overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase text-slate-500 dark:bg-slate-900">
+                  <tr>
+                    <th className="px-3 py-2">
+                      {activeTab === "mptc_zptc" ? (isTe ? "మండలం" : "Mandal") : isTe ? "సంస్థ" : "Body"}
+                    </th>
+                    <th className="px-3 py-2">{isTe ? "జిల్లా" : "District"}</th>
+                    <th className="px-3 py-2 text-right">
+                      {activeTab === "mptc_zptc" ? (isTe ? "స్థానాలు" : "Seats") : isTe ? "వార్డులు" : "Wards"}
+                    </th>
+                    {(["TDP", "JSP", "BJP", "YSRCP", "OTH"] as const).map((code) => (
+                      <th key={code} className="px-2 py-2 text-right" style={{ color: PARTIES[code].color }}>
+                        {isTe ? PARTIES[code].shortTe : PARTIES[code].shortEn}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {scopeWardSummaries
+                    .filter((w) => districtFilter === "all" || w.districtSlug === districtFilter)
+                    .map((w) => {
+                      const dist = districts.find((d) => d.slug === w.districtSlug);
+                      const top = w.won
+                        ? (Object.entries(w.won) as Array<[PartyCode, number]>).sort((a, b) => b[1] - a[1])[0]?.[0]
+                        : null;
+                      return (
+                        <tr key={w.slug}>
+                          <td className="px-3 py-2 font-bold text-slate-900 dark:text-white">
+                            {w.nameEn}
+                            <span className="ml-1 text-[10px] font-semibold text-slate-400">
+                              {w.level === "zptc"
+                                ? "ZPTC"
+                                : w.level === "mptc"
+                                  ? "MPTC"
+                                  : w.kind === "C"
+                                    ? isTe
+                                      ? "కార్పొరేషన్"
+                                      : "Corp."
+                                    : w.kind === "NP"
+                                      ? "NP"
+                                      : isTe
+                                        ? "మున్సి."
+                                        : "Mun."}
+                            </span>
+                            {w.winnerName && (
+                              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{w.winnerName}</div>
+                            )}
+                          </td>
+                          <td className="px-3 py-2 text-slate-600 dark:text-slate-300">{isTe ? dist?.nameTe : dist?.nameEn}</td>
+                          <td className="font-mono-num px-3 py-2 text-right font-semibold">{w.wards}</td>
+                          {w.won ? (
+                            (["TDP", "JSP", "BJP", "YSRCP", "OTH"] as const).map((code) => (
+                              <td
+                                key={code}
+                                className={`font-mono-num px-2 py-2 text-right ${top === code ? "font-black text-slate-950 dark:text-white" : "text-slate-600 dark:text-slate-300"}`}
+                              >
+                                {w.won?.[code] ?? 0}
+                              </td>
+                            ))
+                          ) : (
+                            <td colSpan={5} className="px-2 py-2 text-right text-[11px] font-semibold text-slate-400">
+                              {isTe ? "ఫలితాలు ఇంకా అందలేదు" : "Results awaited"}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
 
