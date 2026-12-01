@@ -817,8 +817,10 @@ export function HomeClient({
       )}
 
       {/* HERO + INSTANT 1-BOX VILLAGE SEARCH */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-amber-50/70 via-white to-slate-50/70 py-9 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-13">
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-[#F5C400]/15 blur-3xl dark:bg-[#F5C400]/10" />
+      <section className="relative z-20 border-b border-slate-200/80 bg-gradient-to-b from-amber-50/70 via-white to-slate-50/70 py-9 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-13">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-24 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-[#F5C400]/15 blur-3xl dark:bg-[#F5C400]/10" />
+        </div>
 
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-white/90 px-3.5 py-1 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-sm dark:bg-slate-900/80 dark:text-slate-200">
@@ -855,7 +857,8 @@ export function HomeClient({
           </p>
 
           {/* 1-Box Instant Search Bar */}
-          <div className="relative mx-auto mt-7 max-w-2xl text-left">
+          <div className="mx-auto mt-7 max-w-2xl text-left">
+            <div className="relative">
             <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/5 transition focus-within:border-[#F5C400] focus-within:ring-4 focus-within:ring-[#F5C400]/20 dark:border-slate-700 dark:bg-[#0e1525] dark:shadow-black/30">
               <Search className="h-5 w-5 shrink-0 text-amber-600 dark:text-[#F5C400]" />
               <input
@@ -884,7 +887,7 @@ export function HomeClient({
 
             {/* Instant Search Dropdown (13,208 Villages + 656 Mandals + 175 Constituencies) */}
             {query.trim().length > 0 && (
-              <div className="absolute inset-x-0 top-full z-30 mt-2 max-h-[440px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-[#0e1525]">
+              <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-black/5 dark:border-slate-700 dark:bg-[#0e1525]">
                 {searchMatches.length > 0 || heroGpHits.length > 0 || mandalSearchMatches.length > 0 ? (
                   <div className="divide-y divide-slate-100 dark:divide-slate-800">
                     {/* Gram Panchayat Sarpanch 2026 village hits */}
@@ -1053,6 +1056,7 @@ export function HomeClient({
                 )}
               </div>
             )}
+            </div>
 
             {/* Quick-jump chips */}
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
@@ -1511,8 +1515,9 @@ export function HomeClient({
                     {isTe ? "నమూనా డేటా — నిజం కాదు" : "Sample data — not real results"}
                   </span>
                 ) : activeTally.isUnofficial ? (
-                  <span className="rounded bg-amber-500 px-1.5 py-0.5 text-slate-950">
-                    {isTe ? "అనధికారిక లెక్క · వార్తా నివేదికలు" : "Unofficial tally · news reports"}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-amber-900 dark:text-amber-300">
+                    <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
+                    {isTe ? "లైవ్ మీడియా లెక్కలు" : "Live Media Tally"}
                   </span>
                 ) : activeTally.isLivePreview ? (
                   <>
