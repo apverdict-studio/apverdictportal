@@ -41,7 +41,7 @@ export function AdSlot({ position = "mid" }: { position?: "mid" | "bottom" }) {
 
   if (useAdsense) {
     return (
-      <div className="my-6 flex min-h-[100px] flex-col items-center justify-center rounded-2xl border border-slate-200/70 bg-slate-50/60 p-2 dark:border-slate-800 dark:bg-slate-900/40">
+      <div className="my-6 flex min-h-[100px] flex-col items-center justify-center rounded-2xl border border-line/70 bg-surface-muted/60 p-2">
         <span className="mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
           Advertisement
         </span>
@@ -67,7 +67,7 @@ export function AdSlot({ position = "mid" }: { position?: "mid" | "bottom" }) {
           href={SPONSOR_URL}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          className="block w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:shadow-md dark:border-slate-800"
+          className="block w-full max-w-3xl overflow-hidden rounded-2xl border border-line bg-white shadow-xs transition hover:shadow-md"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

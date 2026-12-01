@@ -53,7 +53,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <span className="text-xs font-bold uppercase tracking-wider text-[#0070f2] dark:text-[#4da6ff]">About · మా గురించి</span>
-      <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
+      <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
         TeluguElectionResults.com · <span className="text-[#0070f2] dark:text-[#4da6ff]">ప్రజాతీర్పు</span>
       </h1>
 
@@ -68,7 +68,7 @@ export default function AboutPage() {
           We are not part of APSEC, TSEC, the Election Commission of India, or any political party,
           and we do not take sides. Every number on the site says where it came from.
         </p>
-        <p lang="te" className="rounded-xl bg-slate-50 px-4 py-3 text-slate-800 dark:bg-slate-900/60 dark:text-slate-200">
+        <p lang="te" className="rounded-xl bg-surface-muted px-4 py-3 text-ink">
           ఆంధ్రప్రదేశ్ &amp; తెలంగాణ ఎన్నికల ఫలితాలను — 2026 స్థానిక సంస్థల నుండి 2014–2024 అసెంబ్లీ, లోక్‌సభ, GHMC వరకు — ఒకే చోట,
           తెలుగులో, సులభంగా చూపించే స్వతంత్ర వేదిక TeluguElectionResults.com. మాకు రాష్ట్ర ఎన్నికల సంఘాలతో గానీ, భారత ఎన్నికల సంఘంతో
           గానీ, ఏ రాజకీయ పార్టీతో గానీ సంబంధం లేదు. ప్రతి సంఖ్యకు దాని మూలాన్ని స్పష్టంగా చూపిస్తాము.
@@ -94,16 +94,16 @@ export default function AboutPage() {
             source, and never mixed into official totals.
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-          <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-line p-4">
+          <div className="flex items-center gap-2 font-black text-ink">
             <RefreshCw className="h-5 w-5 text-[#0070f2] dark:text-[#4da6ff]" /> How fresh is it?
           </div>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
             Sources are re-checked once a day, and every 5 minutes on counting days. Open pages update themselves.
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
-          <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-line p-4">
+          <div className="flex items-center gap-2 font-black text-ink">
             <ShieldCheck className="h-5 w-5 text-[#0070f2] dark:text-[#4da6ff]" /> Sarpanch polls
           </div>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
@@ -114,16 +114,16 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-black text-slate-900 dark:text-white">Where the data comes from · సమాచార మూలాలు</h2>
-        <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0f203d]">
+        <h2 className="text-xl font-black text-ink">Where the data comes from · సమాచార మూలాలు</h2>
+        <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-surface">
           {SOURCES.map((s) => (
             <li key={s.name} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
               <div>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-bold text-slate-900 underline-offset-2 hover:underline dark:text-white">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-bold text-ink underline-offset-2 hover:underline">
                   {s.name}
                 </a>
                 <span className="ml-1.5 text-xs text-slate-500">{s.nameTe}</span>
-                <div className="text-xs text-slate-500 dark:text-slate-400">{s.what}</div>
+                <div className="text-xs text-ink-muted">{s.what}</div>
               </div>
               <span
                 className={`rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${
@@ -135,7 +135,7 @@ export default function AboutPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+        <p className="mt-3 rounded-xl bg-surface-muted px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
           For the final, legally valid result, always check the{" "}
           <a href="https://sec.ap.gov.in/" target="_blank" rel="noopener noreferrer" className="underline">
             State Election Commission
@@ -149,10 +149,10 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-black text-slate-900 dark:text-white">Spotted a mistake? · పొరపాటు కనిపించిందా?</h2>
+        <h2 className="text-xl font-black text-ink">Spotted a mistake? · పొరపాటు కనిపించిందా?</h2>
         <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
           Send the correct figure and a link to its source on X —{" "}
-          <a href={X_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-700 underline dark:text-amber-300">
+          <a href={X_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-link underline">
             @rangasayz
           </a>
           . Corrections backed by an official source are applied first.
@@ -160,10 +160,10 @@ export default function AboutPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-black text-slate-900 dark:text-white">Credits · క్రెడిట్స్</h2>
+        <h2 className="text-xl font-black text-ink">Credits · క్రెడిట్స్</h2>
         <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">
           Built and maintained by <strong>Chinthamreddy Rangareddy</strong> ·{" "}
-          <a href={X_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-700 underline dark:text-amber-300">
+          <a href={X_URL} target="_blank" rel="noopener noreferrer" className="font-bold text-link underline">
             @rangasayz on X
           </a>
         </p>
@@ -176,7 +176,7 @@ export default function AboutPage() {
           Party names, flags and election symbols are the trademarks of their respective parties and are shown only to
           identify them. Images are from Wikimedia Commons under the licences below.
         </p>
-        <ul className="mt-2 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+        <ul className="mt-2 space-y-1 text-xs text-ink-muted">
           {credits.map((c) => (
             <li key={c.key} className="flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -205,7 +205,7 @@ export default function AboutPage() {
       </section>
 
       <div className="mt-10">
-        <Link href="/" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white dark:bg-amber-500 dark:text-slate-950">
+        <Link href="/" className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg">
           ← Back to results · ఫలితాలకు తిరిగి
         </Link>
       </div>

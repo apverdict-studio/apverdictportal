@@ -41,14 +41,14 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
         ]}
       />
 
-      <header className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d]">
-        <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+      <header className="mt-4 rounded-3xl border border-line bg-surface p-6 shadow-sm">
+        <div className="text-xs font-bold uppercase tracking-wider text-accent-text">
           Assembly Constituency #{c.no} · అసెంబ్లీ నియోజకవర్గం
         </div>
-        <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
-          {c.nameEn} <span className="text-amber-600 dark:text-amber-400">({c.nameTe})</span>
+        <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
+          {c.nameEn} <span className="text-accent-text">({c.nameTe})</span>
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-ink-muted">
           {district?.nameEn} District · {mandals.length} mandal{mandals.length === 1 ? "" : "s"}
           {towns.length ? ` · ${towns.join(", ")}` : ""}
         </p>
@@ -56,7 +56,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
 
       {/* Results by year */}
       <section className="mt-8">
-        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">Assembly results · అసెంబ్లీ ఫలితాలు</h2>
+        <h2 className="text-lg font-extrabold text-ink">Assembly results · అసెంబ్లీ ఫలితాలు</h2>
         <div className="mt-3 grid gap-4 md:grid-cols-3">
           {results.map((r) => {
             const [w, ru] = r.candidates;
@@ -64,14 +64,14 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
               <Link
                 key={r.slug}
                 href={`/result/${r.slug}`}
-                className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#0070f2]/50 hover:shadow-md dark:border-slate-800 dark:bg-[#0f203d]"
+                className="rounded-2xl border border-line bg-surface p-4 transition hover:border-[#0070f2]/50 hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-black text-slate-900 dark:text-white">{r.year}</span>
+                  <span className="text-sm font-black text-ink">{r.year}</span>
                   {w && <PartyPill party={w.party} />}
                 </div>
                 {w && (
-                  <div className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-100">
+                  <div className="mt-2 text-sm font-bold text-ink">
                     {w.nameEn}
                     <span className="ml-1 text-xs font-semibold text-slate-500">{formatNumber(w.votes)} votes</span>
                   </div>
@@ -94,7 +94,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
 
       {/* Mandals */}
       <section className="mt-10">
-        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+        <h2 className="text-lg font-extrabold text-ink">
           Mandals · మండలాలు ({mandals.length}) — 2026 ZPTC &amp; MPTC
         </h2>
         <div className="mt-2">
@@ -107,7 +107,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
             ))}
           </div>
         ) : (
-          <p className="mt-4 rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-slate-900/50">
+          <p className="mt-4 rounded-xl bg-surface-muted px-4 py-6 text-center text-sm text-slate-500">
             This constituency is mostly urban (no rural mandals with ZPTC/MPTC seats are mapped to it).
           </p>
         )}

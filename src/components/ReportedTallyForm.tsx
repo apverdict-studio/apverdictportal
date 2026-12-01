@@ -28,7 +28,7 @@ export function ReportedTallyForm({ pin }: { pin: string }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const counted = Object.values(won).reduce((a, n) => a + (Number(n) || 0), 0);
-  const field = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900";
+  const field = "w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold";
 
   const publish = async () => {
     setBusy(true);
@@ -55,12 +55,12 @@ export function ReportedTallyForm({ pin }: { pin: string }) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
-      <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
-        <BarChart3 className="h-5 w-5 text-amber-500" />
+    <div className="rounded-2xl border border-line bg-surface p-6 shadow-xs">
+      <h2 className="flex items-center gap-2 text-base font-extrabold text-ink">
+        <BarChart3 className="h-5 w-5 text-accent" />
         Sarpanch tally — party-backed winners per phase (unofficial)
       </h2>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-1 text-xs text-ink-muted">
         Sarpanch polls have no party symbols, so these are party-backed winners as reported by the media. Enter the
         latest statewide figures and at least one source (two that agree is best). Shown on the site with an
         “Unofficial” label; re-publish as counting progresses — each save replaces that phase.
@@ -68,7 +68,7 @@ export function ReportedTallyForm({ pin }: { pin: string }) {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Phase</label>
+          <label className="mb-1 block text-xs font-bold text-ink-muted">Phase</label>
           <select
             value={phase}
             onChange={(e) => {
@@ -86,11 +86,11 @@ export function ReportedTallyForm({ pin }: { pin: string }) {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Panchayats in phase (SEC)</label>
+          <label className="mb-1 block text-xs font-bold text-ink-muted">Panchayats in phase (SEC)</label>
           <input type="number" value={notified} onChange={(e) => setNotified(Number(e.target.value))} className={field} />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Figures as of (date)</label>
+          <label className="mb-1 block text-xs font-bold text-ink-muted">Figures as of (date)</label>
           <input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className={field} />
         </div>
       </div>
@@ -111,7 +111,7 @@ export function ReportedTallyForm({ pin }: { pin: string }) {
           </div>
         ))}
       </div>
-      <p className={`mt-2 text-xs font-bold ${counted > notified ? "text-rose-600" : "text-slate-600 dark:text-slate-300"}`}>
+      <p className={`mt-2 text-xs font-bold ${counted > notified ? "text-rose-600" : "text-ink-muted"}`}>
         Total: {counted.toLocaleString("en-IN")} of {notified.toLocaleString("en-IN")} panchayats
         {counted > notified ? " — more than the panchayats in this phase" : ""}
       </p>
@@ -122,7 +122,7 @@ export function ReportedTallyForm({ pin }: { pin: string }) {
           [src2, setSrc2, "Source 2 (recommended)"] as const,
         ].map(([v, set, lbl]) => (
           <div key={lbl} className="grid gap-2">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-300">{lbl}</label>
+            <label className="text-xs font-bold text-ink-muted">{lbl}</label>
             <input
               placeholder="Name, e.g. NationPress"
               value={v.label}
@@ -138,7 +138,7 @@ export function ReportedTallyForm({ pin }: { pin: string }) {
         type="button"
         disabled={busy || !pin || counted === 0}
         onClick={publish}
-        className="mt-5 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-amber-500 dark:text-slate-950"
+        className="mt-5 rounded-xl bg-accent px-5 py-2.5 text-sm font-extrabold text-accent-fg disabled:opacity-50"
       >
         {busy ? "Publishing…" : `Publish Phase ${phase} tally`}
       </button>

@@ -220,27 +220,27 @@ export function ShareCardModal({ race, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0e1525]">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-extrabold text-ink">
               {isTe ? "WhatsApp & Instagram రిజల్ట్ కార్డ్" : "Shareable Result Card"}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-ink-muted">
               {isTe ? "1080×1080 HD చిత్రం డౌన్‌లోడ్ చేయండి" : "1080×1080 HD PNG ready for WhatsApp & Reels"}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-surface-strong"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="bg-slate-100 p-4 dark:bg-slate-950/60">
+        <div className="bg-surface-strong p-4">
           <canvas
             ref={canvasRef}
             className="mx-auto aspect-square w-full max-w-[360px] rounded-xl shadow-lg"
@@ -251,7 +251,7 @@ export function ShareCardModal({ race, onClose }: Props) {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-xs font-bold text-accent-fg transition hover:bg-accent-hover"
           >
             <Download className="h-4 w-4" />
             <span>{isTe ? "డౌన్‌లోడ్" : "Save PNG"}</span>
@@ -267,7 +267,7 @@ export function ShareCardModal({ race, onClose }: Props) {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-slate-100 dark:text-slate-100"
           >
             {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
             <span>{copied ? (isTe ? "కాపీ అయింది" : "Copied") : isTe ? "లింక్" : "Copy Link"}</span>

@@ -488,8 +488,8 @@ export function HomeClient({
         return {
           districtLeads: map,
           leadBasis: {
-            en: `UNOFFICIAL — ${formatNumber(totalDeclared)} party-backed Sarpanch results across 26 districts (ETV Bharat · apelectionresults.com)`,
-            te: `అనధికారికం — 26 జిల్లాల్లో ${formatNumber(totalDeclared)} సర్పంచ్ ఫలితాలు (వార్తా నివేదికలు · ETV Bharat / apelectionresults.com)`,
+            en: `UNOFFICIAL — ${formatNumber(totalDeclared)} party-backed Sarpanch results across 26 districts (ETV Bharat & media reports)`,
+            te: `అనధికారికం — 26 జిల్లాల్లో ${formatNumber(totalDeclared)} సర్పంచ్ ఫలితాలు (వార్తా నివేదికలు · ETV Bharat / media reports)`,
           },
         };
       }
@@ -819,14 +819,14 @@ export function HomeClient({
       )}
 
       {/* HERO + INSTANT 1-BOX VILLAGE SEARCH (Personal Portal Ice-Blue / Sapphire-Violet Aurora Theme) */}
-      <section className="relative z-20 border-b border-slate-200/80 bg-gradient-to-b from-[#e9eef7]/90 via-[#f4f7fc] to-[#f4f7fc] py-9 dark:border-white/10 dark:from-[#0b1a33] dark:via-[#071226] dark:to-[#071226] sm:py-13">
+      <section className="relative z-20 border-b border-line/80 bg-gradient-to-b from-[#e9eef7]/90 via-[#f4f7fc] to-[#f4f7fc] py-9 dark:from-[#0b1a33] dark:via-[#071226] dark:to-[#071226] sm:py-13">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -top-28 left-1/3 h-80 w-[36rem] -translate-x-1/2 rounded-full bg-[#0070f2]/12 blur-3xl dark:bg-[#2e9bff]/15" />
           <div className="absolute -top-20 left-2/3 h-72 w-[30rem] -translate-x-1/2 rounded-full bg-[#7a3fe0]/12 blur-3xl dark:bg-[#8f5cff]/16" />
         </div>
 
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#0070f2]/20 bg-white/90 px-3.5 py-1 text-xs font-bold text-[#121a2e] shadow-xs backdrop-blur-sm dark:border-[#4da6ff]/25 dark:bg-[#0f203d]/90 dark:text-[#eef2fa]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#0070f2]/20 bg-surface/90 px-3.5 py-1 text-xs font-bold text-[#121a2e] shadow-xs backdrop-blur-sm dark:border-[#4da6ff]/25 dark:text-[#eef2fa]">
             <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
             <span>
               {isTe
@@ -854,7 +854,7 @@ export function HomeClient({
           </h1>
 
           {/* State Switcher: Andhra Pradesh (Live) | Telangana */}
-          <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#14213a]/15 bg-white/95 p-1 shadow-sm dark:border-white/15 dark:bg-[#0f203d]">
+          <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#14213a]/15 bg-surface/95 p-1 shadow-sm dark:border-white/15">
             <button
               type="button"
               onClick={() => setSelectedState("ap")}
@@ -889,7 +889,7 @@ export function HomeClient({
           {/* 1-Box Instant Search Bar */}
           <div className="mx-auto mt-7 max-w-2xl text-left">
             <div className="relative">
-            <div className="flex items-center gap-2 rounded-2xl border-2 border-[#14213a]/15 bg-white px-4 py-2.5 shadow-lg shadow-[#14213a]/8 transition focus-within:border-[#0070f2] focus-within:ring-4 focus-within:ring-[#0070f2]/15 dark:border-white/15 dark:bg-[#0f203d] dark:shadow-black/40 dark:focus-within:border-[#4da6ff]">
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-[#14213a]/15 bg-surface px-4 py-2.5 shadow-lg shadow-[#14213a]/8 transition focus-within:border-[#0070f2] focus-within:ring-4 focus-within:ring-[#0070f2]/15 dark:border-white/15 dark:shadow-black/40 dark:focus-within:border-[#4da6ff]">
               <Search className="h-5 w-5 shrink-0 text-[#0070f2] dark:text-[#4da6ff]" />
               <input
                 type="search"
@@ -900,7 +900,7 @@ export function HomeClient({
                     ? "మీ ఊరు, మండలం, జిల్లా లేదా అభ్యర్థి పేరు టైప్ చేయండి (ఉదా: కుప్పం, మంగళగిరి, పిఠాపురం)..."
                     : "Search village, Sarpanch, mandal, district, or constituency (e.g. Kuppam, Mangalagiri)..."
                 }
-                className="w-full bg-transparent py-1 text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 dark:text-white sm:text-base"
+                className="w-full bg-transparent py-1 text-sm font-medium text-ink outline-none placeholder:text-slate-400 sm:text-base"
                 aria-label="Search village or constituency"
               />
               <button
@@ -917,13 +917,13 @@ export function HomeClient({
 
             {/* Instant Search Dropdown (13,208 Villages + 656 Mandals + 175 Constituencies) */}
             {query.trim().length > 0 && (
-              <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-black/5 dark:border-slate-700 dark:bg-[#0f203d]">
+              <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-2xl border border-line bg-surface shadow-2xl ring-1 ring-black/5">
                 {searchMatches.length > 0 || heroGpHits.length > 0 || mandalSearchMatches.length > 0 ? (
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <div className="divide-y divide-line">
                     {/* Gram Panchayat Sarpanch 2026 village hits */}
                     {heroGpHits.length > 0 && (
                       <div>
-                        <div className="bg-[#e9eef7] px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-[#0064d9] dark:bg-[#14284b] dark:text-[#4da6ff]">
+                        <div className="bg-surface-strong px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                           {isTe ? "పంచాయతీ · సర్పంచ్ 2026 (13,208 గ్రామాలు)" : "Gram Panchayat · Sarpanch 2026 (13,208 Villages)"}
                         </div>
                         {heroGpHits.map((gp) => {
@@ -942,19 +942,19 @@ export function HomeClient({
                                   document.getElementById("sarpanch-explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
                                 }, 80);
                               }}
-                              className="flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5 text-left transition hover:bg-[#eef3fb] dark:border-white/10 dark:hover:bg-[#14284b]/70"
+                              className="flex w-full items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-left transition hover:bg-surface-muted"
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
                                   {gp.party && <PartyFlag party={gp.party} size="xs" />}
-                                  <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                                  <span className="truncate text-sm font-extrabold text-ink">
                                     {isTe ? gp.villageTe : gp.villageEn}
                                   </span>
-                                  <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                  <span className="shrink-0 rounded bg-surface-strong px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                                     P{gp.phase}
                                   </span>
                                 </div>
-                                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                                <p className="mt-0.5 truncate text-xs text-ink-muted">
                                   {gp.winnerTe ? `${gp.winnerTe} · ` : ""}
                                   {gp.mandalSlug} {isTe ? "మండలం" : "Mandal"} · {dist ? (isTe ? dist.nameTe : dist.nameEn) : gp.districtSlug}
                                 </p>
@@ -980,7 +980,7 @@ export function HomeClient({
                     {/* 656 ZPTC / MPTC Mandal hits */}
                     {mandalSearchMatches.length > 0 && (
                       <div>
-                        <div className="bg-slate-50 px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+                        <div className="bg-surface-muted px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-ink-muted">
                           {isTe ? "మండలాలు (ZPTC · MPTC 2026)" : "Mandals (ZPTC · MPTC 2026)"}
                         </div>
                         {mandalSearchMatches.map((m) => {
@@ -990,16 +990,16 @@ export function HomeClient({
                               key={m.id}
                               href={`/mandal/${m.id}`}
                               onClick={() => setQuery("")}
-                              className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5 transition hover:bg-slate-50 dark:border-slate-800/80 dark:hover:bg-slate-800/60"
+                              className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 transition hover:bg-surface-muted"
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
                                   {m.party && <PartyFlag party={m.party} size="xs" />}
-                                  <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                                  <span className="truncate text-sm font-extrabold text-ink">
                                     {m.nameEn} {isTe ? "మండలం" : "Mandal"}
                                   </span>
                                 </div>
-                                <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                                <p className="mt-0.5 truncate text-xs text-ink-muted">
                                   {m.winnerName ? `ZPTC: ${m.winnerName} · ` : ""}
                                   {dist ? (isTe ? dist.nameTe : dist.nameEn) : m.districtSlug}
                                 </p>
@@ -1025,7 +1025,7 @@ export function HomeClient({
                           key={r.slug}
                           href={`/result/${r.slug}`}
                           onClick={() => setQuery("")}
-                          className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                          className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-surface-muted"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
@@ -1035,11 +1035,11 @@ export function HomeClient({
                               >
                                 {isTe ? p.shortTe : p.shortEn}
                               </span>
-                              <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                              <span className="truncate text-sm font-extrabold text-ink">
                                 {isTe ? r.titleTe : r.titleEn}
                               </span>
                             </div>
-                            <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                            <p className="mt-0.5 truncate text-xs text-ink-muted">
                               {leader
                                 ? `${isTe ? leader.nameTe : leader.nameEn} · ${isTe ? r.subtitleTe : r.subtitleEn}`
                                 : isTe
@@ -1077,7 +1077,7 @@ export function HomeClient({
                         setQuery("");
                         openAI(prompt);
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#F5C400] px-2.5 py-1.5 font-bold text-slate-950"
+                      className="inline-flex items-center gap-1 rounded-lg bg-accent px-2.5 py-1.5 font-bold text-accent-fg"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>{isTe ? "AI లో వెతకండి" : "Ask Verdict AI"}</span>
@@ -1098,7 +1098,7 @@ export function HomeClient({
                   key={chip.q}
                   type="button"
                   onClick={() => setQuery(chip.q)}
-                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#0070f2]/50 hover:text-[#0070f2] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                  className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#0070f2]/50 hover:text-[#0070f2] dark:text-slate-300"
                 >
                   {isTe ? chip.te : chip.en}
                 </button>
@@ -1127,21 +1127,21 @@ export function HomeClient({
               return (
                 <div
                   key={group.key}
-                  className={`rounded-2xl border bg-white p-1.5 shadow-xs transition dark:bg-[#0f203d] ${
+                  className={`rounded-2xl border bg-surface p-1.5 shadow-xs transition ${
                     groupActive
-                      ? "border-slate-300 dark:border-slate-600"
-                      : "border-slate-200 dark:border-slate-800"
+                      ? "border-line-strong"
+                      : "border-line"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 px-2 pb-1 pt-0.5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-ink-muted">
                       {isTe ? group.te : group.en}
                     </span>
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
                         group.key === "local"
                           ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                          : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                          : "bg-surface-strong/80 text-ink-muted"
                       }`}
                       title={isTe ? group.authorityTe : group.authorityEn}
                     >
@@ -1171,8 +1171,8 @@ export function HomeClient({
                           }}
                           className={`rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                             active
-                              ? "bg-[#0070f2] text-white shadow-sm shadow-[#0070f2]/25 dark:bg-[#2e9bff] dark:text-[#071226]"
-                              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                              ? "bg-accent text-accent-fg shadow-sm shadow-accent/25"
+                              : "text-ink-muted hover:bg-surface-strong hover:text-slate-900"
                           }`}
                         >
                           {isTe ? label.te : label.en}
@@ -1188,7 +1188,7 @@ export function HomeClient({
           {/* Election Year Switcher (2024 · 2019 · 2014 or 2026 · 2021) + Live Refresh */}
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-1 shadow-xs"
               role="tablist"
               aria-label="Election Year"
             >
@@ -1209,8 +1209,8 @@ export function HomeClient({
                     }}
                     className={`font-mono-num rounded-full px-3 py-1 text-xs font-black transition ${
                       active
-                        ? "bg-[#0070f2] text-white shadow-2xs dark:bg-[#2e9bff] dark:text-[#071226]"
-                        : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                        ? "bg-accent text-accent-fg shadow-2xs"
+                        : "text-ink-muted hover:bg-surface-strong"
                     }`}
                   >
                     {yr}
@@ -1285,7 +1285,7 @@ export function HomeClient({
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d] dark:text-white"
+                      : "border-line bg-surface text-ink hover:border-[#0070f2]/50"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -1308,7 +1308,7 @@ export function HomeClient({
                     className={`mt-1 text-[11px] font-semibold ${
                       active
                         ? "text-slate-300 dark:text-slate-800"
-                        : "text-slate-500 dark:text-slate-400"
+                        : "text-ink-muted"
                     }`}
                   >
                     {isTe ? ph.dateTe : ph.dateEn}
@@ -1372,7 +1372,7 @@ export function HomeClient({
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d] dark:text-white"
+                      : "border-line bg-surface text-ink hover:border-[#0070f2]/50"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -1393,7 +1393,7 @@ export function HomeClient({
                     className={`mt-1 text-[11px] font-semibold ${
                       active
                         ? "text-slate-300 dark:text-slate-800"
-                        : "text-slate-500 dark:text-slate-400"
+                        : "text-ink-muted"
                     }`}
                   >
                     {isTe ? sub.subTe : sub.subEn}
@@ -1447,7 +1447,7 @@ export function HomeClient({
                   className={`rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d] dark:text-white"
+                      : "border-line bg-surface text-ink hover:border-[#0070f2]/50"
                   }`}
                 >
                   <div className="text-sm font-black">
@@ -1457,7 +1457,7 @@ export function HomeClient({
                     className={`mt-1 text-xs font-semibold ${
                       active
                         ? "text-slate-300 dark:text-slate-800"
-                        : "text-slate-500 dark:text-slate-400"
+                        : "text-ink-muted"
                     }`}
                   >
                     {isTe ? sub.subTe : sub.subEn}
@@ -1471,7 +1471,7 @@ export function HomeClient({
         {activeTally.isUnofficial && (
           <div
             role="note"
-            className="mt-6 rounded-2xl border border-[#0070f2]/20 bg-white/90 px-5 py-3.5 text-xs font-semibold text-[#121a2e] shadow-xs dark:border-[#4da6ff]/20 dark:bg-[#0f203d]/90 dark:text-[#eef2fa]"
+            className="mt-6 rounded-2xl border border-[#0070f2]/20 bg-surface/90 px-5 py-3.5 text-xs font-semibold text-[#121a2e] shadow-xs dark:border-[#4da6ff]/20 dark:text-[#eef2fa]"
           >
             <div className="text-sm font-black">
               {isTe
@@ -1541,7 +1541,7 @@ export function HomeClient({
         {/* STATEWIDE SCOREBOARD + HEMICYCLE */}
         <section className="mt-4 grid gap-6 lg:grid-cols-12">
           {/* Left: Hemicycle Visualization */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-2xl border border-line/90 bg-surface p-6 shadow-sm lg:col-span-5">
             <div>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                 {activeTally.isSample ? (
@@ -1569,20 +1569,20 @@ export function HomeClient({
                   </>
                 )}
               </span>
-              <h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">
+              <h2 className="mt-1 text-lg font-extrabold text-ink">
                 {isTe ? activeTally.titleTe : activeTally.titleEn}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 {isTe ? activeTally.subtitleTe : activeTally.subtitleEn}
               </p>
 
               <div className="mt-6">
                 {activeTally.deriveFromRaces && activeTally.standings.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 px-5 py-8 text-center dark:border-slate-700 dark:bg-slate-900/50">
-                    <div className="text-sm font-black text-slate-900 dark:text-white">
+                  <div className="rounded-2xl border border-dashed border-line-strong bg-surface-muted/80 px-5 py-8 text-center">
+                    <div className="text-sm font-black text-ink">
                       {isTe ? "అధికారిక ఫలితాలు ఇంకా ఇక్కడ నమోదు కాలేదు" : "Official results not yet added here"}
                     </div>
-                    <p className="mx-auto mt-1.5 max-w-sm text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="mx-auto mt-1.5 max-w-sm text-xs font-medium leading-relaxed text-ink-muted">
                       {isTe
                         ? "రాష్ట్ర ఎన్నికల సంఘం (APSEC) ప్రకటించిన ఫలితాలను మాత్రమే మేము చూపిస్తాము — అంచనాలు లేదా ఊహించిన సంఖ్యలు చూపించము. ఫలితాలు నమోదైన వెంటనే ఇక్కడ కనిపిస్తాయి."
                         : "We only show results declared by the AP State Election Commission — never estimates. They appear here as soon as they are entered."}
@@ -1592,7 +1592,7 @@ export function HomeClient({
                         href="https://sec.ap.gov.in/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-bold text-accent-fg"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         {isTe ? "SEC అధికారిక వెబ్‌సైట్" : "Official SEC website"}
@@ -1607,7 +1607,7 @@ export function HomeClient({
                           setPartyFilter("all");
                           setPhaseFilter(0);
                         }}
-                        className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                        className="rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 dark:text-slate-100"
                       >
                         {isTe ? "2024 అసెంబ్లీ ఫలితాలు చూడండి →" : "See 2024 Assembly results →"}
                       </button>
@@ -1622,16 +1622,16 @@ export function HomeClient({
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs dark:border-slate-800">
+            <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs">
               {activeTab === "panchayat" && gpUnopposedForPhase > 0 ? (
                 <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                   {isTe ? "ఏకగ్రీవ సర్పంచ్‌లు:" : "Unopposed Sarpanches:"}{" "}
                   <strong className="font-mono-num">{formatNumber(gpUnopposedForPhase)}</strong>
                 </span>
               ) : (
-                <span className="font-semibold text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-ink-muted">
                   {isTe ? "రాష్ట్ర పోలింగ్ శాతం:" : "Statewide Turnout:"}{" "}
-                  <strong className="font-mono-num text-slate-900 dark:text-white">
+                  <strong className="font-mono-num text-ink">
                     {activeTally.turnoutPct > 0 ? `${activeTally.turnoutPct}%` : "—"}
                   </strong>
                 </span>
@@ -1641,7 +1641,7 @@ export function HomeClient({
                   type="checkbox"
                   checked={combineAlliance}
                   onChange={(e) => setCombineAlliance(e.target.checked)}
-                  className="h-4 w-4 accent-amber-500"
+                  className="h-4 w-4 accent-accent"
                 />
                 <span>{isTe ? "కూటమి (NDA) కలిపి" : "Combine Kutami (NDA)"}</span>
               </label>
@@ -1649,10 +1649,10 @@ export function HomeClient({
           </div>
 
           {/* Right: Party Standings Table with Authentic AP Party Badges */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-2xl border border-line/90 bg-surface p-6 shadow-sm lg:col-span-7">
             <div>
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                <h3 className="text-base font-extrabold text-ink">
                   {isTe ? "పార్టీల వారీగా ఫలితాలు & ఓటు శాతం" : "Party-Wise Standings & Vote Share"}
                 </h3>
                 <button
@@ -1674,7 +1674,7 @@ export function HomeClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:border-slate-800">
+                    <tr className="border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-400">
                       <th className="pb-2.5">{isTe ? "పార్టీ" : "Party"}</th>
                       <th className="pb-2.5 text-right">{isTe ? "గెలుపు" : "Won"}</th>
                       <th className="pb-2.5 text-right">{isTe ? "ఆధిక్యం" : "Lead"}</th>
@@ -1685,7 +1685,7 @@ export function HomeClient({
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  <tbody className="divide-y divide-line">
                     {standingsDisplay.length === 0 && (
                       <tr>
                         <td colSpan={showSwing ? 6 : 5} className="py-8 text-center">
@@ -1694,7 +1694,7 @@ export function HomeClient({
                               ? "ఇంకా ఫలితాలు నమోదు కాలేదు"
                               : "No results recorded yet"}
                           </div>
-                          <div className="mx-auto mt-1 max-w-md text-xs text-slate-500 dark:text-slate-400">
+                          <div className="mx-auto mt-1 max-w-md text-xs text-ink-muted">
                             {isTe
                               ? "రాష్ట్ర ఎన్నికల సంఘం (APSEC) అధికారికంగా ప్రకటించిన ఫలితాలు మాత్రమే ఇక్కడ చూపబడతాయి. అప్పటివరకు sec.ap.gov.in చూడండి."
                               : "Only results officially declared by the AP State Election Commission are shown here. Until then, check sec.ap.gov.in."}
@@ -1715,15 +1715,15 @@ export function HomeClient({
                               <PartyFlag party={row.party} size="md" />
                               {!combineAlliance && <PartySymbol party={row.party} size="md" />}
                               <div>
-                                <div className="text-xs font-black text-slate-900 dark:text-white">
+                                <div className="text-xs font-black text-ink">
                                   {isTe ? row.shortTe : row.shortEn}
                                 </div>
-                                <div className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
+                                <div className="hidden text-[11px] font-medium text-ink-muted sm:block">
                                   {isTe ? row.labelTe : row.labelEn}
                                 </div>
                               </div>
                             </div>
-                            <div className="mt-2 h-2 w-36 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:w-48">
+                            <div className="mt-2 h-2 w-36 overflow-hidden rounded-full bg-surface-strong sm:w-48">
                               <div
                                 className="h-full rounded-full"
                                 style={{
@@ -1736,13 +1736,13 @@ export function HomeClient({
                           <td className="font-mono-num py-3 text-right font-semibold text-slate-700 dark:text-slate-300">
                             {formatNumber(row.won)}
                           </td>
-                          <td className="font-mono-num py-3 text-right font-semibold text-amber-600 dark:text-amber-400">
+                          <td className="font-mono-num py-3 text-right font-semibold text-accent-text">
                             {row.leading > 0 ? `+${formatNumber(row.leading)}` : "—"}
                           </td>
-                          <td className="font-mono-num py-3 text-right text-base font-black text-slate-900 dark:text-white">
+                          <td className="font-mono-num py-3 text-right text-base font-black text-ink">
                             {formatNumber(total)}
                           </td>
-                          <td className="font-mono-num py-3 text-right font-semibold text-slate-600 dark:text-slate-300">
+                          <td className="font-mono-num py-3 text-right font-semibold text-ink-muted">
                             {row.voteShare > 0 ? `${row.voteShare}%` : "—"}
                           </td>
                           {showSwing && (
@@ -1794,8 +1794,8 @@ export function HomeClient({
             ) : null}
 
             {/* Authentic AP Civic Disclaimer (Zero tech jargon!) */}
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:bg-slate-900/80 dark:text-slate-300">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-surface-muted px-4 py-3 text-xs text-ink-muted">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-text" />
               <span>
                 {activeTab === "panchayat"
                   ? isTe
@@ -1841,14 +1841,14 @@ export function HomeClient({
         {selectedDistrict && (
           <Link
             href={`/districts/${selectedDistrict.slug}`}
-            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#F5C400]/70 bg-amber-50 px-5 py-3.5 transition hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50"
+            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-accent/40 bg-accent-soft px-5 py-3.5 transition hover:border-accent/70"
           >
-            <span className="text-sm font-black text-slate-900 dark:text-white">
+            <span className="text-sm font-black text-ink">
               {isTe
                 ? `${selectedDistrict.nameTe}: నియోజకవర్గాలు → మండలాలు → ఫలితాలు`
                 : `${selectedDistrict.nameEn}: constituencies → mandals → results`}
             </span>
-            <span className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950">
+            <span className="rounded-xl bg-accent px-3.5 py-1.5 text-xs font-bold text-accent-fg">
               {isTe ? "తెరవండి →" : "Open →"}
             </span>
           </Link>
@@ -1870,14 +1870,14 @@ export function HomeClient({
 
         {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (only in sample mode; live 2026 uses SarpanchExplorer above) */}
         {activeTab === "panchayat" && selectedYear === 2026 && sampleMode && hasDistrictPanchayatData && (
-          <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-6">
+          <section className="mt-8 rounded-3xl border border-line/90 bg-surface p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                   <MapPin className="h-3.5 w-3.5" />
                   <span>{isTe ? "జిల్లా వారీగా పంచాయతీ ఫలితాలు" : "District-Wise Panchayat Standings"}</span>
                 </div>
-                <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
+                <h2 className="mt-0.5 text-lg font-black text-ink">
                   {isTe
                     ? "మీ జిల్లాపై క్లిక్ చేసి సర్పంచ్ విజేతలను చూడండి (26 జిల్లాలు)"
                     : "Tap Your District to View Village Sarpanch Winners (All 26 Districts)"}
@@ -1887,7 +1887,7 @@ export function HomeClient({
                 <button
                   type="button"
                   onClick={() => setDistrictFilter("all")}
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
+                  className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-xs font-bold text-accent-fg"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span>{isTe ? "అన్ని జిల్లాలు చూపించు" : "Show All 26 Districts"}</span>
@@ -1911,12 +1911,12 @@ export function HomeClient({
                     onClick={() => handleSelectDistrict(isSelected ? "all" : d.slug)}
                     className={`rounded-xl border p-3 text-left transition ${
                       isSelected
-                        ? "border-slate-900 bg-amber-50/70 ring-2 ring-[#F5C400] dark:border-[#F5C400] dark:bg-slate-900"
-                        : "border-slate-200/80 bg-slate-50/70 hover:border-slate-400 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-slate-600"
+                        ? "border-accent bg-accent-soft ring-2 ring-accent/60"
+                        : "border-line/80 bg-surface-muted/70 hover:border-slate-400 hover:bg-white dark:hover:border-slate-600"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="truncate text-xs font-extrabold text-slate-900 dark:text-white">
+                      <span className="truncate text-xs font-extrabold text-ink">
                         {isTe ? d.nameTe : d.nameEn}
                       </span>
                       {leadParty ? (
@@ -1930,14 +1930,14 @@ export function HomeClient({
                           {isTe ? PARTIES[leadParty].shortTe : PARTIES[leadParty].shortEn}
                         </span>
                       ) : (
-                        <span className="shrink-0 rounded bg-slate-200 px-1 py-0.5 text-[9px] font-black text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                        <span className="shrink-0 rounded bg-surface-strong px-1 py-0.5 text-[9px] font-black text-ink-muted">
                           —
                         </span>
                       )}
                     </div>
 
                     {/* Stacked party bar (recorded results only) */}
-                    <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                    <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-surface-strong">
                       {(["TDP", "JSP", "BJP", "YSRCP", "IND", "OTH"] as const).map((code) => (
                         <div
                           key={code}
@@ -1945,7 +1945,7 @@ export function HomeClient({
                         />
                       ))}
                     </div>
-                    <div className="font-mono-num mt-1.5 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                    <div className="font-mono-num mt-1.5 flex items-center justify-between text-[10px] font-bold text-ink-muted">
                       <span>
                         {formatNumber(counted)}/{formatNumber(lead?.total || d.panchayats)}
                       </span>
@@ -1968,7 +1968,7 @@ export function HomeClient({
         {selectedDistrict && activeTab === "panchayat" && selectedYear === 2026 && (
           <section
             id="results-explorer"
-            className="mt-6 rounded-2xl border-2 border-[#F5C400]/60 bg-white p-5 shadow-sm dark:bg-[#0f203d]"
+            className="mt-6 rounded-2xl border-2 border-accent/40 bg-surface p-5 shadow-sm"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1977,7 +1977,7 @@ export function HomeClient({
                   {selectedDistrict.mandals} {isTe ? "మండలాలు" : "Mandals"} ·{" "}
                   {selectedDistrict.panchayats} {isTe ? "పంచాయతీలు" : "Gram Panchayats"}
                 </div>
-                <h3 className="mt-0.5 text-xl font-black text-slate-950 dark:text-white">
+                <h3 className="mt-0.5 text-xl font-black text-ink">
                   {isTe
                     ? `${selectedDistrict.nameTe} జిల్లా — పార్టీల వారీగా సర్పంచ్ ఫలితాలు`
                     : `${selectedDistrict.nameEn} District — Party-Wise Sarpanch Breakdown`}
@@ -1986,21 +1986,21 @@ export function HomeClient({
               <div className="flex items-center gap-2">
                 <Link
                   href={`/districts/${selectedDistrict.slug}`}
-                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                  className="rounded-xl border border-line px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:text-slate-200"
                 >
                   {isTe ? "జిల్లా పూర్తి పేజీ →" : "Full District Page →"}
                 </Link>
                 <button
                   type="button"
                   onClick={() => setDistrictFilter("all")}
-                  className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                  className="rounded-xl bg-surface-strong px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 dark:text-slate-200"
                 >
                   {isTe ? "అన్ని జిల్లాలు" : "All Districts"}
                 </button>
               </div>
             </div>
 
-            <p className="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs font-semibold text-ink-muted">
               {isTe
                 ? `${formatNumber(districtLeads[selectedDistrict.slug]?.counted ?? 0)} / ${formatNumber(selectedDistrict.panchayats)} పంచాయతీల ఫలితాలు నమోదయ్యాయి · ${leadBasis.te}`
                 : `${formatNumber(districtLeads[selectedDistrict.slug]?.counted ?? 0)} of ${formatNumber(selectedDistrict.panchayats)} Gram Panchayat results recorded · ${leadBasis.en}`}
@@ -2020,20 +2020,20 @@ export function HomeClient({
                       className={`rounded-xl border p-3 text-left transition ${
                         partyFilter === code
                           ? "ring-2 ring-slate-900 dark:ring-white"
-                          : "border-slate-200/80 dark:border-slate-800"
+                          : "border-line/80"
                       }`}
                       style={{ backgroundColor: p.softBg }}
                     >
                       <div className="flex items-center gap-2">
                         <PartyFlag party={code} size="md" />
-                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                        <span className="text-xs font-black text-ink">
                           {isTe ? p.shortTe : p.shortEn}
                         </span>
                       </div>
-                      <div className="font-mono-num mt-1.5 text-2xl font-black text-slate-950 dark:text-white">
+                      <div className="font-mono-num mt-1.5 text-2xl font-black text-ink">
                         {formatNumber(val)}
                       </div>
-                      <div className="text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                      <div className="text-[10px] font-semibold text-ink-muted">
                         {isTe ? "పంచాయతీలు" : "Panchayats"}
                       </div>
                     </button>
@@ -2043,9 +2043,9 @@ export function HomeClient({
             )}
             {/* MANDALS DRILL-DOWN BAR INSIDE SELECTED DISTRICT */}
             {districtMandals.length > 0 && (
-              <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="mt-5 border-t border-line pt-4">
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">
                     {isTe
                       ? `${selectedDistrict.nameTe} జిల్లా మండలాలు (${districtMandals.length}) — మండలం ఎంచుకోండి:`
                       : `${selectedDistrict.nameEn} District Mandals (${districtMandals.length}) — Select Mandal:`}
@@ -2062,8 +2062,8 @@ export function HomeClient({
                     onClick={() => setMandalFilter("all")}
                     className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
                       mandalFilter === "all"
-                        ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
-                        : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                        ? "bg-accent text-accent-fg"
+                        : "border border-line bg-surface-muted text-slate-700 hover:bg-slate-100 dark:text-slate-200"
                     }`}
                   >
                     {isTe ? "అన్ని మండలాలు" : "All Mandals"} ({filteredRaces.length})
@@ -2077,16 +2077,16 @@ export function HomeClient({
                         onClick={() => setMandalFilter(active ? "all" : m.key)}
                         className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                           active
-                            ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
-                            : "border border-slate-200 bg-white text-slate-800 hover:border-[#0070f2]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                            ? "bg-accent text-accent-fg"
+                            : "border border-line bg-surface text-slate-800 hover:border-[#0070f2]/50 dark:text-slate-200"
                         }`}
                       >
                         <span>{isTe ? m.te : m.en}</span>
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-black ${
                             active
-                              ? "bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950"
-                              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                              ? "bg-surface/20 text-white dark:text-slate-950"
+                              : "bg-surface-strong text-ink-muted"
                           }`}
                         >
                           {m.count} {isTe ? "గ్రా." : "GPs"}
@@ -2102,13 +2102,13 @@ export function HomeClient({
 
         {/* 2026 URBAN WARD RESULTS PER BODY (unofficial, published per body rather than ward-by-ward) */}
         {scopeWardSummaries && scopeWardSummaries.length > 0 && (
-          <section className="mt-8 rounded-3xl border border-amber-500/40 bg-white p-5 shadow-sm dark:bg-[#0f203d] sm:p-6">
+          <section className="mt-8 rounded-3xl border border-amber-500/40 bg-surface p-5 shadow-sm sm:p-6">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
               <div>
                 <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-black uppercase text-slate-950">
                   {isTe ? "అనధికారికం" : "Unofficial"}
                 </span>
-                <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">
+                <h2 className="mt-1 text-lg font-black text-ink">
                   {activeTab === "panchayat"
                     ? isTe
                       ? "దశల వారీగా సర్పంచ్ ఫలితాలు — పార్టీ మద్దతు (2026)"
@@ -2121,7 +2121,7 @@ export function HomeClient({
                       ? "సంస్థల వారీగా వార్డు ఫలితాలు (2026)"
                       : "Ward Results by Urban Body (2026)"}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-ink-muted">
                   {activeTab === "panchayat"
                     ? isTe
                       ? "సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి — ఇవి మీడియా నివేదించిన పార్టీ మద్దతు విజేతలు; జిల్లాల వారీ వివరాలు ప్రచురించబడలేదు"
@@ -2139,14 +2139,14 @@ export function HomeClient({
                 href={scopeWardSummaries[0]?.source.url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
-                className="text-xs font-bold text-amber-700 underline dark:text-amber-300"
+                className="text-xs font-bold text-link underline"
               >
                 {isTe ? "మూలం" : "Source"}
               </a>
             </div>
-            <div className="max-h-[28rem] overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="max-h-[28rem] overflow-auto rounded-xl border border-line">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase text-slate-500 dark:bg-slate-900">
+                <thead className="sticky top-0 bg-surface-strong text-[11px] font-bold uppercase text-slate-500">
                   <tr>
                     <th className="px-3 py-2">
                       {activeTab === "panchayat"
@@ -2172,7 +2172,7 @@ export function HomeClient({
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-line">
                   {scopeWardSummaries
                     .filter((w) => districtFilter === "all" || w.districtSlug === districtFilter)
                     .map((w) => {
@@ -2182,7 +2182,7 @@ export function HomeClient({
                         : null;
                       return (
                         <tr key={w.slug}>
-                          <td className="px-3 py-2 font-bold text-slate-900 dark:text-white">
+                          <td className="px-3 py-2 font-bold text-ink">
                             {w.nameEn}
                             <span className="ml-1 text-[10px] font-semibold text-slate-400">
                               {w.level === "zptc"
@@ -2200,10 +2200,10 @@ export function HomeClient({
                                         : "Mun."}
                             </span>
                             {w.winnerName && (
-                              <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{w.winnerName}</div>
+                              <div className="text-[10px] font-semibold text-ink-muted">{w.winnerName}</div>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-slate-600 dark:text-slate-300">
+                          <td className="px-3 py-2 text-ink-muted">
                             {w.districtSlug === "statewide"
                               ? isTe
                                 ? "రాష్ట్ర వ్యాప్తం"
@@ -2217,7 +2217,7 @@ export function HomeClient({
                             (["TDP", "JSP", "BJP", "YSRCP", "OTH"] as const).map((code) => (
                               <td
                                 key={code}
-                                className={`font-mono-num px-2 py-2 text-right ${top === code ? "font-black text-slate-950 dark:text-white" : "text-slate-600 dark:text-slate-300"}`}
+                                className={`font-mono-num px-2 py-2 text-right ${top === code ? "font-black text-ink" : "text-ink-muted"}`}
                               >
                                 {w.won?.[code] ?? 0}
                               </td>
@@ -2244,7 +2244,7 @@ export function HomeClient({
         >
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
+              <h2 className="text-xl font-black tracking-tight text-ink">
                 {selectedDistrict
                   ? isTe
                     ? `${selectedDistrict.nameTe} జిల్లా — ${ELECTION_TYPE_LABELS[activeTab].te}`
@@ -2253,7 +2253,7 @@ export function HomeClient({
                     ? `${ELECTION_TYPE_LABELS[activeTab].te} — గ్రామ & స్థానాల ఫలితాలు`
                     : `${ELECTION_TYPE_LABELS[activeTab].en} — Village & Seat Results`}
               </h2>
-              <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs font-medium text-ink-muted">
                 {selectedDistrict && activeTab === "panchayat"
                   ? isTe
                     ? `${selectedDistrict.nameTe} జిల్లాలో నమోదైన ${filteredRaces.length} గ్రామ పంచాయతీ ఫలితాలు (జిల్లాలో మొత్తం ${formatNumber(selectedDistrict.panchayats)} పంచాయతీలు).`
@@ -2273,7 +2273,7 @@ export function HomeClient({
                   setPartyFilter("all");
                 }}
                 aria-label="Filter by district"
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-[#F5C400] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-accent dark:text-slate-200"
               >
                 <option value="all">
                   {isTe ? "అన్ని 26 జిల్లాలు" : "All 26 Districts"}
@@ -2286,14 +2286,14 @@ export function HomeClient({
               </select>
 
               {/* Cards vs Compact Table Toggle */}
-              <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+              <div className="inline-flex rounded-xl border border-line bg-surface p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode("cards")}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
                     viewMode === "cards"
-                      ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
-                      : "text-slate-600 dark:text-slate-300"
+                      ? "bg-accent text-accent-fg"
+                      : "text-ink-muted"
                   }`}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
@@ -2304,8 +2304,8 @@ export function HomeClient({
                   onClick={() => setViewMode("table")}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
                     viewMode === "table"
-                      ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
-                      : "text-slate-600 dark:text-slate-300"
+                      ? "bg-accent text-accent-fg"
+                      : "text-ink-muted"
                   }`}
                 >
                   <TableProperties className="h-3.5 w-3.5" />
@@ -2323,8 +2323,8 @@ export function HomeClient({
                 onClick={() => setPartyFilter("all")}
                 className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                   partyFilter === "all"
-                    ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
-                    : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                    ? "bg-accent text-accent-fg"
+                    : "border border-line bg-surface text-ink-muted hover:bg-surface-muted"
                 }`}
               >
                 {isTe ? "అన్ని పార్టీలు" : "All Parties"}
@@ -2339,8 +2339,8 @@ export function HomeClient({
                     onClick={() => setPartyFilter(active ? "all" : code)}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold transition ${
                       active
-                        ? "border-slate-900 bg-slate-900 text-white shadow-xs dark:border-[#F5C400] dark:bg-[#F5C400] dark:text-slate-950"
-                        : "border-slate-200 bg-white text-slate-800 hover:border-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                        ? "border-accent bg-accent text-accent-fg shadow-xs"
+                        : "border-line bg-surface text-ink hover:border-line-strong"
                     }`}
                   >
                     <PartyFlag party={code} size="xs" />
@@ -2364,8 +2364,8 @@ export function HomeClient({
                     onClick={() => setPhaseFilter(ph.id)}
                     className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                       phaseFilter === ph.id
-                        ? "bg-amber-500 text-slate-950"
-                        : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                        ? "bg-accent text-accent-fg"
+                        : "border border-line bg-surface text-ink-muted hover:bg-surface-muted"
                     }`}
                   >
                     {isTe ? ph.te : ph.en}
@@ -2390,12 +2390,12 @@ export function HomeClient({
                   return (
                     <div
                       key={`${grp.districtEn}-${grp.mandalEn}`}
-                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0f203d]"
+                      className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm"
                     >
                       {/* Mandal Header */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900/70">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted px-5 py-3.5">
                         <div className="flex items-center gap-2.5">
-                          <h3 className="text-base font-black text-slate-900 dark:text-white">
+                          <h3 className="text-base font-black text-ink">
                             {isTe
                               ? `${grp.mandalTe} మండలం`
                               : `${grp.mandalEn} Mandal`}
@@ -2449,7 +2449,7 @@ export function HomeClient({
                     <button
                       type="button"
                       onClick={() => setShowAllRaces(true)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-900 shadow-xs transition hover:border-[#0070f2]/60 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      className="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 py-2.5 text-xs font-extrabold text-ink shadow-xs transition hover:border-[#0070f2]/60"
                     >
                       <span>
                         {isTe
@@ -2461,9 +2461,9 @@ export function HomeClient({
                 )}
               </>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
+              <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-xs">
                 <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-900/70">
+                  <thead className="border-b border-line bg-surface-muted text-[11px] font-bold uppercase text-slate-500">
                     <tr>
                       <th className="px-4 py-3">{isTe ? "గ్రామం / స్థానం" : "Village / Seat"}</th>
                       <th className="px-4 py-3">{isTe ? "జిల్లా · మండలం" : "District · Mandal"}</th>
@@ -2474,7 +2474,7 @@ export function HomeClient({
                       <th className="px-4 py-3 text-right">{isTe ? "స్థితి" : "Status"}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-line">
                     {filteredRaces.map((r) => {
                       const sorted = [...r.candidates].sort((a, b) => b.votes - a.votes);
                       const leader = sorted[0];
@@ -2485,17 +2485,17 @@ export function HomeClient({
                       return (
                         <tr
                           key={r.slug}
-                          className="transition hover:bg-slate-50 dark:hover:bg-slate-900/50"
+                          className="transition hover:bg-surface-muted"
                         >
-                          <td className="px-4 py-3 font-extrabold text-slate-900 dark:text-white">
+                          <td className="px-4 py-3 font-extrabold text-ink">
                             <Link
                               href={`/result/${r.slug}`}
-                              className="hover:text-amber-600 dark:hover:text-[#F5C400]"
+                              className="hover:text-accent-text"
                             >
                               {isTe ? r.titleTe : r.titleEn}
                             </Link>
                           </td>
-                          <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                          <td className="px-4 py-3 text-ink-muted">
                             {isTe ? r.districtTe : r.districtEn}
                             {r.mandalEn && (
                               <span className="text-slate-400">
@@ -2504,16 +2504,16 @@ export function HomeClient({
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-100">
+                          <td className="px-4 py-3 font-bold text-ink">
                             {leader ? (isTe ? leader.nameTe : leader.nameEn) : "—"}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 dark:text-slate-100">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-ink">
                               {leader && <PartyFlag party={leader.party} size="sm" />}
                               <span>{isTe ? p.shortTe : p.shortEn}</span>
                             </span>
                           </td>
-                          <td className="font-mono-num px-4 py-3 text-right font-bold text-slate-800 dark:text-slate-100">
+                          <td className="font-mono-num px-4 py-3 text-right font-bold text-ink">
                             {formatNumber(leader?.votes ?? 0)}
                           </td>
                           <td className="font-mono-num px-4 py-3 text-right font-black text-emerald-600 dark:text-emerald-400">
@@ -2534,7 +2534,7 @@ export function HomeClient({
               </div>
             )
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0f203d]">
+            <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-10 text-center">
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
                 {scopeRaces.length === 0
                   ? isTe
@@ -2545,7 +2545,7 @@ export function HomeClient({
                     : "No matching results for this combination of filters."}
               </p>
               {scopeRaces.length === 0 && (
-                <p className="mx-auto mt-1 max-w-lg text-xs text-slate-500 dark:text-slate-400">
+                <p className="mx-auto mt-1 max-w-lg text-xs text-ink-muted">
                   {isTe
                     ? "APVerdict కల్పిత లేదా అంచనా సంఖ్యలను చూపదు. రాష్ట్ర ఎన్నికల సంఘం ప్రకటించిన వెంటనే ఫలితాలు ఇక్కడ కనిపిస్తాయి — అప్పటివరకు sec.ap.gov.in చూడండి."
                     : "APVerdict never shows estimated or made-up numbers. Results appear here as soon as the State Election Commission declares them — meanwhile, see sec.ap.gov.in."}
@@ -2558,7 +2558,7 @@ export function HomeClient({
                   setPartyFilter("all");
                   setPhaseFilter(0);
                 }}
-                className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
+                className="mt-4 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-accent-fg"
               >
                 {isTe ? "అన్ని ఫిల్టర్లు తొలగించు" : "Reset All Filters"}
               </button>
@@ -2569,14 +2569,14 @@ export function HomeClient({
 
         {/* LIVE WEB ELECTION UPDATES & OFFICIAL SOURCES */}
         <section className="mt-10 grid gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-8">
+          <div className="rounded-3xl border border-line/90 bg-surface p-6 shadow-sm lg:col-span-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                   <Newspaper className="h-3.5 w-3.5" />
                   <span>{isTe ? "వెబ్ నుండి లైవ్ అప్‌డేట్స్" : "Live Web Election Desk"}</span>
                 </div>
-                <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
+                <h2 className="mt-0.5 text-lg font-black text-ink">
                   {isTe
                     ? "తాజా ఆంధ్రప్రదేశ్ ఎన్నికల వార్తలు & ఫలితాల అప్‌డేట్స్"
                     : "Latest Live AP Election & Panchayat Updates"}
@@ -2585,7 +2585,7 @@ export function HomeClient({
               <button
                 type="button"
                 onClick={refreshLiveData}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:text-slate-200"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
                 <span>{isTe ? "రిఫ్రెష్" : "Refresh"}</span>
@@ -2593,21 +2593,21 @@ export function HomeClient({
             </div>
 
             {liveUpdates.length > 0 ? (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-line">
                 {liveUpdates.slice(0, 6).map((u) => (
                   <a
                     key={u.id}
                     href={u.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-start justify-between gap-3 py-3 transition hover:text-amber-600 dark:hover:text-[#F5C400]"
+                    className="group flex items-start justify-between gap-3 py-3 transition hover:text-accent-text"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-800 group-hover:text-amber-600 dark:text-slate-100 dark:group-hover:text-[#F5C400]">
+                      <p className="text-sm font-bold text-slate-800 group-hover:text-accent-text dark:text-slate-100">
                         {u.title}
                       </p>
-                      <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-ink-muted">
+                        <span className="rounded bg-surface-strong px-1.5 py-0.5 text-slate-700 dark:text-slate-300">
                           {u.source}
                         </span>
                         <span>
@@ -2634,18 +2634,18 @@ export function HomeClient({
           </div>
 
           {/* Official Government Verification Sources */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-4">
+          <div className="flex flex-col justify-between rounded-3xl border border-line/90 bg-surface p-6 shadow-sm lg:col-span-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="h-4 w-4" />
                 <span>{isTe ? "అధికారిక వనరులు" : "Official Verification"}</span>
               </div>
-              <h3 className="mt-1 text-base font-black text-slate-900 dark:text-white">
+              <h3 className="mt-1 text-base font-black text-ink">
                 {isTe
                   ? "ప్రభుత్వ అధికారిక ఎన్నికల పోర్టల్స్"
                   : "Official Election Commission Portals"}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                 {isTe
                   ? "అధికారిక ధృవీకరించబడిన గెజిట్ ఫలితాల కోసం క్రింది ప్రభుత్వ పోర్టల్స్‌ను నేరుగా పరిశీలించవచ్చు:"
                   : "Cross-check official certified gazettes directly on Andhra Pradesh and India Election Commission portals:"}
@@ -2677,13 +2677,13 @@ export function HomeClient({
                     href={src.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 transition hover:border-[#0070f2]/50 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60"
+                    className="group flex items-center justify-between rounded-xl border border-line/80 bg-surface-muted/80 p-3 transition hover:border-[#0070f2]/50 hover:bg-white"
                   >
                     <div className="min-w-0 pr-2">
-                      <div className="truncate text-xs font-extrabold text-slate-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-[#F5C400]">
+                      <div className="truncate text-xs font-extrabold text-ink group-hover:text-accent-text">
                         {isTe ? src.nameTe : src.nameEn}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="text-[11px] text-ink-muted">
                         {src.desc}
                       </div>
                     </div>
@@ -2696,10 +2696,10 @@ export function HomeClient({
         </section>
 
         {/* VERDICT AI SPOTLIGHT BANNER (Zero tech jargon!) */}
-        <section className="mt-10 overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 p-6 text-white shadow-xl sm:p-8">
+        <section className="mt-10 overflow-hidden rounded-3xl bg-[image:var(--brand-grad)] p-6 text-white shadow-xl shadow-[#5d36ff]/20 sm:p-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F5C400]/20 px-3 py-1 text-xs font-bold text-[#F5C400]">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{isTe ? "తీర్పు AI అసిస్టెంట్" : "Verdict AI Assistant"}</span>
               </div>
@@ -2718,14 +2718,14 @@ export function HomeClient({
               <button
                 type="button"
                 onClick={() => openAI()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F5C400] px-5 py-3 text-sm font-extrabold text-slate-950 transition hover:bg-amber-400"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#4a25ea] shadow-sm transition hover:bg-white/90"
               >
                 <Sparkles className="h-4 w-4" />
                 <span>{isTe ? "AI చాట్ ప్రారంభించండి" : "Open Verdict AI"}</span>
               </button>
               <Link
                 href="/ai"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20"
               >
                 <span>{isTe ? "ఫుల్ పేజీ" : "Full AI View"}</span>
                 <ArrowRight className="h-4 w-4" />

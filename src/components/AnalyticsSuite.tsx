@@ -69,9 +69,9 @@ function InteractiveDonut({
   const activeSlice = arcs.find((a) => a.key === hovered) ?? null;
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
+    <div className="flex flex-col justify-between rounded-2xl border border-line/90 bg-surface p-5 shadow-xs">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+        <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
           <PieChart className="h-4 w-4 text-[#0070f2] dark:text-[#4da6ff]" />
           <span>{title}</span>
         </h3>
@@ -112,12 +112,12 @@ function InteractiveDonut({
             ))}
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="font-mono-num text-xl font-black text-slate-950 dark:text-white">
+            <span className="font-mono-num text-xl font-black text-ink">
               {activeSlice
                 ? `${unitSuffix ? activeSlice.value : formatNumber(activeSlice.value)}${unitSuffix}`
                 : centerValue}
             </span>
-            <span className="max-w-[82px] truncate text-[10px] font-bold text-slate-500 dark:text-slate-400">
+            <span className="max-w-[82px] truncate text-[10px] font-bold text-ink-muted">
               {activeSlice
                 ? isTe
                   ? activeSlice.labelTe
@@ -135,8 +135,8 @@ function InteractiveDonut({
               onMouseLeave={() => setHovered(null)}
               className={`flex cursor-pointer items-center justify-between rounded-lg px-2 py-1 text-xs transition ${
                 hovered === a.key
-                  ? "bg-slate-100 dark:bg-slate-800"
-                  : "hover:bg-slate-50 dark:hover:bg-slate-900"
+                  ? "bg-surface-strong"
+                  : "hover:bg-surface-muted"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -144,11 +144,11 @@ function InteractiveDonut({
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: a.color }}
                 />
-                <span className="font-bold text-slate-800 dark:text-slate-200">
+                <span className="font-bold text-ink">
                   {isTe ? a.labelTe : a.labelEn}
                 </span>
               </div>
-              <div className="font-mono-num font-extrabold text-slate-900 dark:text-white">
+              <div className="font-mono-num font-extrabold text-ink">
                 {unitSuffix ? `${a.value}${unitSuffix}` : formatNumber(a.value)}
                 {!unitSuffix && (
                   <span className="ml-1 text-[10px] font-semibold text-slate-400">
@@ -212,13 +212,13 @@ export function Phase3Countdown({ isTe }: { isTe: boolean }) {
   const live = left.stage !== "countdown";
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-5 py-3.5 text-white shadow-sm">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/25 bg-accent-soft px-5 py-3.5 text-ink shadow-sm">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F5C400] text-slate-950">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-fg">
           <Clock className="h-4 w-4" />
         </div>
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#F5C400]">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-accent-text">
             {left.stage === "polling"
               ? isTe
                 ? "3వ దశ పోలింగ్ జరుగుతోంది (మ. 1:00 వరకు)"
@@ -235,7 +235,7 @@ export function Phase3Countdown({ isTe }: { isTe: boolean }) {
                 ? "3వ దశ పంచాయతీ పోలింగ్ కౌంట్‌డౌన్ (డిసెం 2 · ఉదయం 7:00)"
                 : "Phase 3 Panchayat Polling Countdown (2 Dec · 7:00 AM IST)"}
           </div>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-ink-muted">
             {isTe
               ? "పోలింగ్ ఉ. 7:00 – మ. 1:00, అదే రోజు మ. 2:00 నుండి కౌంటింగ్ · అవసరమైతే రీ-పోలింగ్ డిసెం 3"
               : "Polling 7:00 AM – 1:00 PM, counting from 2:00 PM the same day · Re-poll (if any) on 3 Dec"}
@@ -253,12 +253,12 @@ export function Phase3Countdown({ isTe }: { isTe: boolean }) {
           ].map((u) => (
             <div
               key={u.lEn}
-              className="min-w-[52px] rounded-xl bg-white/10 px-2.5 py-1.5 text-center backdrop-blur-xs"
+              className="min-w-[52px] rounded-xl border border-line bg-surface px-2.5 py-1.5 text-center shadow-xs"
             >
-              <div className="font-mono-num text-base font-black text-[#F5C400]">
+              <div className="font-mono-num text-base font-black text-accent-text">
                 {String(u.v).padStart(2, "0")}
               </div>
-              <div className="text-[9px] font-bold uppercase text-slate-300">
+              <div className="text-[9px] font-bold uppercase text-ink-muted">
                 {isTe ? u.lTe : u.lEn}
               </div>
             </div>
@@ -392,19 +392,19 @@ export function AnalyticsSuite({
   return (
     <section className="mt-8 space-y-6">
       {/* Header + Declaration Progress Bar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
+      <div className="rounded-2xl border border-line/90 bg-surface p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
               <BarChart3 className="h-3.5 w-3.5" />
               <span>{isTe ? "లోతైన విశ్లేషణ & చార్టులు" : "Election Analytics & Visual Insights"}</span>
             </span>
-            <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
+            <h2 className="mt-0.5 text-lg font-black text-ink">
               {isTe ? "సంఖ్యలు ఏమి చెబుతున్నాయి?" : "What the Numbers Say"}
             </h2>
           </div>
           <div className="text-right">
-            <div className="font-mono-num text-sm font-black text-slate-900 dark:text-white">
+            <div className="font-mono-num text-sm font-black text-ink">
               {progressPct}% {isTe ? "ఫలితాలు వెల్లడి" : "Results Declared"}
             </div>
             <div className="text-[11px] font-semibold text-slate-500">
@@ -413,7 +413,7 @@ export function AnalyticsSuite({
           </div>
         </div>
 
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#e9eef7] dark:bg-[#14284b]">
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-strong">
           <div
             className="h-full rounded-full bg-gradient-to-r from-[#0070f2] via-[#6b3ff0] to-[#b83adb] transition-all duration-500"
             style={{ width: `${progressPct}%` }}
@@ -431,9 +431,9 @@ export function AnalyticsSuite({
           isTe={isTe}
         />
         {activeTab === "panchayat" && tally.turnoutPct <= 0 && gpPhaseTotals ? (
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
+          <div className="flex flex-col justify-between rounded-2xl border border-line/90 bg-surface p-5 shadow-xs">
             <div>
-              <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+              <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
                 <BarChart3 className="h-4 w-4 text-[#0070f2] dark:text-[#4da6ff]" />
                 <span>
                   {isTe
@@ -441,7 +441,7 @@ export function AnalyticsSuite({
                     : "Phase-Wise Panchayat Progress (Phases 1, 2 & 3)"}
                 </span>
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 {isTe
                   ? "ప్రతి దశలో పార్టీల వారీగా గెలిచిన సర్పంచ్‌లు & ఏకగ్రీవాలు"
                   : "Party-backed Sarpanch winners & unopposed counts by phase"}
@@ -462,10 +462,10 @@ export function AnalyticsSuite({
                   return (
                     <div key={ph}>
                       <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-xs">
-                        <span className="font-extrabold text-slate-900 dark:text-white">
+                        <span className="font-extrabold text-ink">
                           {isTe ? te : en}
                         </span>
-                        <span className="font-mono-num text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                        <span className="font-mono-num text-[11px] font-bold text-ink-muted">
                           {formatNumber(dec)} / {formatNumber(b?.total ?? 0)} ({pct}%)
                           {unop > 0 && (
                             <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -474,7 +474,7 @@ export function AnalyticsSuite({
                           )}
                         </span>
                       </div>
-                      <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-surface-strong">
                         {ordered.map((p) => {
                           const cnt = b?.byParty[p] ?? 0;
                           if (!cnt) return null;
@@ -487,17 +487,17 @@ export function AnalyticsSuite({
                           );
                         })}
                       </div>
-                      <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        <span>TDP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.TDP ?? 0)}</strong></span>
-                        <span>YSRCP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.YSRCP ?? 0)}</strong></span>
+                      <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] font-semibold text-ink-muted">
+                        <span>TDP <strong className="text-ink">{formatNumber(b?.byParty.TDP ?? 0)}</strong></span>
+                        <span>YSRCP <strong className="text-ink">{formatNumber(b?.byParty.YSRCP ?? 0)}</strong></span>
                         {(b?.byParty.JSP ?? 0) > 0 && (
-                          <span>JSP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.JSP ?? 0)}</strong></span>
+                          <span>JSP <strong className="text-ink">{formatNumber(b?.byParty.JSP ?? 0)}</strong></span>
                         )}
                         {(b?.byParty.BJP ?? 0) > 0 && (
-                          <span>BJP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.BJP ?? 0)}</strong></span>
+                          <span>BJP <strong className="text-ink">{formatNumber(b?.byParty.BJP ?? 0)}</strong></span>
                         )}
                         {(b?.byParty.OTH ?? 0) > 0 && (
-                          <span>{isTe ? "ఇతరులు" : "Others"} <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.OTH ?? 0)}</strong></span>
+                          <span>{isTe ? "ఇతరులు" : "Others"} <strong className="text-ink">{formatNumber(b?.byParty.OTH ?? 0)}</strong></span>
                         )}
                       </div>
                     </div>
@@ -519,17 +519,17 @@ export function AnalyticsSuite({
       </div>
 
       {/* Region-Wise Stacked Bar Chart (North Andhra vs Coastal Andhra vs Rayalaseema) */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
+      <div className="rounded-2xl border border-line/90 bg-surface p-5 shadow-xs">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-extrabold text-ink">
               {isTe
                 ? "ప్రాంతాల వారీగా పనితీరు (ఉత్తరాంధ్ర · కోస్తా ఆంధ్ర · రాయలసీమ)"
                 : "Regional Performance Breakdown (North Andhra · Coastal Andhra · Rayalaseema)"}
             </h3>
             <p
               className={`text-xs ${
-                tally.isSample ? "font-bold text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"
+                tally.isSample ? "font-bold text-rose-600 dark:text-rose-400" : "text-ink-muted"
               }`}
             >
               {isTe ? leadBasis.te : leadBasis.en}
@@ -539,7 +539,7 @@ export function AnalyticsSuite({
             {(["TDP", "YSRCP", "JSP", "BJP", "OTH"] as const).map((p) => (
               <span
                 key={p}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-black text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-muted px-1.5 py-0.5 text-[10px] font-black text-ink"
               >
                 <PartyFlag party={p} size="xs" />
                 <span>{isTe ? PARTIES[p].shortTe : PARTIES[p].shortEn}</span>
@@ -549,7 +549,7 @@ export function AnalyticsSuite({
         </div>
 
         {!hasRegionData && (
-          <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-xs font-semibold text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+          <p className="rounded-xl bg-surface-muted px-4 py-6 text-center text-xs font-semibold text-ink-muted">
             {isTe
               ? "ప్రాంతీయ విశ్లేషణ కోసం ఇంకా ఫలితాలు నమోదు కాలేదు."
               : "No results recorded yet for a regional breakdown."}
@@ -561,10 +561,10 @@ export function AnalyticsSuite({
             return (
               <div key={reg.key}>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-xs">
-                  <span className="font-extrabold text-slate-900 dark:text-white">
+                  <span className="font-extrabold text-ink">
                     {isTe ? reg.te : reg.key}
                   </span>
-                  <div className="font-mono-num flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  <div className="font-mono-num flex flex-wrap items-center gap-2 text-[11px] font-bold text-ink-muted">
                     <span>TDP {formatNumber(reg.counts.TDP)}</span>
                     <span>·</span>
                     <span>YSRCP {formatNumber(reg.counts.YSRCP)}</span>
@@ -582,7 +582,7 @@ export function AnalyticsSuite({
                     )}
                   </div>
                 </div>
-                <div className="flex h-4 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="flex h-4 w-full overflow-hidden rounded-full bg-surface-strong">
                   {(["TDP", "JSP", "BJP", "YSRCP", "IND"] as const).map((code) => {
                     const pct = (reg.counts[code] / denom) * 100;
                     if (pct <= 0) return null;
@@ -611,7 +611,7 @@ export function AnalyticsSuite({
           {insights.biggest && (
             <Link
               href={`/result/${insights.biggest.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d]"
+              className="group rounded-2xl border border-line bg-surface p-4 shadow-xs transition hover:border-[#0070f2]/50"
             >
               <div className="flex items-center justify-between text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
                 <span className="inline-flex items-center gap-1.5">
@@ -620,7 +620,7 @@ export function AnalyticsSuite({
                 </span>
                 <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
               </div>
-              <div className="mt-2 text-base font-black text-slate-900 dark:text-white">
+              <div className="mt-2 text-base font-black text-ink">
                 {isTe ? insights.biggest.titleTe : insights.biggest.titleEn}
               </div>
               <div className="font-mono-num mt-1 text-xl font-black text-emerald-600 dark:text-emerald-400">
@@ -635,7 +635,7 @@ export function AnalyticsSuite({
           {insights.closest && (
             <Link
               href={`/result/${insights.closest.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-rose-400 dark:border-slate-800 dark:bg-[#0f203d]"
+              className="group rounded-2xl border border-line bg-surface p-4 shadow-xs transition hover:border-rose-400"
             >
               <div className="flex items-center justify-between text-xs font-extrabold text-rose-700 dark:text-rose-400">
                 <span className="inline-flex items-center gap-1.5">
@@ -644,7 +644,7 @@ export function AnalyticsSuite({
                 </span>
                 <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-rose-500" />
               </div>
-              <div className="mt-2 text-base font-black text-slate-900 dark:text-white">
+              <div className="mt-2 text-base font-black text-ink">
                 {isTe ? insights.closest.titleTe : insights.closest.titleEn}
               </div>
               <div className="font-mono-num mt-1 text-xl font-black text-rose-600 dark:text-rose-400">
@@ -659,7 +659,7 @@ export function AnalyticsSuite({
           {insights.highestTurnout && (
             <Link
               href={`/result/${insights.highestTurnout.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-400 dark:border-slate-800 dark:bg-[#0f203d]"
+              className="group rounded-2xl border border-line bg-surface p-4 shadow-xs transition hover:border-blue-400"
             >
               <div className="flex items-center justify-between text-xs font-extrabold text-blue-700 dark:text-blue-400">
                 <span className="inline-flex items-center gap-1.5">
@@ -668,7 +668,7 @@ export function AnalyticsSuite({
                 </span>
                 <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-blue-500" />
               </div>
-              <div className="mt-2 text-base font-black text-slate-900 dark:text-white">
+              <div className="mt-2 text-base font-black text-ink">
                 {isTe ? insights.highestTurnout.titleTe : insights.highestTurnout.titleEn}
               </div>
               <div className="font-mono-num mt-1 text-xl font-black text-blue-600 dark:text-blue-400">

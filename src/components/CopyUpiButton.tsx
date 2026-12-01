@@ -9,7 +9,7 @@ export function CopyUpiButton({ value }: { value: string }) {
     <button
       type="button"
       aria-label="Copy UPI ID"
-      className="flex shrink-0 items-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-300"
+      className="flex shrink-0 items-center gap-1 text-xs font-bold text-accent-text"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);

@@ -57,7 +57,7 @@ function renderInlineBold(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, j) =>
     part.startsWith("**") && part.endsWith("**") ? (
-      <strong key={j} className="font-bold text-slate-900 dark:text-white">
+      <strong key={j} className="font-bold text-ink">
         {part.slice(2, -2)}
       </strong>
     ) : (
@@ -99,10 +99,10 @@ function renderMarkdownLite(text: string) {
         blocks.push(
           <div
             key={`tbl-${i}`}
-            className="my-2 overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950/60"
+            className="my-2 overflow-x-auto rounded-xl border border-line bg-surface"
           >
             <table className="w-full text-left text-[11px]">
-              <thead className="bg-slate-50 font-extrabold text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+              <thead className="bg-surface-muted font-extrabold text-slate-700 dark:text-slate-200">
                 <tr>
                   {header.map((h, ci) => (
                     <th key={ci} className="whitespace-nowrap px-2 py-1.5">
@@ -111,13 +111,13 @@ function renderMarkdownLite(text: string) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-line">
                 {body.map((r, ri) => (
-                  <tr key={ri} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
+                  <tr key={ri} className="hover:bg-surface-muted/70">
                     {r.map((cell, ci) => (
                       <td
                         key={ci}
-                        className={`whitespace-nowrap px-2 py-1 ${ci === 0 ? "font-bold text-slate-900 dark:text-white" : "font-mono-num text-slate-700 dark:text-slate-300"}`}
+                        className={`whitespace-nowrap px-2 py-1 ${ci === 0 ? "font-bold text-ink" : "font-mono-num text-slate-700 dark:text-slate-300"}`}
                       >
                         {renderInlineBold(cell)}
                       </td>
@@ -134,7 +134,7 @@ function renderMarkdownLite(text: string) {
 
     if (trimmed.startsWith("### ")) {
       blocks.push(
-        <h3 key={`h-${i}`} className="mt-1 text-sm font-black text-slate-950 dark:text-white">
+        <h3 key={`h-${i}`} className="mt-1 text-sm font-black text-ink">
           {renderInlineBold(trimmed.slice(4))}
         </h3>
       );
@@ -184,7 +184,7 @@ function GenerativeElectionCards({
               key={r.slug}
               href={`/result/${r.slug}`}
               onClick={onNavigate}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-[#0070f2]/50 hover:shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 transition hover:border-[#0070f2]/50 hover:shadow-sm"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -192,11 +192,11 @@ function GenerativeElectionCards({
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: party.color }}
                   />
-                  <span className="truncate text-xs font-extrabold text-slate-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-amber-400">
+                  <span className="truncate text-xs font-extrabold text-ink group-hover:text-accent-text">
                     {isTe ? r.titleTe : r.titleEn} ({r.year})
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 truncate text-[11px] text-ink-muted">
                   {r.leader
                     ? `${isTe ? r.leader.nameTe : r.leader.nameEn} · ${isTe ? party.shortTe : party.shortEn} · ${formatNumber(r.leader.votes)} (${r.leader.voteShare}%)`
                     : isTe
@@ -223,10 +223,10 @@ function GenerativeElectionCards({
   if (toolName === "getStatewideSummary" && result?.tally) {
     const tally = result.tally as StatewideTally;
     return (
-      <div className="mt-2.5 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700/80 dark:bg-slate-900/90">
-        <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-slate-900 dark:text-white">
+      <div className="mt-2.5 rounded-xl border border-line bg-surface p-3">
+        <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-ink">
           <span>{isTe ? tally.titleTe : tally.titleEn}</span>
-          <span className="font-mono-num text-amber-600 dark:text-amber-400">
+          <span className="font-mono-num text-accent-text">
             {tally.declaredSeats}/{tally.totalSeats}
           </span>
         </div>
@@ -241,11 +241,11 @@ function GenerativeElectionCards({
                   <span className="text-slate-700 dark:text-slate-200">
                     {isTe ? p.shortTe : p.shortEn}
                   </span>
-                  <span className="font-mono-num text-slate-900 dark:text-white">
+                  <span className="font-mono-num text-ink">
                     {formatNumber(total)} ({s.voteShare}%)
                   </span>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="h-1.5 overflow-hidden rounded-full bg-surface-strong">
                   <div
                     className="h-full rounded-full"
                     style={{ width: `${Math.max(4, pct)}%`, backgroundColor: p.color }}
@@ -307,9 +307,9 @@ export function VerdictAIChat({
 
   return (
     <div
-      className={`flex flex-col bg-white dark:bg-[#071226] ${
+      className={`flex flex-col bg-surface ${
         mode === "page"
-          ? "h-[calc(100vh-8.5rem)] rounded-2xl border border-slate-200 shadow-sm dark:border-slate-800"
+          ? "h-[calc(100vh-8.5rem)] rounded-2xl border border-line shadow-sm"
           : "h-full"
       }`}
     >
@@ -366,15 +366,15 @@ export function VerdictAIChat({
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center py-6 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-accent-text">
               <Sparkles className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+            <h3 className="text-base font-extrabold text-ink">
               {isTe
                 ? "ఏపీ ఎన్నికల డేటాను AI తో అడగండి"
                 : "Instant AP Election Intelligence"}
             </h3>
-            <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-sm text-xs text-ink-muted">
               {isTe
                 ? "గ్రామ పంచాయతీ నుండి పార్లమెంట్ వరకు — ఏ ఊరి ఫలితమైనా తెలుగు లేదా ఇంగ్లీషులో అడగండి."
                 : "Ask about any AP village Sarpanch, Municipal Mayor, ZPTC, MLA, or MP result in Telugu or English."}
@@ -385,7 +385,7 @@ export function VerdictAIChat({
                   key={p}
                   type="button"
                   onClick={() => append({ role: "user", content: p })}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#0070f2]/50 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#0070f2]/60/60"
+                  className="rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#0070f2]/50 hover:bg-amber-50 dark:text-slate-200 dark:hover:border-[#0070f2]/60/60"
                 >
                   {p}
                 </button>
@@ -406,8 +406,8 @@ export function VerdictAIChat({
               <div
                 className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                   m.role === "user"
-                    ? "bg-slate-900 font-semibold text-white dark:bg-amber-500 dark:text-slate-950"
-                    : "border border-slate-200/80 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"
+                    ? "bg-accent font-semibold text-accent-fg"
+                    : "border border-line/80 bg-surface-muted text-slate-700 dark:text-slate-200"
                 }`}
               >
                 <div className="space-y-1">{renderMarkdownLite(m.content)}</div>
@@ -418,7 +418,7 @@ export function VerdictAIChat({
                     return (
                       <div
                         key={inv.toolCallId}
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300"
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-accent-text"
                       >
                         <Loader2 className="h-3 w-3 animate-spin" />
                         <span>
@@ -439,7 +439,7 @@ export function VerdictAIChat({
                 })}
               </div>
               {m.role === "user" && (
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-strong text-slate-700 dark:text-slate-200">
                   <User className="h-4 w-4" />
                 </div>
               )}
@@ -466,9 +466,9 @@ export function VerdictAIChat({
       {/* Input Form */}
       <form
         onSubmit={handleSubmit}
-        className="border-t border-slate-200 p-3 dark:border-slate-800"
+        className="border-t border-line p-3"
       >
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-muted px-3 py-1.5 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20">
           <input
             value={input}
             onChange={handleInputChange}
@@ -477,12 +477,12 @@ export function VerdictAIChat({
                 ? "మీ ఊరు, మండలం లేదా నియోజకవర్గం అడగండి..."
                 : "Ask about a village, Sarpanch, Mayor, or MLA seat..."
             }
-            className="flex-1 bg-transparent py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+            className="flex-1 bg-transparent py-1.5 text-sm text-ink outline-none placeholder:text-slate-400"
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white transition hover:bg-slate-800 disabled:opacity-40 dark:bg-amber-500 dark:text-slate-950"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg transition hover:bg-accent-hover disabled:opacity-40"
             aria-label="Send prompt"
           >
             <Send className="h-4 w-4" />
@@ -500,7 +500,7 @@ export function VerdictAIDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs">
       <div className="flex-1" onClick={closeAI} />
-      <aside className="h-full w-full max-w-md border-l border-slate-200 shadow-2xl dark:border-slate-800">
+      <aside className="h-full w-full max-w-md border-l border-line shadow-2xl">
         <VerdictAIChat mode="drawer" onClose={closeAI} />
       </aside>
     </div>

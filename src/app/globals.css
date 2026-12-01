@@ -2,38 +2,93 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Theme tokens. Components use the semantic utilities below (bg-page, bg-surface, bg-surface-muted,
+ * bg-surface-strong, border-line, text-ink, text-ink-muted, bg-accent, text-accent, text-link …),
+ * which switch automatically between light and dark — no `dark:` pairs needed.
+ * Party colours (TDP yellow, YSRCP blue, …) are data, not chrome: they stay in party-colors.
+ * Amber is reserved for "Unofficial / caution" notices.
+ */
 :root {
-  --bg: #f4f7fc;
-  --bg-2: #e9eef7;
+  --bg: #f3f6fb;
   --surface: #ffffff;
-  --surface-muted: #eef3fb;
-  --border: rgba(20, 33, 58, 0.11);
-  --text: #121a2e;
-  --text-muted: #434f68;
-  --accent: #0070f2;
-  --accent-violet: #7a3fe0;
+  --surface-muted: #f1f5fb;
+  --surface-strong: #e6edf7;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --accent: #5d36ff;
+  --accent-hover: #4a25ea;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(93, 54, 255, 0.09);
+  --accent-text: #4f2ee0;
+  --link: #0064d9;
+  --inverse: #0f172a;
+  --inverse-fg: #ffffff;
+  --glow: rgba(93, 54, 255, 0.07);
+  --glow-2: rgba(0, 112, 242, 0.06);
   --brand-grad: linear-gradient(100deg, #0070f2 0%, #4b5ef2 35%, #7a3fe0 68%, #b83adb 100%);
 }
 
 .dark {
   --bg: #071226;
-  --bg-2: #0b1a33;
-  --surface: #0f203d;
-  --surface-muted: #14284b;
-  --border: rgba(255, 255, 255, 0.11);
+  --surface: #0e1d38;
+  --surface-muted: #122546;
+  --surface-strong: #19305a;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --text: #eef2fa;
-  --text-muted: #b2bdd2;
-  --accent: #4da6ff;
-  --accent-violet: #9b7bff;
+  --text-muted: #a9b5cc;
+  --accent: #9b8bff;
+  --accent-hover: #b0a3ff;
+  --accent-fg: #0b0f24;
+  --accent-soft: rgba(155, 139, 255, 0.14);
+  --accent-text: #b7abff;
+  --link: #6cb6ff;
+  --inverse: #eef2fa;
+  --inverse-fg: #071226;
+  --glow: rgba(143, 92, 255, 0.16);
+  --glow-2: rgba(46, 155, 255, 0.1);
   --brand-grad: linear-gradient(100deg, #2e9bff 0%, #5b7cff 35%, #8f5cff 68%, #d25bef 100%);
+}
+
+@theme inline {
+  --color-page: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-link: var(--link);
+  --color-inverse: var(--inverse);
+  --color-inverse-fg: var(--inverse-fg);
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg);
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
-  background-color: var(--bg);
+  /* soft brand glow at the top of every page, then the flat page colour */
+  background:
+    radial-gradient(1200px 520px at 15% -120px, var(--glow), transparent 70%),
+    radial-gradient(900px 480px at 90% -160px, var(--glow-2), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: var(--font-jakarta), var(--font-telugu), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;

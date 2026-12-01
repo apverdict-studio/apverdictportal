@@ -309,22 +309,22 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-accent-text">
             <Lock className="h-3.5 w-3.5" />
             <span>{isTe ? "పర్సనల్ కౌంటింగ్ రూమ్" : "Personal Portal Counting Room"}</span>
           </span>
-          <h1 className="mt-2 text-2xl font-black tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-black tracking-tight text-ink sm:text-3xl">
             {isTe ? "లైవ్ ఫలితాలు పబ్లిష్ & అప్‌డేట్ చేయండి" : "Publish & Update Live Election Results"}
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-muted">
             {isTe
               ? "కొత్త గ్రామ సర్పంచ్ ఫలితం జోడించండి లేదా లైవ్ ఓట్లు అప్‌డేట్ చేయండి — వెంటనే వెబ్‌సైట్ & WhatsApp కార్డులో కనిపిస్తుంది."
               : "Add any village Sarpanch, Municipal Ward, ZPTC, or Assembly update — it goes live immediately with its own SEO URL & WhatsApp OG card."}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs dark:border-slate-800 dark:bg-[#0e1525]">
-          <div className="flex items-center gap-2 font-extrabold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-xs">
+          <div className="flex items-center gap-2 font-extrabold text-ink">
             <Database className="h-4 w-4 text-emerald-500" />
             <span>
               {dbMode === "supabase"
@@ -332,7 +332,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                 : "Active: Free Local JSON Store"}
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-[11px] text-ink-muted">
             {dbMode === "supabase"
               ? "Realtime PostgreSQL persistence enabled."
               : "Add NEXT_PUBLIC_SUPABASE_URL in .env.local anytime to switch to free cloud PostgreSQL."}
@@ -355,14 +355,14 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
 
       {/* Mode Switcher: Single Live Editor vs Bulk CSV Upload */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+        <div className="inline-flex rounded-2xl border border-line bg-surface p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setAdminTab("single")}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
               adminTab === "single"
-                ? "bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                ? "bg-accent text-accent-fg"
+                : "text-ink-muted hover:bg-surface-strong"
             }`}
           >
             <PlusCircle className="h-3.5 w-3.5" />
@@ -373,8 +373,8 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
             onClick={() => setAdminTab("bulk")}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
               adminTab === "bulk"
-                ? "bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                ? "bg-accent text-accent-fg"
+                : "text-ink-muted hover:bg-surface-strong"
             }`}
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -385,8 +385,8 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
             onClick={() => setAdminTab("sync")}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
               adminTab === "sync"
-                ? "bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                ? "bg-accent text-accent-fg"
+                : "text-ink-muted hover:bg-surface-strong"
             }`}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -397,21 +397,21 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
             onClick={() => setAdminTab("tally")}
             className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
               adminTab === "tally"
-                ? "bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                ? "bg-accent text-accent-fg"
+                : "text-ink-muted hover:bg-surface-strong"
             }`}
           >
             <span>{isTe ? "సర్పంచ్ లెక్క (దశల వారీగా)" : "Sarpanch Tally"}</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 dark:border-slate-800 dark:bg-[#0e1525]">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1.5">
           <label className="text-xs font-bold text-slate-500">Admin PIN:</label>
           <input
             type="password"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
-            className="w-24 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="w-24 rounded-lg border border-line bg-surface-muted px-2.5 py-1 text-xs font-bold text-ink outline-none focus:border-accent"
           />
         </div>
       </div>
@@ -422,13 +422,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
           <SecProbe pin={pin} />
         </div>
       ) : adminTab === "sync" ? (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-6 shadow-xs">
+          <h2 className="text-base font-extrabold text-ink">
             Live Auto-Sync from Google Sheets / Published CSV URL
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-ink-muted">
             Maintain live counting data with volunteers in Google Sheets (File → Share → Publish to web → CSV), paste the HTTPS link below (or set{" "}
-            <code className="rounded bg-slate-100 px-1 py-0.5 font-mono dark:bg-slate-800">LIVE_SHEET_CSV_URL</code>{" "}
+            <code className="rounded bg-surface-strong px-1 py-0.5 font-mono">LIVE_SHEET_CSV_URL</code>{" "}
             in Vercel), and sync straight into Supabase + Edge Cache in 1 click.
           </p>
 
@@ -438,7 +438,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
               value={syncUrl}
               onChange={(e) => setSyncUrl(e.target.value)}
               placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv (leave blank to refresh live web news & cache)"
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900"
+              className="flex-1 rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-xs font-semibold outline-none focus:border-accent"
             />
             <button
               type="button"
@@ -467,7 +467,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                   setSyncing(false);
                 }
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-amber-500 dark:text-slate-950"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-xs font-extrabold text-accent-fg transition hover:bg-accent-hover disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
               <span>{syncing ? "Syncing..." : "Sync Now"}</span>
@@ -510,7 +510,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       ) : (
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* Left: Race Selector List */}
-        <aside className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-4">
+        <aside className="rounded-2xl border border-line bg-surface p-4 shadow-xs lg:col-span-4">
           <button
             type="button"
             onClick={() => loadRaceIntoForm("__new__")}
@@ -536,7 +536,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition ${
                     active
                       ? "bg-slate-900 text-white dark:bg-slate-800"
-                      : "hover:bg-slate-50 dark:hover:bg-slate-900/80"
+                      : "hover:bg-surface-muted"
                   }`}
                 >
                   <div className="min-w-0 pr-2">
@@ -569,10 +569,10 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
         {/* Right: Editor Form */}
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-8"
+          className="rounded-2xl border border-line bg-surface p-6 shadow-xs lg:col-span-8"
         >
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+            <h2 className="text-base font-extrabold text-ink">
               {selectedSlug === "__new__"
                 ? isTe
                   ? "కొత్త ఫలితం పబ్లిష్ చేయండి"
@@ -587,7 +587,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                 type="password"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                className="w-24 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-900 outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="w-24 rounded-lg border border-line bg-surface-muted px-2.5 py-1 text-xs font-bold text-ink outline-none focus:border-accent"
               />
             </div>
           </div>
@@ -623,13 +623,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
           {/* Basic Metadata Grid */}
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Election Type
               </label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as ElectionType)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
               >
                 <option value="panchayat">Panchayat / Sarpanch</option>
                 <option value="municipal">Municipal / Mayor</option>
@@ -639,13 +639,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 District (26 AP Districts)
               </label>
               <select
                 value={districtSlug}
                 onChange={(e) => setDistrictSlug(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
               >
                 {districts.map((d) => (
                   <option key={d.slug} value={d.slug}>
@@ -655,13 +655,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ResultStatus)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
               >
                 <option value="leading">Leading · Live</option>
                 <option value="declared">Declared Winner</option>
@@ -677,13 +677,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               {type === "panchayat" ? (
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-ink-muted">
                     Phase {year === 2026 ? "*" : ""}
                   </label>
                   <select
                     value={phase}
                     onChange={(e) => setPhase(Number(e.target.value) as 0 | 1 | 2 | 3)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                    className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
                   >
                     <option value={0}>— choose —</option>
                     <option value={1}>Phase 1 · 26 Nov</option>
@@ -693,13 +693,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                 </div>
               ) : (
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+                  <label className="mb-1 block text-xs font-bold text-ink-muted">
                     Post {year === 2026 ? "*" : ""}
                   </label>
                   <select
                     value={subType}
                     onChange={(e) => setSubType(e.target.value as "" | MunicipalSubType | ParishadSubType)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                    className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
                   >
                     <option value="">— choose —</option>
                     {type === "municipal" ? (
@@ -721,42 +721,42 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
           )}
 
           {/* Source of this result — required. Only official results count in totals. */}
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="mt-4 rounded-2xl border border-line bg-surface-muted/70 p-4">
             <div className="mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">
               Source of this result *
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Type</label>
+                <label className="mb-1 block text-xs font-bold text-ink-muted">Type</label>
                 <select
                   value={sourceKind}
                   onChange={(e) => setSourceKind(e.target.value as "official" | "media")}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
                 >
                   <option value="official">Official — SEC / Returning Officer / ECI</option>
                   <option value="media">Media report — newspaper / TV</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Source name *</label>
+                <label className="mb-1 block text-xs font-bold text-ink-muted">Source name *</label>
                 <input
                   value={sourceLabel}
                   onChange={(e) => setSourceLabel(e.target.value)}
                   placeholder={sourceKind === "official" ? "e.g. SEC AP result bulletin, 03-11-2026" : "e.g. Eenadu, 03-11-2026"}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 outline-none focus:border-amber-500"
+                  className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold outline-none focus:border-accent"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">Link (https)</label>
+                <label className="mb-1 block text-xs font-bold text-ink-muted">Link (https)</label>
                 <input
                   value={sourceUrl}
                   onChange={(e) => setSourceUrl(e.target.value)}
                   placeholder="https://…"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900 outline-none focus:border-amber-500"
+                  className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold outline-none focus:border-accent"
                 />
               </div>
             </div>
-            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-[11px] text-ink-muted">
               Media reports are shown with an amber “Media report” label and are <b>not</b> counted in totals, maps or
               charts until you switch them to Official.
             </p>
@@ -764,7 +764,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Village / Seat Name (English) *
               </label>
               <input
@@ -772,58 +772,58 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                 value={titleEn}
                 onChange={(e) => setTitleEn(e.target.value)}
                 placeholder="e.g. Tenali Rural Gram Panchayat"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold outline-none focus:border-accent"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Village / Seat Name (తెలుగు)
               </label>
               <input
                 value={titleTe}
                 onChange={(e) => setTitleTe(e.target.value)}
                 placeholder="ఉదా: తెనాలి రూరల్ గ్రామ పంచాయతీ"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-900"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold outline-none focus:border-accent"
               />
             </div>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-4">
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Mandal (EN)
               </label>
               <input
                 value={mandalEn}
                 onChange={(e) => setMandalEn(e.target.value)}
                 placeholder="e.g. Tenali"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Year
               </label>
               <input
                 type="number"
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
-                className="font-mono-num w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                className="font-mono-num w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Total Voters (0 = not known)
               </label>
               <input
                 type="number"
                 value={totalVoters}
                 onChange={(e) => setTotalVoters(Number(e.target.value))}
-                className="font-mono-num w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                className="font-mono-num w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-semibold"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-slate-600 dark:text-slate-300">
+              <label className="mb-1 block text-xs font-bold text-ink-muted">
                 Rounds (Done / Total)
               </label>
               <div className="flex gap-1.5">
@@ -831,13 +831,13 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                   type="number"
                   value={roundsCounted}
                   onChange={(e) => setRoundsCounted(Number(e.target.value))}
-                  className="font-mono-num w-1/2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  className="font-mono-num w-1/2 rounded-xl border border-line bg-surface-muted px-2.5 py-2 text-xs font-semibold"
                 />
                 <input
                   type="number"
                   value={totalRounds}
                   onChange={(e) => setTotalRounds(Number(e.target.value))}
-                  className="font-mono-num w-1/2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                  className="font-mono-num w-1/2 rounded-xl border border-line bg-surface-muted px-2.5 py-2 text-xs font-semibold"
                 />
               </div>
             </div>
@@ -886,14 +886,14 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
               ].map((row, idx) => (
                 <div
                   key={idx}
-                  className="grid gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50 sm:grid-cols-12"
+                  className="grid gap-2.5 rounded-xl border border-line bg-surface-muted/70 p-3 sm:grid-cols-12"
                 >
                   <div className="sm:col-span-4">
                     <input
                       value={row.en}
                       onChange={(e) => row.setEn(e.target.value)}
                       placeholder={`${row.label} (English)`}
-                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                      className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold"
                     />
                   </div>
                   <div className="sm:col-span-3">
@@ -901,14 +901,14 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                       value={row.te}
                       onChange={(e) => row.setTe(e.target.value)}
                       placeholder="తెలుగు పేరు"
-                      className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-900"
+                      className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold"
                     />
                   </div>
                   <div className="sm:col-span-2">
                     <select
                       value={row.party}
                       onChange={(e) => row.setParty(e.target.value as PartyCode)}
-                      className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
+                      className="w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-xs font-bold"
                     >
                       {PARTY_OPTIONS.map((p) => (
                         <option key={p} value={p}>
@@ -923,7 +923,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
                       value={row.votes}
                       onChange={(e) => row.setVotes(Number(e.target.value))}
                       placeholder="Votes"
-                      className="font-mono-num w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-900"
+                      className="font-mono-num w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-bold"
                     />
                   </div>
                 </div>
@@ -935,7 +935,7 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-xs font-extrabold text-accent-fg transition hover:bg-accent-hover disabled:opacity-50"
             >
               {saving ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
@@ -950,30 +950,30 @@ export function AdminCountingRoom({ initialRaces, districts, dbMode, dbHealth }:
       )}
 
       {/* Free Cloud DB Setup Instructions */}
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0e1525]">
-        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+      <section className="mt-8 rounded-2xl border border-line bg-surface p-6">
+        <h3 className="text-sm font-extrabold text-ink">
           Connect Free Cloud PostgreSQL (Supabase Free Tier — $0/month)
         </h3>
-        <ol className="mt-2.5 list-decimal space-y-1.5 pl-5 text-xs text-slate-600 dark:text-slate-300">
+        <ol className="mt-2.5 list-decimal space-y-1.5 pl-5 text-xs text-ink-muted">
           <li>
             Create a free project at <strong>supabase.com</strong> (includes 500MB PostgreSQL + Realtime WebSockets).
           </li>
           <li>
             Open <strong>SQL Editor</strong> in Supabase and run{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono dark:bg-slate-800">
+            <code className="rounded bg-surface-strong px-1.5 py-0.5 font-mono">
               supabase/schema.sql
             </code>
             .
           </li>
           <li>
-            Add <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono dark:bg-slate-800">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono dark:bg-slate-800">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, and{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono dark:bg-slate-800">SUPABASE_SERVICE_ROLE_KEY</code> to{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono dark:bg-slate-800">.env.local</code> (or Vercel Environment Variables).
+            Add <code className="rounded bg-surface-strong px-1.5 py-0.5 font-mono">NEXT_PUBLIC_SUPABASE_URL</code>,{" "}
+            <code className="rounded bg-surface-strong px-1.5 py-0.5 font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, and{" "}
+            <code className="rounded bg-surface-strong px-1.5 py-0.5 font-mono">SUPABASE_SERVICE_ROLE_KEY</code> to{" "}
+            <code className="rounded bg-surface-strong px-1.5 py-0.5 font-mono">.env.local</code> (or Vercel Environment Variables).
           </li>
           <li>
             Optional: Add a free{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono dark:bg-slate-800">GOOGLE_GENERATIVE_AI_API_KEY</code>{" "}
+            <code className="rounded bg-surface-strong px-1.5 py-0.5 font-mono">GOOGLE_GENERATIVE_AI_API_KEY</code>{" "}
             from Google AI Studio to upgrade Verdict AI from the built-in local stream engine to Gemini 2.5 Flash.
           </li>
         </ol>

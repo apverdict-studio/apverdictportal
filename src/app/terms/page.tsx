@@ -12,14 +12,14 @@ export default function TermsPage() {
       <span className="text-xs font-bold uppercase tracking-wider text-[#0070f2] dark:text-[#4da6ff]">
         Legal · వినియోగ నిబంధనలు
       </span>
-      <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
+      <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
         Terms of Use &amp; Civic Disclaimer
       </h1>
       <p className="mt-2 text-xs font-semibold text-slate-500">Last updated: December 1, 2026</p>
 
       <div className="mt-6 space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">1. Independent Public Information Portal</h2>
+          <h2 className="text-base font-extrabold text-ink">1. Independent Public Information Portal</h2>
           <p className="mt-1.5">
             TeluguElectionResults.com (ప్రజాతీర్పు) is an independent, non-partisan civic election data portal for Andhra Pradesh and Telangana. It is not affiliated
             with, endorsed by, or funded by any political party, candidate, or government authority including the
@@ -28,7 +28,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">2. Official vs. Media-Reported Figures</h2>
+          <h2 className="text-base font-extrabold text-ink">2. Official vs. Media-Reported Figures</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>
               <strong>AP &amp; Telangana Assembly &amp; Lok Sabha (2014–2024):</strong> Compiled from certified Election Commission
@@ -48,7 +48,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">3. No Warranty &amp; Corrections</h2>
+          <h2 className="text-base font-extrabold text-ink">3. No Warranty &amp; Corrections</h2>
           <p className="mt-1.5">
             While we take care to verify every figure and update corrections promptly, all information is provided
             &ldquo;as is&rdquo; for public informational purposes without warranty of any kind. If you spot a discrepancy
@@ -66,7 +66,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">4. Acceptable Use</h2>
+          <h2 className="text-base font-extrabold text-ink">4. Acceptable Use</h2>
           <p className="mt-1.5">
             You are welcome to share links, village results, and downloaded map/WhatsApp cards with attribution to
             TeluguElectionResults.com. Automated bulk scraping of our API endpoints or attempts to disrupt service availability are
@@ -76,10 +76,10 @@ export default function TermsPage() {
       </div>
 
       <div className="mt-10 flex gap-3">
-        <Link href="/" className="rounded-xl bg-[#0070f2] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0058c4]">
+        <Link href="/" className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg shadow-sm hover:bg-accent-hover">
           ← Back to results
         </Link>
-        <Link href="/privacy" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">
+        <Link href="/privacy" className="rounded-xl border border-line-strong px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-200">
           Privacy Policy →
         </Link>
       </div>

@@ -22,7 +22,7 @@ export default function TelanganaPage() {
         </div>
         <Link
           href="/"
-          className="rounded-xl border border-[#14213a]/15 bg-white px-4 py-2 text-xs font-extrabold text-[#121a2e] shadow-xs transition hover:border-[#0070f2] hover:text-[#0070f2] dark:border-white/15 dark:bg-[#0f203d] dark:text-white"
+          className="rounded-xl border border-[#14213a]/15 bg-surface px-4 py-2 text-xs font-extrabold text-[#121a2e] shadow-xs transition hover:border-[#0070f2] hover:text-[#0070f2] dark:border-white/15 dark:text-white"
         >
           ← Switch to Andhra Pradesh (AP Live)
         </Link>

@@ -57,7 +57,7 @@ export function SupportBanner() {
     ? `ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాలు — ఒకే చోట, తెలుగులో: ${siteUrl}`
     : `Andhra Pradesh election results — all in one place: ${siteUrl}`;
   const item =
-    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold text-slate-100 transition hover:bg-slate-800";
+    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold text-ink transition hover:bg-surface-muted";
 
   const copyUpi = async () => {
     try {
@@ -70,7 +70,7 @@ export function SupportBanner() {
   };
 
   return (
-    <div className="border-b border-[#14213a]/10 bg-[#e9eef7] px-3 py-2 text-center text-[#121a2e] dark:border-white/10 dark:bg-[#0b1a33] dark:text-slate-200">
+    <div className="border-b border-[#14213a]/10 bg-surface-strong px-3 py-2 text-center text-[#121a2e] dark:border-white/10 dark:text-slate-200">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-xs sm:text-sm">
         <span className="font-semibold">
           <strong className="font-extrabold text-[#121a2e] dark:text-white">{isTe ? "అందరికీ ఉచితం · స్వతంత్ర పోర్టల్" : "Free & Independent"}</strong>
@@ -92,7 +92,7 @@ export function SupportBanner() {
           </button>
 
           {open && (
-            <span className="absolute left-1/2 top-full z-50 mt-2 block w-72 -translate-x-1/2 rounded-xl border border-slate-700 bg-slate-900 p-2 text-left shadow-xl">
+            <span className="absolute left-1/2 top-full z-50 mt-2 block w-72 -translate-x-1/2 rounded-xl border border-line bg-surface p-2 text-left shadow-xl">
               {validUpi &&
                 (isMobile ? (
                   <a href={upiLink} className={item}>
@@ -100,15 +100,15 @@ export function SupportBanner() {
                     {isTe ? "UPI ద్వారా పంపండి (PhonePe / GPay / Paytm)" : "Send via UPI (PhonePe / GPay / Paytm)"}
                   </a>
                 ) : (
-                  <span className="block px-3 py-2 text-xs text-slate-200">
-                    <span className="font-bold text-white">{isTe ? "UPI ID కి పంపండి:" : "Pay this UPI ID:"}</span>
-                    <span className="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-slate-800 px-2.5 py-1.5 font-mono">
+                  <span className="block px-3 py-2 text-xs text-ink-muted">
+                    <span className="font-bold text-ink">{isTe ? "UPI ID కి పంపండి:" : "Pay this UPI ID:"}</span>
+                    <span className="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-surface-strong px-2.5 py-1.5 font-mono text-ink">
                       <span className="truncate">{UPI_ID}</span>
-                      <button type="button" onClick={copyUpi} className="shrink-0 text-amber-400" aria-label="Copy UPI ID">
+                      <button type="button" onClick={copyUpi} className="shrink-0 text-accent-text" aria-label="Copy UPI ID">
                         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       </button>
                     </span>
-                    <span className="mt-1 block text-[11px] text-slate-400">
+                    <span className="mt-1 block text-[11px] text-ink-muted">
                       {isTe ? "పేరు" : "Name"}: {UPI_NAME}
                     </span>
                   </span>
@@ -130,7 +130,7 @@ export function SupportBanner() {
                 {isTe ? "WhatsApp లో షేర్ చేయండి" : "Share on WhatsApp"}
               </a>
               <a href="/support" className={item}>
-                <Heart className="h-4 w-4 text-amber-400" />
+                <Heart className="h-4 w-4 text-accent" />
                 {isTe ? "అన్ని మద్దతు మార్గాలు (UPI QR) →" : "All ways to support (UPI QR) →"}
               </a>
               <a href={X_URL} target="_blank" rel="noopener noreferrer" className={item}>

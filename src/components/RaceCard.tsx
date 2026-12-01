@@ -56,7 +56,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
 
   return (
     <>
-      <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-[#0f203d] dark:hover:border-slate-700">
+      <article className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line/90 bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md">
         {/* Authentic Top Party Color Strip */}
         <div
           className="absolute inset-x-0 top-0 h-1.5"
@@ -67,7 +67,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
           {/* Badges row */}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-md bg-surface-strong px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">
                 {subTypeBadge} · {race.year}
               </span>
               {race.isSampleData && (
@@ -76,7 +76,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
                 </span>
               )}
               {race.phase && (
-                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="rounded-md bg-surface-strong px-1.5 py-0.5 text-[10px] font-bold text-ink-muted">
                   {isTe ? `${race.phase}వ దశ` : `Phase ${race.phase}`}
                 </span>
               )}
@@ -95,10 +95,10 @@ export function RaceCard({ race }: { race: ElectionRace }) {
 
           {/* Title & Subtitle */}
           <Link href={`/result/${race.slug}`} className="block">
-            <h3 className="text-lg font-extrabold tracking-tight text-slate-900 transition group-hover:text-amber-600 dark:text-white dark:group-hover:text-amber-400">
+            <h3 className="text-lg font-extrabold tracking-tight text-ink transition group-hover:text-accent-text">
               {isTe ? race.titleTe : race.titleEn}
             </h3>
-            <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs font-medium text-ink-muted">
               {isTe ? race.subtitleTe : race.subtitleEn}
             </p>
           </Link>
@@ -108,7 +108,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
 
           {/* Winner / Leader Banner with Authentic Party Flag */}
           {leader && (
-            <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/90 px-3.5 py-2.5 dark:border-slate-800/80 dark:bg-slate-900/60">
+            <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted/90 px-3.5 py-2.5">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   {nonPartyPoll ? (
@@ -120,11 +120,11 @@ export function RaceCard({ race }: { race: ElectionRace }) {
                   ) : (
                     <PartyFlag party={leader.party} size="md" />
                   )}
-                  <span className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                  <span className="truncate text-sm font-extrabold text-ink">
                     {isTe ? leader.nameTe : leader.nameEn}
                   </span>
                 </div>
-                <span className="mt-0.5 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <span className="mt-0.5 block text-[11px] font-semibold text-ink-muted">
                   {nonPartyPoll
                     ? isTe
                       ? `${leaderParty.shortTe} మద్దతు అభ్యర్థి`
@@ -168,14 +168,14 @@ export function RaceCard({ race }: { race: ElectionRace }) {
                         {nonPartyPoll ? (isTe ? " మద్దతు" : "-backed") : ""})
                       </span>
                     </span>
-                    <span className="font-mono-num shrink-0 pl-2 font-bold text-slate-800 dark:text-slate-100">
+                    <span className="font-mono-num shrink-0 pl-2 font-bold text-ink">
                       {formatNumber(cand.votes)}{" "}
                       <span className="text-[11px] font-medium text-slate-400">
                         ({cand.voteShare}%)
                       </span>
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-surface-strong">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -191,12 +191,12 @@ export function RaceCard({ race }: { race: ElectionRace }) {
         </div>
 
         {/* Footer Meta + Quick Actions */}
-        <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800/80">
-          <div className="mb-2.5 flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        <div className="mt-4 border-t border-line pt-3">
+          <div className="mb-2.5 flex items-center justify-between text-[11px] font-semibold text-ink-muted">
             <span className="inline-flex items-center gap-1">
               <TrendingUp className="h-3.5 w-3.5 text-[#0070f2] dark:text-[#4da6ff]" />
               {isTe ? "పోలింగ్:" : "Turnout:"}{" "}
-              <strong className="font-mono-num text-slate-800 dark:text-slate-200">
+              <strong className="font-mono-num text-ink">
                 {race.turnout > 0 ? `${race.turnout}%` : "—"}
               </strong>
             </span>
@@ -221,7 +221,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
           <div className="flex items-center gap-2">
             <Link
               href={`/result/${race.slug}`}
-              className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
+              className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-accent px-3 py-2 text-xs font-bold text-accent-fg transition hover:bg-accent-hover"
             >
               <span>{isTe ? "పూర్తి వివరాలు" : "Full Scorecard"}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -243,7 +243,7 @@ export function RaceCard({ race }: { race: ElectionRace }) {
             <button
               type="button"
               onClick={() => setShareOpen(true)}
-              className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center justify-center gap-1 rounded-xl border border-line bg-surface-muted px-2.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-surface-strong dark:text-slate-200"
               title="Share WhatsApp Card"
             >
               <Share2 className="h-3.5 w-3.5" />

@@ -86,12 +86,12 @@ function Select({
 }) {
   return (
     <label className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</span>
+      <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">{label}</span>
       <select
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        className="w-full rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-sm font-bold text-ink outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {children}
       </select>
@@ -297,14 +297,14 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
   if (selectedOfficialRace) crumbs.push({ label: villageNameOf(selectedOfficialRace, te), onClick: () => {} });
   else if (selectedGpVillage) crumbs.push({ label: te ? selectedGpVillage.villageTe : selectedGpVillage.villageEn, onClick: () => {} });
 
-  const th = "px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400";
+  const th = "px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-ink-muted";
   const td = "px-3 py-2.5 align-middle";
-  const rowBtn = "cursor-pointer border-t border-slate-100 transition hover:bg-[#eef3fb] dark:border-white/10 dark:hover:bg-[#14284b]/70";
+  const rowBtn = "cursor-pointer border-t border-line transition hover:bg-surface-muted";
 
   return (
     <section
       id="sarpanch-explorer"
-      className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-6"
+      className="mt-8 rounded-3xl border border-line/90 bg-surface p-5 shadow-sm sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -312,12 +312,12 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
             <MapPin className="h-3.5 w-3.5" />
             {te ? "మీ ఊరి సర్పంచ్ ఫలితం" : "Find your village sarpanch"}
           </div>
-          <h2 className="mt-1 text-xl font-black text-slate-900 dark:text-white">
+          <h2 className="mt-1 text-xl font-black text-ink">
             {te ? "జిల్లా → నియోజకవర్గం → మండలం → పంచాయతీ" : "District → Constituency → Mandal → Panchayat"}
           </h2>
           {stateTotals.total > 0 && (
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <span className="rounded-full bg-surface-strong px-2.5 py-0.5 text-slate-700 dark:text-slate-200">
                 {te
                   ? `వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)}`
                   : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)}`}
@@ -341,7 +341,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
               className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
                 phase === p.id
                   ? "bg-gradient-to-r from-[#0070f2] to-[#4b5ef2] text-white shadow-sm shadow-[#0070f2]/25"
-                  : "border border-[#14213a]/15 bg-white text-[#434f68] hover:border-[#0070f2]/40 hover:bg-[#f4f7fc] dark:border-white/15 dark:bg-[#0f203d] dark:text-slate-200"
+                  : "border border-[#14213a]/15 bg-surface text-[#434f68] hover:border-[#0070f2]/40 hover:bg-[#f4f7fc] dark:border-white/15 dark:text-slate-200"
               }`}
             >
               {te ? p.te : p.en}
@@ -357,7 +357,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
           value={villageQuery}
           onChange={(e) => setVillageQuery(e.target.value)}
           placeholder={te ? "గ్రామం / పంచాయతీ / విజేత పేరు టైప్ చేయండి (13,208 గ్రామాలు)…" : "Search any village, panchayat or winner (13,208 GPs)…"}
-          className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-9 text-sm font-semibold text-slate-900 outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          className="w-full rounded-xl border border-line-strong bg-surface py-2.5 pl-9 pr-9 text-sm font-semibold text-ink outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20"
         />
         {villageQuery && (
           <button type="button" onClick={() => setVillageQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
@@ -365,7 +365,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
           </button>
         )}
         {villageQuery.trim().length >= 2 && (
-          <div className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <div className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-line bg-surface shadow-lg">
             {searching ? (
               <div className="flex items-center gap-2 px-4 py-3 text-xs text-slate-500">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -385,17 +385,17 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                     key={r.id}
                     type="button"
                     onClick={() => jumpToGp(r)}
-                    className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 text-left text-sm last:border-0 hover:bg-[#eef3fb] dark:border-white/10 dark:hover:bg-[#14284b]/70"
+                    className="flex w-full items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-left text-sm last:border-0 hover:bg-surface-muted"
                   >
                     <span className="min-w-0">
-                      <span className="font-bold text-slate-900 dark:text-white">
+                      <span className="font-bold text-ink">
                         {te ? r.villageTe : r.villageEn}
                       </span>
                       <span className="ml-2 text-xs text-slate-500">
                         {r.mandalSlug} · {dist ? (te ? dist.nameTe : dist.nameEn) : r.districtSlug} · P{r.phase}
                       </span>
                       {r.winnerTe && (
-                        <span className="block text-xs text-slate-600 dark:text-slate-300">
+                        <span className="block text-xs text-ink-muted">
                           {te ? "విజేత" : "Winner"}: {r.winnerTe}
                         </span>
                       )}
@@ -495,19 +495,19 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
             <button
               type="button"
               onClick={c.onClick}
-              className={i === crumbs.length - 1 ? "text-slate-900 dark:text-white" : "text-[#0070f2] hover:underline dark:text-[#4da6ff]"}
+              className={i === crumbs.length - 1 ? "text-ink" : "text-[#0070f2] hover:underline dark:text-[#4da6ff]"}
             >
               {c.label}
             </button>
           </span>
         ))}
-        <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-[10px] text-ink-muted">
           {te ? phaseLabel.te : phaseLabel.en}
         </span>
       </nav>
 
       {/* Results panel */}
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
         {/* LEVEL 4: one village */}
         {selectedOfficialRace ? (
           <div className="p-4">
@@ -535,15 +535,15 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                     </span>
                   )}
                   {selectedGpVillage.status === "awaited" && (
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    <span className="rounded-full bg-surface-strong px-2.5 py-0.5 text-[11px] font-bold text-ink-muted">
                       {te ? "ఫలితం వేచి ఉంది" : "Result awaited"}
                     </span>
                   )}
                 </div>
-                <h3 className="mt-2 text-xl font-black text-slate-900 dark:text-white">
+                <h3 className="mt-2 text-xl font-black text-ink">
                   {selectedGpVillage.villageTe}
                   {selectedGpVillage.villageEn && selectedGpVillage.villageEn !== selectedGpVillage.villageTe && (
-                    <span className="ml-2 text-base font-bold text-slate-500 dark:text-slate-400">
+                    <span className="ml-2 text-base font-bold text-ink-muted">
                       ({selectedGpVillage.villageEn})
                     </span>
                   )}
@@ -568,11 +568,11 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
               )}
             </div>
 
-            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <div className="mt-4 rounded-2xl border border-line bg-surface-muted p-4">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 {te ? "సర్పంచ్ విజేత" : "Sarpanch Winner"}
               </div>
-              <div className="mt-1 text-lg font-black text-slate-900 dark:text-white">
+              <div className="mt-1 text-lg font-black text-ink">
                 {selectedGpVillage.winnerTe || (te ? "ఫలితం ఇంకా ప్రకటించబడలేదు" : "Result not declared yet")}
               </div>
               {selectedGpVillage.margin > 0 && (
@@ -619,7 +619,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                     setTimeout(() => setCopiedLink(false), 2000);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:text-slate-200"
               >
                 {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copiedLink ? (te ? "లింక్ కాపీ అయింది" : "Link Copied") : te ? "లింక్ కాపీ" : "Copy Link"}</span>
@@ -637,7 +637,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
         ) : mNode ? (
           /* LEVEL 3: all panchayats in a mandal */
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-900/60">
+            <thead className="bg-surface-muted">
               <tr>
                 <th className={th}>{te ? "పంచాయతీ / గ్రామం" : "Panchayat / Village"}</th>
                 <th className={th}>{te ? "దశ" : "Phase"}</th>
@@ -667,7 +667,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
               ) : (
                 gpVillages.map((v) => (
                   <tr key={v.id} className={rowBtn} onClick={() => setVillage(v.id)}>
-                    <td className={`${td} font-bold text-slate-900 dark:text-white`}>
+                    <td className={`${td} font-bold text-ink`}>
                       <div>{te ? v.villageTe : v.villageEn}</div>
                       {v.villageEn !== v.villageTe && (
                         <div className="text-[11px] font-medium text-slate-500">{te ? v.villageEn : v.villageTe}</div>
@@ -676,7 +676,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                     <td className={td}>P{v.phase}</td>
                     <td className={td}>
                       {v.winnerTe ? (
-                        <span className="font-semibold text-slate-900 dark:text-white">{v.winnerTe}</span>
+                        <span className="font-semibold text-ink">{v.winnerTe}</span>
                       ) : (
                         <span className="text-slate-400">{te ? "ఫలితం వేచి ఉంది" : "Awaited"}</span>
                       )}
@@ -715,7 +715,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
         ) : dNode ? (
           /* LEVEL 2: all mandals of a district (or of one constituency) */
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-900/60">
+            <thead className="bg-surface-muted">
               <tr>
                 <th className={th}>{te ? "మండలం" : "Mandal"}</th>
                 <th className={th}>{te ? "నియోజకవర్గం" : "Constituency"}</th>
@@ -738,8 +738,8 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                   const b = mandalTallies[m.id];
                   return (
                     <tr key={m.id} className={rowBtn} onClick={() => { setMandal(m.id); setVillage("all"); }}>
-                      <td className={`${td} font-bold text-slate-900 dark:text-white`}>{m.nameEn}</td>
-                      <td className={`${td} text-xs text-slate-600 dark:text-slate-300`}>
+                      <td className={`${td} font-bold text-ink`}>{m.nameEn}</td>
+                      <td className={`${td} text-xs text-ink-muted`}>
                         {acsOfMandal(m.id).map((c) => (te ? c.nameTe : c.nameEn)).join(", ") || "—"}
                       </td>
                       <td className={`${td} font-mono text-xs`}>
@@ -757,7 +757,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
         ) : (
           /* LEVEL 1: all 26 districts */
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-900/60">
+            <thead className="bg-surface-muted">
               <tr>
                 <th className={th}>{te ? "జిల్లా" : "District"}</th>
                 <th className={th}>{te ? "మండలాలు" : "Mandals"}</th>
@@ -774,7 +774,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                     className={rowBtn}
                     onClick={() => { setDistrict(d.slug); setAc("all"); setMandal("all"); setVillage("all"); }}
                   >
-                    <td className={`${td} font-bold text-slate-900 dark:text-white`}>{te ? d.nameTe : d.nameEn}</td>
+                    <td className={`${td} font-bold text-ink`}>{te ? d.nameTe : d.nameEn}</td>
                     <td className={`${td} font-mono`}>{d.mandals.length}</td>
                     <td className={`${td} font-mono text-xs`}>
                       {b ? `${formatNumber(b.declared)} / ${formatNumber(b.total)}` : "0"}
@@ -790,10 +790,10 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
         )}
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+      <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
         {te
-          ? `ఫలితాలు వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} పంచాయతీలు (${phaseLabel.te}). ఇవి మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat · apelectionresults.com). సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; రాష్ట్ర ఎన్నికల సంఘం (SEC) ప్రకటనే తుది.`
-          : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} Gram Panchayats (${phaseLabel.en}). Unofficial media-reported party-backed figures (compiled from ETV Bharat via apelectionresults.com). Sarpanch polls are held without party symbols; the State Election Commission (SEC) declaration is final.`}
+          ? `ఫలితాలు వెల్లడి: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} పంచాయతీలు (${phaseLabel.te}). ఇవి మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat & media reports). సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; రాష్ట్ర ఎన్నికల సంఘం (SEC) ప్రకటనే తుది.`
+          : `Declared: ${formatNumber(stateTotals.declared)} / ${formatNumber(stateTotals.total)} Gram Panchayats (${phaseLabel.en}). Unofficial media-reported party-backed figures (compiled from ETV Bharat and other media reports). Sarpanch polls are held without party symbols; the State Election Commission (SEC) declaration is final.`}
       </p>
     </section>
   );

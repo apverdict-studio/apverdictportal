@@ -176,26 +176,26 @@ export function HemicycleChart({ tally, combineAlliance }: Props) {
         <div className="pointer-events-none absolute inset-x-0 bottom-1 flex flex-col items-center text-center">
           {activeSeg ? (
             <>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
                 {isTe ? activeSeg.labelTe : activeSeg.labelEn}
               </span>
-              <span className="font-mono-num text-2xl font-black text-slate-900 dark:text-white">
+              <span className="font-mono-num text-2xl font-black text-ink">
                 {formatNumber(activeSeg.seats)}
               </span>
-              <span className="mt-0.5 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+              <span className="mt-0.5 text-[11px] font-bold text-ink-muted">
                 {activeSeg.pct}% {isTe ? "వాటా" : "share"}
               </span>
             </>
           ) : (
             <>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
                 {hasMajority
                   ? `${isTe ? "మెజారిటీ మార్క్" : "Majority"} · ${formatNumber(tally.majorityMark)}`
                   : isTe
                     ? "ఫలితాలు వెల్లడి"
                     : "Results declared"}
               </span>
-              <span className="font-mono-num text-2xl font-black text-slate-900 dark:text-white">
+              <span className="font-mono-num text-2xl font-black text-ink">
                 {formatNumber(tally.declaredSeats || totalDeclared)}
                 <span className="text-sm font-semibold text-slate-400">
                   /{formatNumber(tally.totalSeats)}
@@ -223,8 +223,8 @@ export function HemicycleChart({ tally, combineAlliance }: Props) {
             onMouseLeave={() => setHovered(null)}
             className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
               hovered === seg.key
-                ? "border-slate-400 bg-slate-100 dark:border-slate-500 dark:bg-slate-800"
-                : "border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900"
+                ? "border-slate-400 bg-surface-strong dark:border-slate-500"
+                : "border-line bg-surface-muted"
             }`}
           >
             <span
@@ -234,7 +234,7 @@ export function HemicycleChart({ tally, combineAlliance }: Props) {
             <span className="text-slate-700 dark:text-slate-200">
               {isTe ? seg.labelTe : seg.labelEn}
             </span>
-            <span className="font-mono-num font-bold text-slate-900 dark:text-white">
+            <span className="font-mono-num font-bold text-ink">
               {formatNumber(seg.seats)}
             </span>
           </div>

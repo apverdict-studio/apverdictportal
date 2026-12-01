@@ -41,22 +41,22 @@ export default async function SupportPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Support · మద్దతు</span>
-      <h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
+      <h1 className="mt-1 flex items-center gap-2 text-3xl font-black tracking-tight text-ink">
         <Heart className="h-7 w-7 fill-rose-500 text-rose-500" /> Keep TeluguElectionResults.com free &amp; independent
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
         TeluguElectionResults.com is free for everyone across Andhra Pradesh &amp; Telangana and carries no party advertising. Hosting, data checks and counting-day live
         updates cost money every month — if the site is useful to you, a small contribution helps keep it running.
       </p>
-      <p lang="te" className="mt-2 rounded-xl bg-slate-50 px-4 py-3 text-slate-800 dark:bg-slate-900/60 dark:text-slate-200">
+      <p lang="te" className="mt-2 rounded-xl bg-surface-muted px-4 py-3 text-ink">
         TeluguElectionResults.com అందరికీ ఉచితం. సర్వర్లు, సమాచార తనిఖీ, లెక్కింపు రోజు లైవ్ అప్‌డేట్స్‌కు ప్రతి నెలా ఖర్చవుతుంది. ఈ వెబ్‌సైట్
         మీకు ఉపయోగపడితే, చిన్న సహకారం అందించి దీన్ని కొనసాగించడంలో సహాయపడండి.
       </p>
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         {/* UPI */}
-        <section className="rounded-3xl border-2 border-emerald-500/60 bg-white p-6 shadow-sm dark:border-emerald-500/40 dark:bg-[#0f203d]">
-          <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
+        <section className="rounded-3xl border-2 border-emerald-500/60 bg-surface p-6 shadow-sm dark:border-emerald-500/40">
+          <h2 className="flex items-center gap-2 text-lg font-black text-ink">
             <Smartphone className="h-5 w-5 text-emerald-600 dark:text-emerald-400" /> UPI · యూపీఐ
           </h2>
           <p className="mt-1 text-xs text-slate-500">PhonePe · Google Pay · Paytm · BHIM · any bank app — no fees</p>
@@ -69,7 +69,7 @@ export default async function SupportPage() {
                 dangerouslySetInnerHTML={{ __html: qrSvg }}
               />
               <p className="mt-2 text-center text-xs font-semibold text-slate-500">Scan with any UPI app · ఏ UPI యాప్‌తోనైనా స్కాన్ చేయండి</p>
-              <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-slate-100 px-3 py-2 font-mono text-sm dark:bg-slate-800">
+              <div className="mt-4 flex items-center justify-between gap-2 rounded-xl bg-surface-strong px-3 py-2 font-mono text-sm">
                 <span className="truncate">{UPI_ID}</span>
                 <CopyUpiButton value={UPI_ID} />
               </div>
@@ -91,7 +91,7 @@ export default async function SupportPage() {
                   className="h-auto w-full rounded-xl object-contain"
                 />
               </div>
-              <p className="mt-3 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <p className="mt-3 text-center text-xs font-semibold text-ink-muted">
                 Scan with PhonePe, Google Pay, Paytm or BHIM · ఏ UPI యాప్‌తోనైనా స్కాన్ చేయండి
               </p>
               <a
@@ -107,8 +107,8 @@ export default async function SupportPage() {
 
         <div className="space-y-5">
           {validUrl && (
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0f203d]">
-              <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
+            <section className="rounded-3xl border border-line bg-surface p-6">
+              <h2 className="flex items-center gap-2 text-lg font-black text-ink">
                 <CreditCard className="h-5 w-5 text-[#0070f2] dark:text-[#4da6ff]" /> Card · Net banking
               </h2>
               <p className="mt-1 text-xs text-slate-500">Debit / credit card, net banking and wallets via a secure payment page.</p>
@@ -116,21 +116,21 @@ export default async function SupportPage() {
                 href={SUPPORT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-block rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-extrabold text-white dark:bg-[#F5C400] dark:text-slate-950"
+                className="mt-4 inline-block rounded-xl bg-accent px-4 py-2.5 text-sm font-extrabold text-accent-fg"
               >
                 Pay securely →
               </a>
             </section>
           )}
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0f203d]">
-            <h2 className="text-lg font-black text-slate-900 dark:text-white">Other ways to help · ఇతర మార్గాలు</h2>
+          <section className="rounded-3xl border border-line bg-surface p-6">
+            <h2 className="text-lg font-black text-ink">Other ways to help · ఇతర మార్గాలు</h2>
             <div className="mt-3 flex flex-col gap-2">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-bold hover:bg-surface-muted"
               >
                 <Share2 className="h-4 w-4 text-emerald-500" /> Share on WhatsApp · WhatsApp లో షేర్ చేయండి
               </a>
@@ -138,7 +138,7 @@ export default async function SupportPage() {
                 href={X_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-bold hover:bg-surface-muted"
               >
                 <AtSign className="h-4 w-4 text-sky-500" /> Follow @rangasayz on X
               </a>
@@ -159,7 +159,7 @@ export default async function SupportPage() {
       </div>
 
       <div className="mt-10">
-        <Link href="/" className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white dark:bg-amber-500 dark:text-slate-950">
+        <Link href="/" className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg">
           ← Back to results · ఫలితాలకు తిరిగి
         </Link>
       </div>

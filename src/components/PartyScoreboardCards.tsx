@@ -61,7 +61,7 @@ export function PartyScoreboardCards({
         return (
           <div
             key={row.key}
-            className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-[#0f203d]"
+            className="group relative overflow-hidden rounded-2xl border border-line/90 bg-surface shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
             {/* Top vibrant party-colored broadcast bar */}
             <div className="h-2 w-full" style={{ backgroundColor: row.color }} />
@@ -70,7 +70,7 @@ export function PartyScoreboardCards({
               {/* Party Flag + Election Symbol */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-700/80">
+                  <div className="rounded-xl bg-surface-muted p-1 ring-1 ring-line/80">
                     <PartyFlag party={row.party} size="xl" className="rounded-[5px] shadow-xs" />
                   </div>
                   {showSymbol && (
@@ -93,25 +93,25 @@ export function PartyScoreboardCards({
 
               {/* Party Name */}
               <div className="mt-3">
-                <div className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
+                <div className="text-sm font-black tracking-tight text-ink">
                   {isTe ? row.shortTe : row.shortEn}
                 </div>
-                <div className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <div className="truncate text-[11px] font-medium text-ink-muted">
                   {isTe ? row.labelTe : row.labelEn}
                 </div>
               </div>
 
               {/* Giant Broadcast Seat Count + Share % */}
               <div className="mt-3 flex items-baseline justify-between gap-2">
-                <div className="font-mono-num text-3xl font-black leading-none tracking-tight text-slate-950 dark:text-white">
+                <div className="font-mono-num text-3xl font-black leading-none tracking-tight text-ink">
                   {formatNumber(total)}
                 </div>
                 <div className="text-right">
-                  <span className="font-mono-num rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-extrabold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  <span className="font-mono-num rounded-md bg-surface-strong px-1.5 py-0.5 text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
                     {sharePct}%
                   </span>
                   {row.leading > 0 && (
-                    <div className="mt-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                    <div className="mt-0.5 text-[10px] font-bold text-accent-text">
                       +{formatNumber(row.leading)} {isTe ? "ఆధిక్యం" : "lead"}
                     </div>
                   )}
@@ -119,7 +119,7 @@ export function PartyScoreboardCards({
               </div>
 
               {/* Share Progress Bar */}
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-strong">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${barPct}%`, backgroundColor: row.color }}

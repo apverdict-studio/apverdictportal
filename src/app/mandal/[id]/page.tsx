@@ -45,10 +45,10 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
         ]}
       />
 
-      <header className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d]">
-        <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Mandal · మండలం</div>
-        <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">{m.nameEn}</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+      <header className="mt-4 rounded-3xl border border-line bg-surface p-6 shadow-sm">
+        <div className="text-xs font-bold uppercase tracking-wider text-accent-text">Mandal · మండలం</div>
+        <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">{m.nameEn}</h1>
+        <p className="mt-1 text-sm text-ink-muted">
           {district?.nameEn} District
           {m.constituencies.length > 0 && (
             <>
@@ -56,7 +56,7 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
               {m.constituencies.map((c, i) => (
                 <span key={c.slug}>
                   {i > 0 && ", "}
-                  <Link href={`/constituency/${c.slug}`} className="font-bold text-amber-700 underline dark:text-amber-300">
+                  <Link href={`/constituency/${c.slug}`} className="font-bold text-link underline">
                     {c.nameEn}
                   </Link>
                 </span>
@@ -71,12 +71,12 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0f203d]">
+        <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="text-sm font-black uppercase tracking-wider text-slate-500">ZPTC 2026 · జెడ్పీటీసీ</h2>
           {zParty ? (
             <div className="mt-3">
               <PartyPill party={zParty}>{PARTIES[zParty]?.nameEn}</PartyPill>
-              <div className="mt-2 text-lg font-black text-slate-900 dark:text-white">{m.zptc?.winnerName}</div>
+              <div className="mt-2 text-lg font-black text-ink">{m.zptc?.winnerName}</div>
               <div className="text-xs text-slate-500">Winner (one ZPTC seat per mandal)</div>
             </div>
           ) : (
@@ -84,11 +84,11 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
           )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0f203d]">
+        <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="text-sm font-black uppercase tracking-wider text-slate-500">MPTC 2026 · ఎంపీటీసీ</h2>
           {mTotal > 0 ? (
             <>
-              <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-surface-strong">
                 {mptc.map(([p, n]) => (
                   <div key={p} style={{ width: `${(n / mTotal) * 100}%`, backgroundColor: PARTIES[p]?.color }} />
                 ))}
@@ -97,7 +97,7 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
                 {mptc.map(([p, n]) => (
                   <li key={p} className="flex items-center justify-between text-sm">
                     <PartyPill party={p}>{PARTIES[p]?.shortEn ?? p}</PartyPill>
-                    <span className="font-mono-num font-bold text-slate-800 dark:text-slate-100">{formatNumber(n)}</span>
+                    <span className="font-mono-num font-bold text-ink">{formatNumber(n)}</span>
                   </li>
                 ))}
               </ul>
@@ -109,14 +109,14 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
         </section>
       </div>
 
-      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-6">
+      <section className="mt-6 rounded-3xl border border-line bg-surface p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white">
+            <h2 className="text-lg font-black text-ink">
               Villages (Gram Panchayats · Sarpanch 2026) · గ్రామ పంచాయతీలు
             </h2>
             {gpBucket && (
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-ink-muted">
                 {formatNumber(gpBucket.declared)} / {formatNumber(gpBucket.total)} declared
                 {gpBucket.unopposed > 0 ? ` · ${formatNumber(gpBucket.unopposed)} unopposed (ఏకగ్రీవం)` : ""}
               </p>
@@ -134,9 +134,9 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
         </div>
 
         {gpRows.length > 0 ? (
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+              <thead className="bg-surface-muted text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                 <tr>
                   <th className="px-3 py-2.5">Panchayat / పంచాయతీ</th>
                   <th className="px-3 py-2.5">Phase</th>
@@ -145,17 +145,17 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
                   <th className="px-3 py-2.5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-line">
                 {gpRows.map((v) => (
-                  <tr key={v.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
-                    <td className="px-3 py-2.5 font-bold text-slate-900 dark:text-white">
+                  <tr key={v.id} className="hover:bg-surface-muted/70">
+                    <td className="px-3 py-2.5 font-bold text-ink">
                       <div>{v.villageTe}</div>
                       {v.villageEn !== v.villageTe && (
                         <div className="text-[11px] font-medium text-slate-500">{v.villageEn}</div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300">P{v.phase}</td>
-                    <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">
+                    <td className="px-3 py-2.5 text-xs font-semibold text-ink-muted">P{v.phase}</td>
+                    <td className="px-3 py-2.5 font-semibold text-ink">
                       {v.winnerTe || <span className="font-normal text-slate-400">Result awaited</span>}
                     </td>
                     <td className="px-3 py-2.5">
@@ -190,7 +190,7 @@ export default async function MandalPage({ params }: { params: Promise<{ id: str
             </table>
           </div>
         ) : (
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-3 text-sm text-ink-muted">
             Village-level Sarpanch results for this mandal are awaited.
           </p>
         )}

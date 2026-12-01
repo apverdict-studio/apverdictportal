@@ -12,14 +12,14 @@ export default function PrivacyPage() {
       <span className="text-xs font-bold uppercase tracking-wider text-[#0070f2] dark:text-[#4da6ff]">
         Legal · గోప్యతా విధానం
       </span>
-      <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
+      <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
         Privacy Policy
       </h1>
       <p className="mt-2 text-xs font-semibold text-slate-500">Last updated: December 1, 2026</p>
 
       <div className="mt-6 space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">1. Information We Collect</h2>
+          <h2 className="text-base font-extrabold text-ink">1. Information We Collect</h2>
           <p className="mt-1.5">
             TeluguElectionResults.com (ప్రజాతీర్పు) is a free, open public election results portal for Andhra Pradesh and Telangana. You do not need to create an account
             or provide your name, phone number, or email address to browse election results.
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">2. Cookies &amp; Advertising</h2>
+          <h2 className="text-base font-extrabold text-ink">2. Cookies &amp; Advertising</h2>
           <p className="mt-1.5">
             To keep TeluguElectionResults.com free for everyone, we may display non-political commercial advertisements or sponsorships
             via third-party ad networks (such as Google AdSense) in the future.
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
                 href="https://www.google.com/settings/ads"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-amber-700 underline dark:text-amber-400"
+                className="font-semibold text-link underline"
               >
                 Google Ads Settings
               </a>{" "}
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
                 href="https://www.aboutads.info/choices/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-amber-700 underline dark:text-amber-400"
+                className="font-semibold text-link underline"
               >
                 aboutads.info
               </a>
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">3. Voluntary Reader Support (UPI)</h2>
+          <h2 className="text-base font-extrabold text-ink">3. Voluntary Reader Support (UPI)</h2>
           <p className="mt-1.5">
             If you choose to support the portal via UPI on our <Link href="/support" className="font-semibold text-[#0070f2] underline dark:text-[#4da6ff]">/support</Link> page,
             the transaction takes place entirely inside your UPI app (PhonePe, Google Pay, Paytm, BHIM, or bank app).
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">4. External Links</h2>
+          <h2 className="text-base font-extrabold text-ink">4. External Links</h2>
           <p className="mt-1.5">
             We link to official election authorities (such as <code>sec.ap.gov.in</code>, <code>tsec.gov.in</code>, and <code>results.eci.gov.in</code>)
             and news sources for verification. We are not responsible for the privacy practices of external sites.
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">5. Contact</h2>
+          <h2 className="text-base font-extrabold text-ink">5. Contact</h2>
           <p className="mt-1.5">
             For privacy questions or correction requests, reach us via{" "}
             <a
@@ -114,10 +114,10 @@ export default function PrivacyPage() {
       </div>
 
       <div className="mt-10 flex gap-3">
-        <Link href="/" className="rounded-xl bg-[#0070f2] px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-[#0058c4]">
+        <Link href="/" className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg shadow-sm hover:bg-accent-hover">
           ← Back to results
         </Link>
-        <Link href="/terms" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">
+        <Link href="/terms" className="rounded-xl border border-line-strong px-4 py-2 text-sm font-bold text-slate-700 dark:text-slate-200">
           Terms of Use →
         </Link>
       </div>

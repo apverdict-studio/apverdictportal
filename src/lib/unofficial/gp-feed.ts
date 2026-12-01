@@ -383,8 +383,8 @@ export async function searchGpForAI(
         `- **Highest JSP %:** ${topJsp.nameEn} (**${topJsp.jspPct.toFixed(1)}%** · ${topJsp.jsp}/${topJsp.declared})`;
 
     const text = isTe
-      ? `### జిల్లాల వారీగా పార్టీల శాతం — 2026 పంచాయతీ సర్పంచ్ (${phaseLabelTe})\n\n${highlights}\n\n${header}\n${tableRows.join("\n")}\n\n*గమనిక: మీడియా నివేదికల ఆధారంగా లెక్కించిన శాతాలు (ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
-      : `### District-Wise Party Percentages — 2026 AP Gram Panchayat Sarpanch (${phaseLabelEn})\n\n${highlights}\n\n${header}\n${tableRows.join("\n")}\n\n*Note: Percentages computed from declared media-reported Sarpanch results (ETV Bharat · apelectionresults.com). SEC declaration is final.*`;
+      ? `### జిల్లాల వారీగా పార్టీల శాతం — 2026 పంచాయతీ సర్పంచ్ (${phaseLabelTe})\n\n${highlights}\n\n${header}\n${tableRows.join("\n")}\n\n*గమనిక: మీడియా నివేదికల ఆధారంగా లెక్కించిన శాతాలు (ETV Bharat & media reports). SEC ప్రకటనే తుది.*`
+      : `### District-Wise Party Percentages — 2026 AP Gram Panchayat Sarpanch (${phaseLabelEn})\n\n${highlights}\n\n${header}\n${tableRows.join("\n")}\n\n*Note: Percentages computed from declared media-reported Sarpanch results (ETV Bharat & media reports). SEC declaration is final.*`;
 
     return {
       kind: "district_table",
@@ -448,12 +448,12 @@ export async function searchGpForAI(
           `- **మొత్తం పంచాయతీలు:** ${all.total} | **ఫలితాలు వెల్లడి:** ${all.declared} (ఏకగ్రీవాలు: ${all.unopposed})\n` +
           `- **పార్టీల వారీగా & శాతం:** ${partySummary}\n\n` +
           `**దశల వారీ వివరాలు:**\n${phaseLines.join("\n")}\n\n` +
-          `*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
+          `*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat & media reports). SEC ప్రకటనే తుది.*`
         : `### ${dist.en} District — 2026 Gram Panchayat Sarpanch Results (${phaseLabelEn})\n\n` +
           `- **Total Gram Panchayats:** ${all.total} | **Declared:** ${all.declared} (Unopposed: ${all.unopposed})\n` +
           `- **Party-backed tally & share:** ${partySummary}\n\n` +
           `**Phase-wise Breakdown:**\n${phaseLines.join("\n")}\n\n` +
-          `*Note: Unofficial media-reported party-backed figures (ETV Bharat · apelectionresults.com). SEC declaration is final.*`;
+          `*Note: Unofficial media-reported party-backed figures (ETV Bharat & media reports). SEC declaration is final.*`;
 
       return {
         kind: "district",
@@ -562,12 +562,12 @@ export async function searchGpForAI(
           `- **మొత్తం పంచాయతీలు:** ${bucket.total} | **ఫలితాలు వెల్లడి:** ${bucket.declared}${bucket.unopposed ? ` (ఏకగ్రీవాలు: ${bucket.unopposed})` : ""}\n` +
           (partySummary ? `- **పార్టీ మద్దతు లెక్క:** ${partySummary}\n` : `- ఈ మండలంలో ఫలితాలు ఇంకా వెలువడలేదు (3వ దశ డిసెం 2).\n`) +
           (villageLines.length > 0 ? `\n**ప్రముఖ గ్రామాల సర్పంచ్ విజేతలు:**\n${villageLines.join("\n")}\n` : "") +
-          `\n*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
+          `\n*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (మూలం: ETV Bharat & media reports). SEC ప్రకటనే తుది.*`
         : `### ${mandalLabel} Mandal (${dist.en} District) — 2026 Gram Panchayat Sarpanch Results\n\n` +
           `- **Total Gram Panchayats:** ${bucket.total} | **Declared:** ${bucket.declared}${bucket.unopposed ? ` (Unopposed: ${bucket.unopposed})` : ""}\n` +
           (partySummary ? `- **Party-backed tally:** ${partySummary}\n` : `- Results for this mandal are awaited (Phase 3 polling/counting on 2 Dec).\n`) +
           (villageLines.length > 0 ? `\n**Sample Sarpanch Winners:**\n${villageLines.join("\n")}\n` : "") +
-          `\n*Note: Unofficial media-reported party-backed figures (ETV Bharat · apelectionresults.com). Sarpanch polls are non-party symbol; SEC declaration is final.*`;
+          `\n*Note: Unofficial media-reported party-backed figures (ETV Bharat & media reports). Sarpanch polls are non-party symbol; SEC declaration is final.*`;
 
       return {
         kind: "mandal",
@@ -608,8 +608,8 @@ export async function searchGpForAI(
     });
 
     const text = isTe
-      ? `### "${query.trim()}" — 2026 గ్రామ పంచాయతీ సర్పంచ్ ఫలితాలు\n\n${lines.join("\n")}\n\n*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (ETV Bharat · apelectionresults.com). SEC ప్రకటనే తుది.*`
-      : `### "${query.trim()}" — 2026 Gram Panchayat Sarpanch Results\n\n${lines.join("\n")}\n\n*Note: Unofficial media-reported party-backed figures (ETV Bharat · apelectionresults.com). SEC declaration is final.*`;
+      ? `### "${query.trim()}" — 2026 గ్రామ పంచాయతీ సర్పంచ్ ఫలితాలు\n\n${lines.join("\n")}\n\n*గమనిక: మీడియా నివేదికల ఆధారంగా అనధికారిక లెక్కలు (ETV Bharat & media reports). SEC ప్రకటనే తుది.*`
+      : `### "${query.trim()}" — 2026 Gram Panchayat Sarpanch Results\n\n${lines.join("\n")}\n\n*Note: Unofficial media-reported party-backed figures (ETV Bharat & media reports). SEC declaration is final.*`;
 
     return {
       kind: "village",

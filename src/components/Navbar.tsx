@@ -27,7 +27,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#f4f7fc]/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#071226]/90">
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-page/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Brand Logo */}
           <Link href="/" className="group flex items-center gap-2.5">
@@ -44,7 +44,7 @@ export function Navbar() {
                   .com
                 </span>
               </div>
-              <div className="font-telugu text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <div className="font-telugu text-[11px] font-semibold text-ink-muted">
                 ప్రజాతీర్పు · {isTe ? "ఏపీ & తెలంగాణ ఎన్నికల ఫలితాలు" : "AP & Telangana Results"}
               </div>
             </div>
@@ -69,8 +69,8 @@ export function Navbar() {
                         ? "bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-400/50"
                         : "border border-emerald-500/50 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
                       : active
-                      ? "bg-[#0070f2] text-white shadow-sm shadow-[#0070f2]/25 dark:bg-[#2e9bff] dark:text-[#071226]"
-                      : "text-[#434f68] hover:bg-[#e9eef7] hover:text-[#121a2e] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                      ? "bg-accent text-accent-fg shadow-sm shadow-accent/25"
+                      : "text-[#434f68] hover:bg-surface-strong hover:text-[#121a2e] dark:text-slate-300 dark:hover:text-white"
                   }`}
                 >
                   <Icon className={`h-4 w-4 ${isSupport ? (active ? "fill-white text-white" : "fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400") : ""}`} />
@@ -95,7 +95,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleLang}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-surface-strong dark:text-slate-100"
               aria-label="Toggle Telugu and English"
             >
               <Languages className="h-3.5 w-3.5 text-[#0070f2] dark:text-[#4da6ff]" />
@@ -106,7 +106,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-muted text-slate-700 transition hover:bg-surface-strong dark:text-slate-200"
               aria-label="Toggle dark mode"
             >
               {theme === "dark" ? (
@@ -121,7 +121,7 @@ export function Navbar() {
 
       {/* Mobile Bottom Tab Bar */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-slate-200/90 bg-white/95 px-2 py-1.5 backdrop-blur-lg dark:border-slate-800 dark:bg-[#070b14]/95 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-line/90 bg-surface/95 px-2 py-1.5 backdrop-blur-lg md:hidden"
         aria-label="Mobile Navigation"
       >
         {navItems.map((item) => {
@@ -142,7 +142,7 @@ export function Navbar() {
                     : "text-emerald-600 dark:text-emerald-400"
                   : active
                   ? "text-teal-700 dark:text-teal-400"
-                  : "text-slate-500 dark:text-slate-400"
+                  : "text-ink-muted"
               }`}
             >
               <Icon className="h-4 w-4" />

@@ -24,7 +24,7 @@ export function SourceBadge({
   if (!src) {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-md border border-dashed border-slate-300 px-1.5 py-0.5 font-bold text-slate-500 dark:border-slate-600 dark:text-slate-400 ${text}`}
+        className={`inline-flex items-center gap-1 rounded-md border border-dashed border-line-strong px-1.5 py-0.5 font-bold text-ink-muted ${text}`}
         title={isTe ? "ఈ ఫలితానికి మూలం నమోదు కాలేదు — మొత్తాలలో లెక్కించబడదు" : "No source recorded — not counted in totals"}
       >
         <HelpCircle className={icon} />

@@ -34,28 +34,28 @@ export default async function DistrictDetailPage({
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <Link
         href="/districts"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-amber-600 dark:text-slate-400"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted hover:text-accent-text"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>All 26 Districts · అన్ని జిల్లాలు</span>
       </Link>
 
-      <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-8">
+      <div className="mt-4 rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent-text">
               <MapPin className="h-3.5 w-3.5" />
               <span>
                 {district.regionEn} · {district.regionTe}
               </span>
             </div>
-            <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
+            <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
               {district.nameEn}{" "}
-              <span className="font-telugu text-amber-600 dark:text-amber-400">
+              <span className="font-telugu text-accent-text">
                 ({district.nameTe})
               </span>
             </h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-ink-muted">
               HQ: {district.hqEn} · {constituencies.length} Assembly constituencies · {mandals.length} rural mandals
             </p>
           </div>
@@ -84,7 +84,7 @@ export default async function DistrictDetailPage({
 
       {/* Step 1 of the drill-down: constituencies */}
       <section className="mt-8">
-        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+        <h2 className="text-lg font-extrabold text-ink">
           Assembly constituencies · అసెంబ్లీ నియోజకవర్గాలు ({constituencies.length})
         </h2>
         <p className="mt-0.5 text-xs text-slate-500">Tap a constituency for its 2014–2024 results and its mandals.</p>
@@ -98,7 +98,7 @@ export default async function DistrictDetailPage({
       {/* All rural mandals in the district (including any not mapped to a constituency) */}
       {mandals.length > 0 && (
         <section className="mt-10">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-lg font-extrabold text-ink">
             Mandals · మండలాలు ({mandals.length}) — 2026 ZPTC &amp; MPTC
           </h2>
           <div className="mt-2">
@@ -114,7 +114,7 @@ export default async function DistrictDetailPage({
 
       <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+          <h2 className="text-lg font-extrabold text-ink">
             Other results in {district.nameEn} ({otherRaces.length})
           </h2>
         </div>
@@ -126,7 +126,7 @@ export default async function DistrictDetailPage({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0f203d]">
+          <div className="rounded-2xl border border-dashed border-line-strong bg-surface p-10 text-center">
             <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
               No individual results recorded for {district.nameEn} yet.
             </p>
@@ -136,7 +136,7 @@ export default async function DistrictDetailPage({
             </p>
             <Link
               href="/"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-amber-500 dark:text-slate-950"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-accent-fg"
             >
               <span>Back to all results</span>
             </Link>

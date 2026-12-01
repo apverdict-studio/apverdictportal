@@ -66,7 +66,7 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-20 border-t border-[#14213a]/10 bg-[#e9eef7] text-[#434f68] dark:border-white/10 dark:bg-[#071226] dark:text-[#b2bdd2]">
+    <footer className="mt-20 border-t border-[#14213a]/10 bg-surface-strong text-[#434f68] dark:border-white/10 dark:text-[#b2bdd2]">
       {/* Top gradient brand accent bar (SAP Blue -> Joule Violet -> Magenta) */}
       <div className="h-1 w-full bg-gradient-to-r from-[#0070f2] via-[#7a3fe0] to-[#d25bef]" />
 
@@ -76,7 +76,7 @@ export function SiteFooter() {
           {stats.map((s) => (
             <div
               key={s.en}
-              className="rounded-2xl border border-[#14213a]/10 bg-white/90 px-4 py-3 text-center shadow-xs dark:border-white/10 dark:bg-[#0f203d]/80"
+              className="rounded-2xl border border-[#14213a]/10 bg-surface/90 px-4 py-3 text-center shadow-xs dark:border-white/10"
             >
               <div className="font-mono-num text-xl font-black tracking-tight text-[#121a2e] dark:text-white">
                 {s.value}
@@ -127,7 +127,7 @@ export function SiteFooter() {
                 href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#14213a]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#121a2e] transition hover:border-emerald-500/60 hover:text-emerald-700 dark:border-white/15 dark:bg-[#0f203d] dark:text-slate-200 dark:hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#14213a]/15 bg-surface px-3.5 py-2 text-xs font-bold text-[#121a2e] transition hover:border-emerald-500/60 hover:text-emerald-700 dark:border-white/15 dark:text-slate-200 dark:hover:text-white"
               >
                 <Share2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{isTe ? "WhatsApp షేర్" : "Share on WhatsApp"}</span>
@@ -245,7 +245,7 @@ export function SiteFooter() {
               ))}
             </ul>
 
-            <div className="mt-5 rounded-xl border border-[#14213a]/10 bg-white/90 p-3 shadow-xs dark:border-white/10 dark:bg-[#0f203d]/80">
+            <div className="mt-5 rounded-xl border border-[#14213a]/10 bg-surface/90 p-3 shadow-xs dark:border-white/10">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#6b7489] dark:text-[#7f8ba3]">
                 {isTe ? "కనెక్ట్ & ఎడిటోరియల్" : "Connect & Editorial"}
               </div>

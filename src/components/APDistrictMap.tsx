@@ -160,14 +160,14 @@ export function APDistrictMap({
   };
 
   return (
-    <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-6">
+    <section className="mt-8 rounded-3xl border border-line/90 bg-surface p-5 shadow-sm sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
             <MapIcon className="h-3.5 w-3.5" />
             <span>{isTe ? "ఆంధ్రప్రదేశ్ 26 జిల్లాల మ్యాప్" : "Interactive AP 26-District Map"}</span>
           </span>
-          <h2 className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
+          <h2 className="mt-0.5 text-lg font-black text-ink">
             {isTe
               ? "మ్యాప్‌లో మీ జిల్లాపై క్లిక్ చేసి ఫలితాలు చూడండి"
               : "Tap Any District on the AP Map to Filter Results"}
@@ -177,7 +177,7 @@ export function APDistrictMap({
         <button
           type="button"
           onClick={exportMapPng}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-slate-800 dark:bg-[#F5C400] dark:text-slate-950"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-extrabold text-accent-fg transition hover:bg-accent-hover"
         >
           <Download className="h-3.5 w-3.5" />
           <span>{isTe ? "మ్యాప్ ఇమేజ్ షేర్ (PNG)" : "Download Map PNG"}</span>
@@ -186,7 +186,7 @@ export function APDistrictMap({
 
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Interactive Geographic Tile Map */}
-        <div className="overflow-x-auto rounded-2xl border border-slate-100 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/60 lg:col-span-8">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-surface-muted/80 p-4 lg:col-span-8">
           <div className="relative mx-auto min-w-[540px] max-w-[660px]">
             <div className="grid grid-cols-8 gap-1.5">
               {Array.from({ length: 8 * 8 }).map((_, idx) => {
@@ -237,13 +237,13 @@ export function APDistrictMap({
         </div>
 
         {/* Live Map District Inspector Card */}
-        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-900/60 lg:col-span-4">
+        <div className="flex flex-col justify-between rounded-2xl border border-line/80 bg-surface-muted/70 p-5 lg:col-span-4">
           {activeDistrict ? (
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                 {isTe ? activeDistrict.regionTe : activeDistrict.regionEn}
               </span>
-              <h3 className="mt-1 text-xl font-black text-slate-950 dark:text-white">
+              <h3 className="mt-1 text-xl font-black text-ink">
                 {isTe ? activeDistrict.nameTe : activeDistrict.nameEn}
               </h3>
               <p className="text-xs font-medium text-slate-500">
@@ -266,11 +266,11 @@ export function APDistrictMap({
                             <span className="text-slate-700 dark:text-slate-200">
                               {isTe ? p.shortTe : p.shortEn}
                             </span>
-                            <span className="font-mono-num text-slate-900 dark:text-white">
+                            <span className="font-mono-num text-ink">
                               {formatNumber(count)} ({pct.toFixed(0)}%)
                             </span>
                           </div>
-                          <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-surface-strong">
                             <div
                               className="h-full rounded-full"
                               style={{ width: `${pct}%`, backgroundColor: p.color }}
@@ -281,7 +281,7 @@ export function APDistrictMap({
                     })}
                 </div>
               ) : (
-                <p className="mt-4 rounded-lg bg-white/70 px-3 py-2 text-xs font-semibold text-slate-500 dark:bg-slate-950/50 dark:text-slate-400">
+                <p className="mt-4 rounded-lg bg-surface/70 px-3 py-2 text-xs font-semibold text-ink-muted">
                   {isTe
                     ? "ఈ జిల్లాకు ఇంకా ఫలితాలు నమోదు కాలేదు."
                     : "No results recorded for this district yet."}
@@ -305,8 +305,8 @@ export function APDistrictMap({
 
           {/* Legend */}
           <p
-            className={`mt-5 border-t border-slate-200 pt-3 text-[11px] font-semibold dark:border-slate-800 ${
-              isSample ? "text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"
+            className={`mt-5 border-t border-line pt-3 text-[11px] font-semibold ${
+              isSample ? "text-rose-600 dark:text-rose-400" : "text-ink-muted"
             }`}
           >
             {isTe ? leadBasis.te : leadBasis.en}
