@@ -176,7 +176,12 @@ const titleCase = (slug: string) =>
     .map((w) => (w.length <= 1 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
     .join(" ");
 
-export function parseRural(data: RuralJson, label: string): { summaries: WardSummary[]; updated: string | null } {
+const KNOWN_RURAL_KEYS = new Set(["updated", "source", "feed", "mandals"]);
+
+export function parseRural(
+  data: RuralJson,
+  label: string
+): { summaries: WardSummary[]; updated: string | null; newFields: string[] } {
   if (!data?.mandals || typeof data.mandals !== "object") throw new Error("rural.json: no mandals");
   const source: ResultSource = {
     kind: "media",
@@ -223,7 +228,9 @@ export function parseRural(data: RuralJson, label: string): { summaries: WardSum
   if (zptcWon > 700 || mptcSeats > 10_500 || Object.keys(data.mandals).length < 500) {
     throw new Error(`rural.json: implausible totals (${zptcWon} ZPTC, ${mptcSeats} MPTC)`);
   }
-  return { summaries: out, updated: data.updated ?? null };
+  // If the publisher adds new data (e.g. sarpanch results) we surface it instead of guessing its format.
+  const newFields = Object.keys(data).filter((k) => !KNOWN_RURAL_KEYS.has(k));
+  return { summaries: out, updated: data.updated ?? null, newFields };
 }
 
 export async function fetchRuralFromApElectionResults() {

@@ -38,6 +38,7 @@ import {
   type LeadBasis,
 } from "@/lib/tally";
 import type { LiveWebUpdate } from "@/lib/live-feed";
+import { activeLiveWindow, clientPollMs } from "@/lib/live-schedule";
 import type {
   DistrictInfo,
   ElectionRace,
@@ -132,8 +133,8 @@ export function HomeClient({
   races: initialRaces,
   tallies,
   tallyBook,
-  wardSummaries,
-  unofficialStatus,
+  wardSummaries: initialWardSummaries,
+  unofficialStatus: initialUnofficialStatus,
   districts,
   bulletins,
   liveWebUpdates: initialWebUpdates,
@@ -143,6 +144,9 @@ export function HomeClient({
   const isTe = lang === "te";
 
   const [races, setRaces] = useState<ElectionRace[]>(initialRaces);
+  const [wardSummaries, setWardSummaries] = useState<WardSummary[]>(initialWardSummaries);
+  const [unofficialStatus, setUnofficialStatus] = useState(initialUnofficialStatus);
+  const [liveWindow, setLiveWindow] = useState<ReturnType<typeof activeLiveWindow>>(null);
   const [liveUpdates, setLiveUpdates] = useState<LiveWebUpdate[]>(initialWebUpdates);
   const [refreshing, setRefreshing] = useState(false);
   const [lastSyncedLabel, setLastSyncedLabel] = useState<string>("");
@@ -164,17 +168,17 @@ export function HomeClient({
   const refreshLiveData = async () => {
     setRefreshing(true);
     try {
-      const [racesRes, feedRes] = await Promise.all([
-        fetch("/api/races?year=2026"),
-        fetch("/api/live-feed"),
-      ]);
-      if (racesRes.ok) {
-        const j = await racesRes.json();
+      const [liveRes, feedRes] = await Promise.all([fetch("/api/live"), fetch("/api/live-feed")]);
+      if (liveRes.ok) {
+        const j = await liveRes.json();
         if (Array.isArray(j.races)) {
           // Historical results never change; replace only the live 2026 records.
           const live: ElectionRace[] = j.races;
           setRaces((prev) => [...prev.filter((r) => r.year !== 2026), ...live]);
         }
+        if (Array.isArray(j.summaries)) setWardSummaries(j.summaries);
+        if (j.unofficialStatus?.refreshedAt) setUnofficialStatus(j.unofficialStatus);
+        setLiveWindow(j.liveWindow ?? null);
       }
       if (feedRes.ok) {
         const f = await feedRes.json();
@@ -195,13 +199,27 @@ export function HomeClient({
     }
   };
 
+  // Keep open tabs current: every 30 s on counting days, every 2 min otherwise, and immediately
+  // when someone comes back to the tab. Responses are CDN-cached, so many open tabs stay cheap.
   useEffect(() => {
-    const id = setInterval(() => {
-      if (!document.hidden) {
-        refreshLiveData();
-      }
-    }, 60_000);
-    return () => clearInterval(id);
+    setLiveWindow(activeLiveWindow());
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      timer = setTimeout(async () => {
+        if (!document.hidden) await refreshLiveData();
+        schedule();
+      }, clientPollMs());
+    };
+    schedule();
+    const onVisible = () => {
+      if (!document.hidden) refreshLiveData();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const selectedDistrict = useMemo(
@@ -901,7 +919,13 @@ export function HomeClient({
                 className={`h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 ${refreshing ? "animate-spin" : ""}`}
               />
               <span>
-                {isTe ? "లైవ్ అప్‌డేట్" : "Live Refresh"}
+                {liveWindow
+                  ? isTe
+                    ? "లైవ్ · ప్రతి 30 సె. ఆటో-అప్‌డేట్"
+                    : "LIVE · auto-updates every 30 s"
+                  : isTe
+                    ? "లైవ్ అప్‌డేట్"
+                    : "Live Refresh"}
                 {lastSyncedLabel ? ` · ${lastSyncedLabel}` : ""}
               </span>
             </button>

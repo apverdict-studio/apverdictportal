@@ -648,3 +648,39 @@ export function getRaceMargin(race: ElectionRace): {
     leader && runnerUp ? leader.votes - runnerUp.votes : leader?.votes ?? 0;
   return { leader, runnerUp, margin };
 }
+
+/** Save a statewide reported tally (e.g. party-backed sarpanch winners for one panchayat phase). */
+export async function upsertReportedTally(t: {
+  electionType: "panchayat";
+  year: number;
+  phase: 1 | 2 | 3;
+  polledOn: string;
+  notified: number;
+  counted: number;
+  won: Record<string, number>;
+  sources: Array<{ label: string; url: string }>;
+  asOf: string;
+}): Promise<void> {
+  const sb = getSupabaseAdminClient();
+  if (!sb) throw new Error("Supabase is not configured — reported tallies need the database.");
+  const { error } = await sb.from("reported_tallies").upsert({
+    id: `${t.electionType}-${t.year}-phase-${t.phase}`,
+    election_type: t.electionType,
+    year: t.year,
+    phase: t.phase,
+    polled_on: t.polledOn,
+    notified: t.notified,
+    counted: t.counted,
+    won: t.won,
+    sources: t.sources,
+    as_of: t.asOf,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) {
+    throw new Error(
+      /reported_tallies|relation .* does not exist|schema cache/i.test(error.message)
+        ? `The reported_tallies table is missing — run supabase/add-reported-tallies.sql in the Supabase SQL Editor. (${error.message})`
+        : `Supabase save failed: ${error.message}`
+    );
+  }
+}
