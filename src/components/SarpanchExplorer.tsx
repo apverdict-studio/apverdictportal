@@ -48,11 +48,17 @@ const villageNameOf = (r: ElectionRace, te: boolean) =>
 function PartyCounts({
   byParty,
   te,
+  total,
 }: {
   byParty: Partial<Record<PartyCode, number>>;
   te: boolean;
+  /** GPs in this phase; 0 means the district/mandal has no panchayat polling in the selected phase */
+  total?: number;
 }) {
   const entries = PARTY_ORDER.filter((p) => (byParty[p] ?? 0) > 0);
+  if (total === 0) {
+    return <span className="text-xs text-slate-400">{te ? "ఈ దశలో పంచాయతీలు లేవు" : "No panchayats in this phase"}</span>;
+  }
   if (!entries.length) {
     return <span className="text-xs text-slate-400">{te ? "ఫలితాలు ఇంకా అందలేదు" : "Results awaited"}</span>;
   }
@@ -759,10 +765,10 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                         {acsOfMandal(m.id).map((c) => (te ? c.nameTe : c.nameEn)).join(", ") || "—"}
                       </td>
                       <td className={`${td} font-mono text-xs`}>
-                        {b ? `${formatNumber(b.declared)} / ${formatNumber(b.total)}` : "0"}
+                        {b && b.total > 0 ? `${formatNumber(b.declared)} / ${formatNumber(b.total)}` : "—"}
                       </td>
                       <td className={td}>
-                        <PartyCounts byParty={b?.byParty ?? {}} te={te} />
+                        <PartyCounts byParty={b?.byParty ?? {}} te={te} total={b?.total} />
                       </td>
                     </tr>
                   );
@@ -793,10 +799,10 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                     <td className={`${td} font-bold text-ink`}>{te ? d.nameTe : d.nameEn}</td>
                     <td className={`${td} font-mono`}>{d.mandals.length}</td>
                     <td className={`${td} font-mono text-xs`}>
-                      {b ? `${formatNumber(b.declared)} / ${formatNumber(b.total)}` : "0"}
+                      {b && b.total > 0 ? `${formatNumber(b.declared)} / ${formatNumber(b.total)}` : "—"}
                     </td>
                     <td className={td}>
-                      <PartyCounts byParty={b?.byParty ?? {}} te={te} />
+                      <PartyCounts byParty={b?.byParty ?? {}} te={te} total={b?.total} />
                     </td>
                   </tr>
                 );
