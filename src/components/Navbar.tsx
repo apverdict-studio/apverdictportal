@@ -27,20 +27,20 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#070b14]/90">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#f4f7fc]/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#071226]/90">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Brand Logo */}
           <Link href="/" className="group flex items-center gap-2.5">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-800 text-white shadow-sm shadow-slate-900/25 ring-1 ring-white/10 transition-transform group-hover:scale-105">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm shadow-[#0070f2]/30 ring-1 ring-white/20 transition-transform group-hover:scale-105">
               <span className="text-sm font-black tracking-tight">AP</span>
-              <span className="live-dot absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#070b14]" />
+              <span className="live-dot absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#071226]" />
             </div>
             <div className="leading-tight">
               <div className="flex items-center gap-1.5">
-                <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+                <span className="text-base font-extrabold tracking-tight text-[#121a2e] dark:text-white">
                   APVerdict
                 </span>
-                <span className="hidden rounded-full bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 sm:inline-block">
+                <span className="hidden rounded-full bg-[#0070f2]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0064d9] dark:bg-[#4da6ff]/15 dark:text-[#4da6ff] sm:inline-block">
                   .com
                 </span>
               </div>
@@ -98,7 +98,7 @@ export function Navbar() {
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
               aria-label="Toggle Telugu and English"
             >
-              <Languages className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+              <Languages className="h-3.5 w-3.5 text-[#0070f2] dark:text-[#4da6ff]" />
               <span>{isTe ? "EN" : "తెలుగు"}</span>
             </button>
 

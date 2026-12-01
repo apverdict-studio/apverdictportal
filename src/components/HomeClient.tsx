@@ -816,14 +816,15 @@ export function HomeClient({
         </div>
       )}
 
-      {/* HERO + INSTANT 1-BOX VILLAGE SEARCH */}
-      <section className="relative z-20 border-b border-slate-200/80 bg-gradient-to-b from-slate-100/90 via-white to-slate-50/70 py-9 dark:border-slate-800/80 dark:from-[#0f172a] dark:via-[#090e1a] dark:to-[#070b14] sm:py-13">
+      {/* HERO + INSTANT 1-BOX VILLAGE SEARCH (Personal Portal Ice-Blue / Sapphire-Violet Aurora Theme) */}
+      <section className="relative z-20 border-b border-slate-200/80 bg-gradient-to-b from-[#e9eef7]/90 via-[#f4f7fc] to-[#f4f7fc] py-9 dark:border-white/10 dark:from-[#0b1a33] dark:via-[#071226] dark:to-[#071226] sm:py-13">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-24 left-1/2 h-72 w-[38rem] -translate-x-1/2 rounded-full bg-teal-500/10 blur-3xl dark:bg-teal-400/10" />
+          <div className="absolute -top-28 left-1/3 h-80 w-[36rem] -translate-x-1/2 rounded-full bg-[#0070f2]/12 blur-3xl dark:bg-[#2e9bff]/15" />
+          <div className="absolute -top-20 left-2/3 h-72 w-[30rem] -translate-x-1/2 rounded-full bg-[#7a3fe0]/12 blur-3xl dark:bg-[#8f5cff]/16" />
         </div>
 
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-300/80 bg-white/90 px-3.5 py-1 text-xs font-bold text-slate-800 shadow-xs backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#0070f2]/20 bg-white/90 px-3.5 py-1 text-xs font-bold text-[#121a2e] shadow-xs backdrop-blur-sm dark:border-[#4da6ff]/25 dark:bg-[#0f203d]/90 dark:text-[#eef2fa]">
             <span className="live-dot h-2 w-2 rounded-full bg-emerald-500" />
             <span>
               {isTe
@@ -832,25 +833,25 @@ export function HomeClient({
             </span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 dark:text-white sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-black tracking-tight text-[#121a2e] dark:text-[#eef2fa] sm:text-5xl">
             {isTe ? (
               <>
                 <span className="font-telugu">ప్రజల తీర్పు — </span>
-                <span className="bg-gradient-to-r from-teal-700 via-slate-800 to-indigo-700 bg-clip-text text-transparent dark:from-teal-300 dark:via-slate-100 dark:to-indigo-300">
+                <span className="bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
                   మీ ఊరి ఫలితం
                 </span>
               </>
             ) : (
               <>
                 Andhra Pradesh{" "}
-                <span className="bg-gradient-to-r from-teal-700 via-slate-800 to-indigo-700 bg-clip-text text-transparent dark:from-teal-300 dark:via-slate-100 dark:to-indigo-300">
+                <span className="bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
                   Election Verdict
                 </span>
               </>
             )}
           </h1>
 
-          <p className="mx-auto mt-3 max-w-2xl text-sm font-medium text-slate-600 dark:text-slate-300 sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm font-medium text-[#434f68] dark:text-[#b2bdd2] sm:text-base">
             {isTe
               ? "మీ గ్రామం, సర్పంచ్, మండలం, మున్సిపాలిటీ లేదా నియోజకవర్గం ఫలితాన్ని సెకన్లలో చూడండి — పార్టీల వారీగా ఓట్లు, మెజారిటీ & WhatsApp రిజల్ట్ కార్డ్."
               : "Search your village Sarpanch, Municipal Mayor, ZPTC, MLA, or MP result in seconds — authentic party tallies, margins & WhatsApp result cards."}
@@ -859,8 +860,8 @@ export function HomeClient({
           {/* 1-Box Instant Search Bar */}
           <div className="mx-auto mt-7 max-w-2xl text-left">
             <div className="relative">
-            <div className="flex items-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-4 py-2.5 shadow-lg shadow-slate-900/5 transition focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-500/15 dark:border-slate-700 dark:bg-[#0e1525] dark:shadow-black/30 dark:focus-within:border-teal-400">
-              <Search className="h-5 w-5 shrink-0 text-teal-700 dark:text-teal-400" />
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-[#14213a]/15 bg-white px-4 py-2.5 shadow-lg shadow-[#14213a]/8 transition focus-within:border-[#0070f2] focus-within:ring-4 focus-within:ring-[#0070f2]/15 dark:border-white/15 dark:bg-[#0f203d] dark:shadow-black/40 dark:focus-within:border-[#4da6ff]">
+              <Search className="h-5 w-5 shrink-0 text-[#0070f2] dark:text-[#4da6ff]" />
               <input
                 type="search"
                 value={query}

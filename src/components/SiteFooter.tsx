@@ -63,9 +63,9 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-20 bg-[#0b1120] text-slate-300">
-      {/* Top gradient civic accent bar (100% non-partisan Teal -> Emerald -> SAP Joule Violet) */}
-      <div className="h-1 w-full bg-gradient-to-r from-teal-500 via-emerald-500 to-[#5D36FF]" />
+    <footer className="mt-20 bg-[#071226] text-[#b2bdd2]">
+      {/* Top gradient civic accent bar (SAP Blue -> Joule Violet -> Magenta) */}
+      <div className="h-1 w-full bg-gradient-to-r from-[#0070f2] via-[#7a3fe0] to-[#d25bef]" />
 
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6">
         {/* Coverage Metrics Bar */}
@@ -90,13 +90,13 @@ export function SiteFooter() {
           {/* Col 1: Brand & Mission + Support CTA */}
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-800 via-teal-800 to-slate-900 text-white shadow-sm ring-1 ring-white/15">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm ring-1 ring-white/20">
                 <span className="text-sm font-black tracking-tight">AP</span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-lg font-black tracking-tight text-white">APVerdict</span>
-                  <span className="rounded-full bg-teal-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-300">
+                  <span className="rounded-full bg-[#4da6ff]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#4da6ff]">
                     .com
                   </span>
                 </div>

@@ -3,23 +3,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f8fafc;
+  --bg: #f4f7fc;
+  --bg-2: #e9eef7;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --accent: #0f766e;
+  --surface-muted: #eef3fb;
+  --border: rgba(20, 33, 58, 0.11);
+  --text: #121a2e;
+  --text-muted: #434f68;
+  --accent: #0070f2;
+  --accent-violet: #7a3fe0;
+  --brand-grad: linear-gradient(100deg, #0070f2 0%, #4b5ef2 35%, #7a3fe0 68%, #b83adb 100%);
 }
 
 .dark {
-  --bg: #070b14;
-  --surface: #0e1525;
-  --surface-muted: #151f33;
-  --border: #1e293b;
-  --text: #f8fafc;
-  --text-muted: #94a3b8;
-  --accent: #2dd4bf;
+  --bg: #071226;
+  --bg-2: #0b1a33;
+  --surface: #0f203d;
+  --surface-muted: #14284b;
+  --border: rgba(255, 255, 255, 0.11);
+  --text: #eef2fa;
+  --text-muted: #b2bdd2;
+  --accent: #4da6ff;
+  --accent-violet: #9b7bff;
+  --brand-grad: linear-gradient(100deg, #2e9bff 0%, #5b7cff 35%, #8f5cff 68%, #d25bef 100%);
 }
 
 html {

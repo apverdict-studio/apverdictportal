@@ -413,9 +413,9 @@ export function AnalyticsSuite({
           </div>
         </div>
 
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[#e9eef7] dark:bg-[#14284b]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-slate-800 via-teal-600 to-emerald-500 transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-[#0070f2] via-[#6b3ff0] to-[#b83adb] transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
