@@ -1497,7 +1497,7 @@ export function HomeClient({
                           <td className="py-3 pr-3">
                             <div className="flex items-center gap-2.5">
                               <PartyFlag party={row.party} size="md" />
-                              {!combineAlliance && activeTab !== "panchayat" && <PartySymbol party={row.party} size="sm" />}
+                              {!combineAlliance && <PartySymbol party={row.party} size="md" />}
                               <div>
                                 <div className="text-xs font-black text-slate-900 dark:text-white">
                                   {isTe ? row.shortTe : row.shortEn}

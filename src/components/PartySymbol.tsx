@@ -13,7 +13,7 @@ const SYMBOLS: Partial<Record<PartyCode, { src: string; en: string; te: string }
   CPM: { src: "/parties/cpm-symbol.png", en: "Hammer, sickle & star", te: "సుత్తి కొడవలి నక్షత్రం" },
 };
 
-const SIZES = { xs: "h-4 w-4", sm: "h-5 w-5", md: "h-7 w-7" } as const;
+const SIZES = { xs: "h-4 w-4", sm: "h-5 w-5", md: "h-7 w-7", lg: "h-10 w-10" } as const;
 
 export function partySymbolName(party: PartyCode, te = false): string | null {
   const s = SYMBOLS[party];

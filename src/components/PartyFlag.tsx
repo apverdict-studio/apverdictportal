@@ -22,8 +22,8 @@ const SIZE_MAP = {
  * the ceiling-fan election symbol next to it). Independents / others keep a neutral drawn marker.
  */
 const FLAG_IMAGES: Partial<Record<PartyCode, { src: string; alt: string; contain?: boolean }>> = {
-  TDP: { src: "/parties/tdp-flag.png", alt: "Telugu Desam Party flag" },
-  YSRCP: { src: "/parties/ysrcp-flag.png", alt: "YSR Congress Party flag", contain: true },
+  TDP: { src: "/parties/tdp-flag.png", alt: "Telugu Desam Party flag", contain: true },
+  YSRCP: { src: "/parties/ysrcp-flag.png", alt: "YSR Congress Party flag" },
   JSP: { src: "/parties/jsp-flag.png", alt: "Janasena Party flag" },
   BJP: { src: "/parties/bjp-flag.png", alt: "Bharatiya Janata Party flag" },
   INC: { src: "/parties/inc-flag.png", alt: "Indian National Congress flag" },

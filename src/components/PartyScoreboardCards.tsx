@@ -56,7 +56,7 @@ export function PartyScoreboardCards({
         const sharePct = Math.round((total / denom) * 1000) / 10;
         const barPct = Math.min(100, Math.max(4, (total / Math.max(totalSeats || denom, 1)) * 100));
         const isLeader = idx === 0 && total > 0;
-        const showSymbol = !combineAlliance && activeTab !== "panchayat";
+        const showSymbol = !combineAlliance;
 
         return (
           <div
@@ -67,14 +67,14 @@ export function PartyScoreboardCards({
             <div className="h-2 w-full" style={{ backgroundColor: row.color }} />
 
             <div className="p-4">
-              {/* Party Flag + Optional Official Ballot Symbol */}
+              {/* Party Flag + Election Symbol */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="rounded-xl bg-slate-50 p-1.5 ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-700/80">
+                  <div className="rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200/80 dark:bg-slate-900 dark:ring-slate-700/80">
                     <PartyFlag party={row.party} size="xl" className="rounded-[5px] shadow-xs" />
                   </div>
                   {showSymbol && (
-                    <PartySymbol party={row.party} size="md" className="shadow-xs" />
+                    <PartySymbol party={row.party} size="lg" className="rounded-xl p-1 shadow-xs" />
                   )}
                 </div>
 
