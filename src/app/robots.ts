@@ -13,10 +13,12 @@ const AI_CRAWLERS = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://apverdictportal.vercel.app").replace(/\/$/, "");
   return {
     rules: [
       { userAgent: AI_CRAWLERS, disallow: "/" },
       { userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] },
     ],
+    sitemap: `${base}/sitemap.xml`,
   };
 }

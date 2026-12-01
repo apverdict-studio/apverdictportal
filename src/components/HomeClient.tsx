@@ -56,6 +56,7 @@ import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
 import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
+import { AdSlot } from "@/components/AdSlot";
 import type { SarpanchTreeDistrict } from "@/types/election";
 import type { GpTallyBucket, GpVillageRow } from "@/lib/unofficial/gp-feed";
 import {
@@ -1773,6 +1774,9 @@ export function HomeClient({
             </div>
           </div>
         </section>
+
+        {/* Optional non-political sponsor / AdSense slot (renders nothing unless configured in env) */}
+        <AdSlot position="mid" />
 
         {/* ANALYTICS SUITE: PIE/DONUT CHARTS, REGIONAL BARS & KEY INSIGHTS */}
         <AnalyticsSuite

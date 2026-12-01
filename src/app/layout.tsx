@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Anek_Telugu, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { PortalProvider } from "@/components/PortalProvider";
@@ -26,6 +27,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://apverdict.com";
+const adsenseClient = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "").trim();
+const hasAdsense = /^ca-pub-\d{10,20}$/.test(adsenseClient);
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -73,6 +76,15 @@ export default function RootLayout({
       className={`${jakarta.variable} ${anekTelugu.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen pb-16 md:pb-0">
+        {hasAdsense && (
+          <Script
+            id="adsense-init"
+            async
+            strategy="afterInteractive"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+            crossOrigin="anonymous"
+          />
+        )}
         <PortalProvider>
           <SupportBanner />
           <Navbar />

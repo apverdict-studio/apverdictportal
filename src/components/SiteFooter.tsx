@@ -245,8 +245,16 @@ export function SiteFooter() {
                 : "Civic Disclaimer: APVerdict is an independent public-interest portal with no affiliation to any political party or election authority. Gram Panchayat polls are non-party symbol elections; media-reported counts are unofficial and the Returning Officer / APSEC / ECI declaration is final."}
             </p>
           </div>
-          <div className="shrink-0 text-[11px] font-semibold text-slate-500">
-            © 2026 APVerdict · ప్రజాతీర్పు · Andhra Pradesh
+          <div className="flex shrink-0 flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-400">
+            <Link href="/privacy" className="hover:text-[#F5C400]">
+              {isTe ? "గోప్యతా విధానం" : "Privacy"}
+            </Link>
+            <span>·</span>
+            <Link href="/terms" className="hover:text-[#F5C400]">
+              {isTe ? "నిబంధనలు" : "Terms"}
+            </Link>
+            <span>·</span>
+            <span className="text-slate-500">© 2026 APVerdict · ప్రజాతీర్పు</span>
           </div>
         </div>
       </div>
