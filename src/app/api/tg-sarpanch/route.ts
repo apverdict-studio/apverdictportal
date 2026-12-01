@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getTgGpSummaryBundle, queryTgGpRows } from "@/lib/tg-gp";
+import { getTgGpSummaryBundle, getTgMandalTallies, queryTgGpRows } from "@/lib/tg-gp";
 
 export const runtime = "nodejs";
 
@@ -35,13 +35,12 @@ export async function GET(req: NextRequest) {
   }
 
   if (district && district !== "all") {
-    const rows = queryTgGpRows({ phase, district, party, unopposedOnly, limit: 150 });
+    const mandals = getTgMandalTallies(district, phase);
     return NextResponse.json(
       {
         district,
         summary: bundle.byDistrict[district]?.[phase] ?? null,
-        total: rows.length,
-        rows,
+        mandals,
       },
       { headers }
     );

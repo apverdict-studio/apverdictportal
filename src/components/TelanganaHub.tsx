@@ -85,6 +85,7 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
   const isTe = lang === "te";
 
   const [tab, setTab] = useState<TgTab>("panchayat");
+  const [gpPhase, setGpPhase] = useState<0 | 1 | 2 | 3>(0);
   const [municipalMode, setMunicipalMode] = useState<"ulb2026" | "ghmc2020">("ulb2026");
   const [parishadMode, setParishadMode] = useState<"zptc" | "mptc">("zptc");
   const [assemblyYear, setAssemblyYear] = useState<2023 | 2018 | 2014>(2023);
@@ -175,7 +176,38 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
       heroGhmcHits.length > 0);
 
   const activeTally = useMemo(() => {
-    if (tab === "panchayat") return TG_PANCHAYAT_2025_TALLY;
+    if (tab === "panchayat") {
+      if (gpPhase === 0) return TG_PANCHAYAT_2025_TALLY;
+      const b = gpBundle.byPhase[gpPhase];
+      const dec = Math.max(b.declared, 1);
+      const phaseDates: Record<1 | 2 | 3, { en: string; te: string }> = {
+        1: { en: "Phase 1 · Dec 11, 2025", te: "1వ దశ · డిసెం 11, 2025" },
+        2: { en: "Phase 2 · Dec 14, 2025", te: "2వ దశ · డిసెం 14, 2025" },
+        3: { en: "Phase 3 · Dec 17, 2025", te: "3వ దశ · డిసెం 17, 2025" },
+      };
+      const order: PartyCode[] = ["INC", "BRS", "BJP", "CPI", "CPM", "OTH"];
+      const standings = order
+        .map((p) => {
+          const won = p === "OTH" ? (b.byParty.OTH ?? 0) + (b.byParty.TDP ?? 0) : (b.byParty[p] ?? 0);
+          return {
+            party: p,
+            won,
+            leading: 0,
+            voteShare: Number(((won / dec) * 100).toFixed(1)),
+            prevSeats: 0,
+          };
+        })
+        .filter((s) => s.won > 0);
+      return {
+        ...TG_PANCHAYAT_2025_TALLY,
+        titleEn: `Telangana Gram Panchayat 2025 — ${phaseDates[gpPhase].en}`,
+        titleTe: `తెలంగాణ గ్రామ పంచాయతీ 2025 — ${phaseDates[gpPhase].te}`,
+        totalSeats: b.total,
+        declaredSeats: b.declared,
+        majorityMark: Math.floor(b.total / 2) + 1,
+        standings,
+      };
+    }
     if (tab === "municipal") {
       return municipalMode === "ulb2026" ? TG_MUNICIPAL_2026_TALLY : TG_GHMC_2020_TALLY;
     }
@@ -184,7 +216,7 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
     }
     if (tab === "assembly") return TG_ASSEMBLY_TALLIES[assemblyYear];
     return TG_LOKSABHA_TALLIES[lsYear];
-  }, [tab, municipalMode, parishadMode, assemblyYear, lsYear]);
+  }, [tab, gpPhase, gpBundle, municipalMode, parishadMode, assemblyYear, lsYear]);
 
   const scoreboardRows = useMemo(
     () =>
@@ -944,13 +976,13 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
           </div>
         </section>
 
-        {/* 4-LEVEL TELANGANA SARPANCH EXPLORER (12,727 GPs · 563 Mandals · 31 Rural Districts) */}
+        {/* 4-LEVEL TELANGANA SARPANCH EXPLORER (Exact UI parity with AP SarpanchExplorer) */}
         {tab === "panchayat" && (
           <TelanganaSarpanchExplorer
-            tree={gpBundle.tree}
-            totalGps={gpBundle.totalGps}
-            declaredGps={gpBundle.declaredGps}
-            unopposedGps={gpBundle.unopposedGps}
+            gpBundle={gpBundle}
+            lang={lang}
+            phase={gpPhase}
+            onPhaseChange={setGpPhase}
             externalDistrict={selectedDistrictForExplorer}
             externalJump={explorerJump}
             onJumpConsumed={() => setExplorerJump(null)}

@@ -232,6 +232,25 @@ export function getTgGpSummaryBundle(): TgGpSummaryBundle {
   return cachedBundle;
 }
 
+export function getTgMandalTallies(
+  districtSlug: string,
+  phase: 0 | 1 | 2 | 3 = 0
+): Record<string, TgGpTallyBucket> {
+  const rows = getAllTgGpRows();
+  const out: Record<string, TgGpTallyBucket> = {};
+  for (const r of rows) {
+    if (r.districtSlug !== districtSlug) continue;
+    if (phase !== 0 && r.phase !== phase) continue;
+    let b = out[r.mandalEn];
+    if (!b) {
+      b = emptyBucket();
+      out[r.mandalEn] = b;
+    }
+    addToBucket(b, r.party, r.unopposed);
+  }
+  return out;
+}
+
 export function queryTgGpRows(opts: {
   phase?: 0 | 1 | 2 | 3;
   district?: string;
