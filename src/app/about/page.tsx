@@ -168,7 +168,7 @@ export default function AboutPage() {
           </a>
         </p>
         <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-          Co-authored by <strong>Sravanth Reddy Kancharla</strong>
+          Co-authored by <strong>Sravanthi Reddy Kancharla</strong>
         </p>
 
         <h3 className="mt-6 text-sm font-black uppercase tracking-wider text-slate-500">Party flags &amp; election symbols</h3>

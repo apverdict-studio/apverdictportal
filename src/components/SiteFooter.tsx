@@ -233,7 +233,7 @@ export function SiteFooter() {
                   <span>@rangasayz on X</span>
                 </a>
                 <span className="text-[11px] text-[#434f68] dark:text-[#b2bdd2]">
-                  Co-authored by <strong className="text-[#121a2e] dark:text-white">Sravanth Reddy Kancharla</strong>
+                  Co-authored by <strong className="text-[#121a2e] dark:text-white">Sravanthi Reddy Kancharla</strong>
                 </span>
               </div>
             </div>
@@ -246,8 +246,8 @@ export function SiteFooter() {
             <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[#0070f2] dark:text-[#4da6ff]" />
             <p>
               {isTe
-                ? "నిష్పక్షపాత ప్రకటన: APVerdict ఏ రాజకీయ పార్టీతో లేదా రాష్ట్ర ఎన్నికల సంఘంతో అనుబంధం కలిగి లేదు. పంచాయతీ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; మీడియా నివేదికల లెక్కలు అనధికారికం — రిటర్నింగ్ అధికారి / APSEC / ECI ప్రకటనే తుది."
-                : "Civic Disclaimer: APVerdict is an independent public-interest portal with no affiliation to any political party or election authority. Gram Panchayat polls are non-party symbol elections; media-reported counts are unofficial and the Returning Officer / APSEC / ECI declaration is final."}
+                ? "నిష్పక్షపాత ప్రకటన: TeluguElectionResults.com ఏ రాజకీయ పార్టీతో లేదా రాష్ట్ర ఎన్నికల సంఘంతో అనుబంధం కలిగి లేదు. పంచాయతీ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; మీడియా నివేదికల లెక్కలు అనధికారికం — రిటర్నింగ్ అధికారి / APSEC / TSEC / ECI ప్రకటనే తుది."
+                : "Civic Disclaimer: TeluguElectionResults.com is an independent public-interest portal with no affiliation to any political party or election authority. Gram Panchayat polls are non-party symbol elections; media-reported counts are unofficial and the Returning Officer / APSEC / TSEC / ECI declaration is final."}
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3 text-[11px] font-semibold text-[#434f68] dark:text-[#b2bdd2]">
