@@ -888,13 +888,13 @@ export function HomeClient({
 
             {/* Instant Search Dropdown (13,208 Villages + 656 Mandals + 175 Constituencies) */}
             {query.trim().length > 0 && (
-              <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-black/5 dark:border-slate-700 dark:bg-[#0e1525]">
+              <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[420px] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl ring-1 ring-black/5 dark:border-slate-700 dark:bg-[#0f203d]">
                 {searchMatches.length > 0 || heroGpHits.length > 0 || mandalSearchMatches.length > 0 ? (
                   <div className="divide-y divide-slate-100 dark:divide-slate-800">
                     {/* Gram Panchayat Sarpanch 2026 village hits */}
                     {heroGpHits.length > 0 && (
                       <div>
-                        <div className="bg-amber-50/80 px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                        <div className="bg-[#e9eef7] px-4 py-1.5 text-[10px] font-black uppercase tracking-wider text-[#0064d9] dark:bg-[#14284b] dark:text-[#4da6ff]">
                           {isTe ? "పంచాయతీ · సర్పంచ్ 2026 (13,208 గ్రామాలు)" : "Gram Panchayat · Sarpanch 2026 (13,208 Villages)"}
                         </div>
                         {heroGpHits.map((gp) => {
@@ -913,7 +913,7 @@ export function HomeClient({
                                   document.getElementById("sarpanch-explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
                                 }, 80);
                               }}
-                              className="flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5 text-left transition hover:bg-amber-50/60 dark:border-slate-800/80 dark:hover:bg-amber-950/20"
+                              className="flex w-full items-center justify-between gap-3 border-t border-slate-100 px-4 py-2.5 text-left transition hover:bg-[#eef3fb] dark:border-white/10 dark:hover:bg-[#14284b]/70"
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
@@ -975,7 +975,7 @@ export function HomeClient({
                                   {dist ? (isTe ? dist.nameTe : dist.nameEn) : m.districtSlug}
                                 </p>
                               </div>
-                              <span className="shrink-0 text-[11px] font-bold text-amber-700 dark:text-[#F5C400]">
+                              <span className="shrink-0 text-[11px] font-bold text-[#0064d9] dark:text-[#4da6ff]">
                                 {isTe ? "తెరవండి →" : "Open →"}
                               </span>
                             </Link>
@@ -1069,7 +1069,7 @@ export function HomeClient({
                   key={chip.q}
                   type="button"
                   onClick={() => setQuery(chip.q)}
-                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#F5C400] hover:text-amber-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#0070f2]/50 hover:text-[#0070f2] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
                 >
                   {isTe ? chip.te : chip.en}
                 </button>
@@ -1094,7 +1094,7 @@ export function HomeClient({
               return (
                 <div
                   key={group.key}
-                  className={`rounded-2xl border bg-white p-1.5 shadow-xs transition dark:bg-[#0e1525] ${
+                  className={`rounded-2xl border bg-white p-1.5 shadow-xs transition dark:bg-[#0f203d] ${
                     groupActive
                       ? "border-slate-300 dark:border-slate-600"
                       : "border-slate-200 dark:border-slate-800"
@@ -1155,7 +1155,7 @@ export function HomeClient({
           {/* Election Year Switcher (2024 · 2019 · 2014 or 2026 · 2021) + Live Refresh */}
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]"
+              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]"
               role="tablist"
               aria-label="Election Year"
             >
@@ -1252,7 +1252,7 @@ export function HomeClient({
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
+                      : "border-slate-200 bg-white text-slate-900 hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d] dark:text-white"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -1339,7 +1339,7 @@ export function HomeClient({
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
+                      : "border-slate-200 bg-white text-slate-900 hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d] dark:text-white"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
@@ -1414,7 +1414,7 @@ export function HomeClient({
                   className={`rounded-2xl border p-3.5 text-left transition ${
                     active
                       ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525] dark:text-white"
+                      : "border-slate-200 bg-white text-slate-900 hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d] dark:text-white"
                   }`}
                 >
                   <div className="text-sm font-black">
@@ -1438,7 +1438,7 @@ export function HomeClient({
         {activeTally.isUnofficial && (
           <div
             role="note"
-            className="mt-6 rounded-2xl border-2 border-amber-500/60 bg-amber-50 px-5 py-3.5 text-xs font-semibold text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"
+            className="mt-6 rounded-2xl border border-[#0070f2]/20 bg-white/90 px-5 py-3.5 text-xs font-semibold text-[#121a2e] shadow-xs dark:border-[#4da6ff]/20 dark:bg-[#0f203d]/90 dark:text-[#eef2fa]"
           >
             <div className="text-sm font-black">
               {isTe
@@ -1508,9 +1508,9 @@ export function HomeClient({
         {/* STATEWIDE SCOREBOARD + HEMICYCLE */}
         <section className="mt-4 grid gap-6 lg:grid-cols-12">
           {/* Left: Hemicycle Visualization */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-5">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-5">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                 {activeTally.isSample ? (
                   <span className="rounded bg-rose-600 px-1.5 py-0.5 text-white">
                     {isTe ? "నమూనా డేటా — నిజం కాదు" : "Sample data — not real results"}
@@ -1616,7 +1616,7 @@ export function HomeClient({
           </div>
 
           {/* Right: Party Standings Table with Authentic AP Party Badges */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-7">
             <div>
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -1837,10 +1837,10 @@ export function HomeClient({
 
         {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (only in sample mode; live 2026 uses SarpanchExplorer above) */}
         {activeTab === "panchayat" && selectedYear === 2026 && sampleMode && hasDistrictPanchayatData && (
-          <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
+          <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                   <MapPin className="h-3.5 w-3.5" />
                   <span>{isTe ? "జిల్లా వారీగా పంచాయతీ ఫలితాలు" : "District-Wise Panchayat Standings"}</span>
                 </div>
@@ -1935,11 +1935,11 @@ export function HomeClient({
         {selectedDistrict && activeTab === "panchayat" && selectedYear === 2026 && (
           <section
             id="results-explorer"
-            className="mt-6 rounded-2xl border-2 border-[#F5C400]/60 bg-white p-5 shadow-sm dark:bg-[#0e1525]"
+            className="mt-6 rounded-2xl border-2 border-[#F5C400]/60 bg-white p-5 shadow-sm dark:bg-[#0f203d]"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                   {isTe ? selectedDistrict.regionTe : selectedDistrict.regionEn} ·{" "}
                   {selectedDistrict.mandals} {isTe ? "మండలాలు" : "Mandals"} ·{" "}
                   {selectedDistrict.panchayats} {isTe ? "పంచాయతీలు" : "Gram Panchayats"}
@@ -2045,7 +2045,7 @@ export function HomeClient({
                         className={`inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                           active
                             ? "bg-[#0070f2] text-white dark:bg-[#2e9bff] dark:text-[#071226]"
-                            : "border border-slate-200 bg-white text-slate-800 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                            : "border border-slate-200 bg-white text-slate-800 hover:border-[#0070f2]/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                         }`}
                       >
                         <span>{isTe ? m.te : m.en}</span>
@@ -2069,7 +2069,7 @@ export function HomeClient({
 
         {/* 2026 URBAN WARD RESULTS PER BODY (unofficial, published per body rather than ward-by-ward) */}
         {scopeWardSummaries && scopeWardSummaries.length > 0 && (
-          <section className="mt-8 rounded-3xl border border-amber-500/40 bg-white p-5 shadow-sm dark:bg-[#0e1525] sm:p-6">
+          <section className="mt-8 rounded-3xl border border-amber-500/40 bg-white p-5 shadow-sm dark:bg-[#0f203d] sm:p-6">
             <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
               <div>
                 <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-black uppercase text-slate-950">
@@ -2357,7 +2357,7 @@ export function HomeClient({
                   return (
                     <div
                       key={`${grp.districtEn}-${grp.mandalEn}`}
-                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0e1525]"
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-[#0f203d]"
                     >
                       {/* Mandal Header */}
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900/70">
@@ -2416,7 +2416,7 @@ export function HomeClient({
                     <button
                       type="button"
                       onClick={() => setShowAllRaces(true)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-900 shadow-xs transition hover:border-amber-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-xs font-extrabold text-slate-900 shadow-xs transition hover:border-[#0070f2]/60 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                     >
                       <span>
                         {isTe
@@ -2428,7 +2428,7 @@ export function HomeClient({
                 )}
               </>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-900/70">
                     <tr>
@@ -2501,7 +2501,7 @@ export function HomeClient({
               </div>
             )
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0e1525]">
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0f203d]">
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
                 {scopeRaces.length === 0
                   ? isTe
@@ -2536,7 +2536,7 @@ export function HomeClient({
 
         {/* LIVE WEB ELECTION UPDATES & OFFICIAL SOURCES */}
         <section className="mt-10 grid gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-8">
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
@@ -2587,7 +2587,7 @@ export function HomeClient({
                         </span>
                       </div>
                     </div>
-                    <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-amber-500" />
+                    <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
                   </a>
                 ))}
               </div>
@@ -2601,7 +2601,7 @@ export function HomeClient({
           </div>
 
           {/* Official Government Verification Sources */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] lg:col-span-4">
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] lg:col-span-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="h-4 w-4" />
@@ -2644,7 +2644,7 @@ export function HomeClient({
                     href={src.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 transition hover:border-amber-400 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60"
+                    className="group flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 transition hover:border-[#0070f2]/50 hover:bg-white dark:border-slate-800 dark:bg-slate-900/60"
                   >
                     <div className="min-w-0 pr-2">
                       <div className="truncate text-xs font-extrabold text-slate-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-[#F5C400]">
@@ -2654,7 +2654,7 @@ export function HomeClient({
                         {src.desc}
                       </div>
                     </div>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-amber-500" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
                   </a>
                 ))}
               </div>

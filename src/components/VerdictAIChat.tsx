@@ -184,7 +184,7 @@ function GenerativeElectionCards({
               key={r.slug}
               href={`/result/${r.slug}`}
               onClick={onNavigate}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-amber-400 hover:shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90"
+              className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-[#0070f2]/50 hover:shadow-sm dark:border-slate-700/80 dark:bg-slate-900/90"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -211,7 +211,7 @@ function GenerativeElectionCards({
                   </div>
                   <div className="text-[10px] text-slate-400">{r.turnout}%</div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-amber-500" />
+                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
               </div>
             </Link>
           );
@@ -307,7 +307,7 @@ export function VerdictAIChat({
 
   return (
     <div
-      className={`flex flex-col bg-white dark:bg-[#0b1120] ${
+      className={`flex flex-col bg-white dark:bg-[#071226] ${
         mode === "page"
           ? "h-[calc(100vh-8.5rem)] rounded-2xl border border-slate-200 shadow-sm dark:border-slate-800"
           : "h-full"
@@ -385,7 +385,7 @@ export function VerdictAIChat({
                   key={p}
                   type="button"
                   onClick={() => append({ role: "user", content: p })}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-amber-500/60"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#0070f2]/50 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-[#0070f2]/60/60"
                 >
                   {p}
                 </button>
@@ -449,7 +449,7 @@ export function VerdictAIChat({
 
         {isLoading && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-500" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0070f2] dark:text-[#4da6ff]" />
             <span>{isTe ? "విశ్లేషిస్తోంది..." : "Streaming verdict..."}</span>
           </div>
         )}

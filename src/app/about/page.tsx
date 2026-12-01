@@ -88,7 +88,7 @@ export default function AboutPage() {
         </div>
         <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
           <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
-            <RefreshCw className="h-5 w-5 text-amber-500" /> How fresh is it?
+            <RefreshCw className="h-5 w-5 text-[#0070f2] dark:text-[#4da6ff]" /> How fresh is it?
           </div>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
             Sources are re-checked once a day, and every 5 minutes on counting days. Open pages update themselves.
@@ -96,7 +96,7 @@ export default function AboutPage() {
         </div>
         <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
           <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
-            <ShieldCheck className="h-5 w-5 text-amber-500" /> Sarpanch polls
+            <ShieldCheck className="h-5 w-5 text-[#0070f2] dark:text-[#4da6ff]" /> Sarpanch polls
           </div>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
             Gram panchayat elections have no party symbols. Party figures for sarpanches are party-backed winners as
@@ -107,7 +107,7 @@ export default function AboutPage() {
 
       <section className="mt-10">
         <h2 className="text-xl font-black text-slate-900 dark:text-white">Where the data comes from · సమాచార మూలాలు</h2>
-        <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0e1525]">
+        <ul className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0f203d]">
           {SOURCES.map((s) => (
             <li key={s.name} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
               <div>

@@ -40,7 +40,7 @@ export default async function DistrictDetailPage({
         <span>All 26 Districts · అన్ని జిల్లాలు</span>
       </Link>
 
-      <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-8">
+      <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
@@ -126,7 +126,7 @@ export default async function DistrictDetailPage({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0e1525]">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0f203d]">
             <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
               No individual results recorded for {district.nameEn} yet.
             </p>

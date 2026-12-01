@@ -160,10 +160,10 @@ export function APDistrictMap({
   };
 
   return (
-    <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
+    <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
             <MapIcon className="h-3.5 w-3.5" />
             <span>{isTe ? "ఆంధ్రప్రదేశ్ 26 జిల్లాల మ్యాప్" : "Interactive AP 26-District Map"}</span>
           </span>
@@ -240,7 +240,7 @@ export function APDistrictMap({
         <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-900/60 lg:col-span-4">
           {activeDistrict ? (
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#F5C400]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0064d9] dark:text-[#4da6ff]">
                 {isTe ? activeDistrict.regionTe : activeDistrict.regionEn}
               </span>
               <h3 className="mt-1 text-xl font-black text-slate-950 dark:text-white">

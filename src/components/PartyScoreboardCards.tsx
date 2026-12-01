@@ -61,7 +61,7 @@ export function PartyScoreboardCards({
         return (
           <div
             key={row.key}
-            className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-[#0e1525]"
+            className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-[#0f203d]"
           >
             {/* Top vibrant party-colored broadcast bar */}
             <div className="h-2 w-full" style={{ backgroundColor: row.color }} />

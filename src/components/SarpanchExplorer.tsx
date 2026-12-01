@@ -91,7 +91,7 @@ function Select({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-300 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
       >
         {children}
       </select>
@@ -299,12 +299,12 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
 
   const th = "px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400";
   const td = "px-3 py-2.5 align-middle";
-  const rowBtn = "cursor-pointer border-t border-slate-100 transition hover:bg-amber-50 dark:border-slate-800 dark:hover:bg-amber-950/20";
+  const rowBtn = "cursor-pointer border-t border-slate-100 transition hover:bg-[#eef3fb] dark:border-white/10 dark:hover:bg-[#14284b]/70";
 
   return (
     <section
       id="sarpanch-explorer"
-      className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6"
+      className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f203d] sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -357,7 +357,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
           value={villageQuery}
           onChange={(e) => setVillageQuery(e.target.value)}
           placeholder={te ? "గ్రామం / పంచాయతీ / విజేత పేరు టైప్ చేయండి (13,208 గ్రామాలు)…" : "Search any village, panchayat or winner (13,208 GPs)…"}
-          className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-9 text-sm font-semibold text-slate-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-300 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+          className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-9 text-sm font-semibold text-slate-900 outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         />
         {villageQuery && (
           <button type="button" onClick={() => setVillageQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
@@ -385,7 +385,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
                     key={r.id}
                     type="button"
                     onClick={() => jumpToGp(r)}
-                    className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 text-left text-sm last:border-0 hover:bg-amber-50 dark:border-slate-800 dark:hover:bg-amber-950/20"
+                    className="flex w-full items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5 text-left text-sm last:border-0 hover:bg-[#eef3fb] dark:border-white/10 dark:hover:bg-[#14284b]/70"
                   >
                     <span className="min-w-0">
                       <span className="font-bold text-slate-900 dark:text-white">
@@ -495,7 +495,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
             <button
               type="button"
               onClick={c.onClick}
-              className={i === crumbs.length - 1 ? "text-slate-900 dark:text-white" : "text-amber-700 hover:underline dark:text-[#F5C400]"}
+              className={i === crumbs.length - 1 ? "text-slate-900 dark:text-white" : "text-[#0070f2] hover:underline dark:text-[#4da6ff]"}
             >
               {c.label}
             </button>
@@ -512,7 +512,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
         {selectedOfficialRace ? (
           <div className="p-4">
             <RaceCard race={selectedOfficialRace} />
-            <Link href={`/result/${selectedOfficialRace.slug}`} className="mt-3 inline-block text-xs font-bold text-amber-700 hover:underline dark:text-[#F5C400]">
+            <Link href={`/result/${selectedOfficialRace.slug}`} className="mt-3 inline-block text-xs font-bold text-[#0070f2] hover:underline dark:text-[#4da6ff]">
               {te ? "పూర్తి ఫలితం & WhatsApp కార్డ్ →" : "Full result & WhatsApp card →"}
             </Link>
           </div>

@@ -41,7 +41,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
         ]}
       />
 
-      <header className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0e1525]">
+      <header className="mt-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-[#0f203d]">
         <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
           Assembly Constituency #{c.no} · అసెంబ్లీ నియోజకవర్గం
         </div>
@@ -64,7 +64,7 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
               <Link
                 key={r.slug}
                 href={`/result/${r.slug}`}
-                className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-amber-400 hover:shadow-md dark:border-slate-800 dark:bg-[#0e1525]"
+                className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#0070f2]/50 hover:shadow-md dark:border-slate-800 dark:bg-[#0f203d]"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-black text-slate-900 dark:text-white">{r.year}</span>

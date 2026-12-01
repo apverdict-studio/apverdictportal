@@ -55,7 +55,7 @@ export default async function SupportPage() {
 
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         {/* UPI */}
-        <section className="rounded-3xl border-2 border-emerald-500/60 bg-white p-6 shadow-sm dark:border-emerald-500/40 dark:bg-[#0e1525]">
+        <section className="rounded-3xl border-2 border-emerald-500/60 bg-white p-6 shadow-sm dark:border-emerald-500/40 dark:bg-[#0f203d]">
           <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
             <Smartphone className="h-5 w-5 text-emerald-600 dark:text-emerald-400" /> UPI · యూపీఐ
           </h2>
@@ -107,9 +107,9 @@ export default async function SupportPage() {
 
         <div className="space-y-5">
           {validUrl && (
-            <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0e1525]">
+            <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0f203d]">
               <h2 className="flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white">
-                <CreditCard className="h-5 w-5 text-amber-500" /> Card · Net banking
+                <CreditCard className="h-5 w-5 text-[#0070f2] dark:text-[#4da6ff]" /> Card · Net banking
               </h2>
               <p className="mt-1 text-xs text-slate-500">Debit / credit card, net banking and wallets via a secure payment page.</p>
               <a
@@ -123,7 +123,7 @@ export default async function SupportPage() {
             </section>
           )}
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0e1525]">
+          <section className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0f203d]">
             <h2 className="text-lg font-black text-slate-900 dark:text-white">Other ways to help · ఇతర మార్గాలు</h2>
             <div className="mt-3 flex flex-col gap-2">
               <a

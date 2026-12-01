@@ -69,10 +69,10 @@ function InteractiveDonut({
   const activeSlice = arcs.find((a) => a.key === hovered) ?? null;
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
-          <PieChart className="h-4 w-4 text-amber-500" />
+          <PieChart className="h-4 w-4 text-[#0070f2] dark:text-[#4da6ff]" />
           <span>{title}</span>
         </h3>
       </div>
@@ -392,7 +392,7 @@ export function AnalyticsSuite({
   return (
     <section className="mt-8 space-y-6">
       {/* Header + Declaration Progress Bar */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
@@ -431,10 +431,10 @@ export function AnalyticsSuite({
           isTe={isTe}
         />
         {activeTab === "panchayat" && tally.turnoutPct <= 0 && gpPhaseTotals ? (
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
             <div>
               <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
-                <BarChart3 className="h-4 w-4 text-amber-500" />
+                <BarChart3 className="h-4 w-4 text-[#0070f2] dark:text-[#4da6ff]" />
                 <span>
                   {isTe
                     ? "దశల వారీగా పంచాయతీ ఫలితాలు (1, 2, 3 దశలు)"
@@ -519,7 +519,7 @@ export function AnalyticsSuite({
       </div>
 
       {/* Region-Wise Stacked Bar Chart (North Andhra vs Coastal Andhra vs Rayalaseema) */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0f203d]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
@@ -611,14 +611,14 @@ export function AnalyticsSuite({
           {insights.biggest && (
             <Link
               href={`/result/${insights.biggest.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-amber-400 dark:border-slate-800 dark:bg-[#0e1525]"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-[#0070f2]/50 dark:border-slate-800 dark:bg-[#0f203d]"
             >
               <div className="flex items-center justify-between text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
                 <span className="inline-flex items-center gap-1.5">
                   <Trophy className="h-4 w-4" />
                   {isTe ? "అత్యధిక మెజారిటీ" : "Biggest Landslide"}
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-amber-500" />
+                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
               </div>
               <div className="mt-2 text-base font-black text-slate-900 dark:text-white">
                 {isTe ? insights.biggest.titleTe : insights.biggest.titleEn}
@@ -635,7 +635,7 @@ export function AnalyticsSuite({
           {insights.closest && (
             <Link
               href={`/result/${insights.closest.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-rose-400 dark:border-slate-800 dark:bg-[#0e1525]"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-rose-400 dark:border-slate-800 dark:bg-[#0f203d]"
             >
               <div className="flex items-center justify-between text-xs font-extrabold text-rose-700 dark:text-rose-400">
                 <span className="inline-flex items-center gap-1.5">
@@ -659,7 +659,7 @@ export function AnalyticsSuite({
           {insights.highestTurnout && (
             <Link
               href={`/result/${insights.highestTurnout.slug}`}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-400 dark:border-slate-800 dark:bg-[#0e1525]"
+              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-blue-400 dark:border-slate-800 dark:bg-[#0f203d]"
             >
               <div className="flex items-center justify-between text-xs font-extrabold text-blue-700 dark:text-blue-400">
                 <span className="inline-flex items-center gap-1.5">
