@@ -178,6 +178,13 @@ const titleCase = (slug: string) =>
 
 const KNOWN_RURAL_KEYS = new Set(["updated", "source", "feed", "mandals"]);
 
+/** Results-feed mandal key ("kadapa/pulivendula") → our mandal id ("ysr-kadapa-pulivendula"), or null. */
+export function mandalIdFromFeedKey(key: string): string | null {
+  const [d, mandal] = key.split("/");
+  const district = DISTRICT_ALIASES[norm(d ?? "")];
+  return district && mandal ? `${district}-${mandal}` : null;
+}
+
 export function parseRural(
   data: RuralJson,
   label: string

@@ -405,6 +405,12 @@ export function HomeClient({
     };
   }, [activeTab, selectedYear, districts, scopeRaces, sampleMode, activeTally, scopeWardSummaries]);
 
+  // The 26-district sarpanch grid is only useful when some district actually has results.
+  const hasDistrictPanchayatData = useMemo(
+    () => sampleMode || Object.values(districtLeads).some((l) => l.counted > 0),
+    [sampleMode, districtLeads]
+  );
+
   // Declared / in-progress counts per panchayat phase, from recorded races.
   const phaseProgress = useMemo(() => {
     const out: Record<0 | 1 | 2 | 3, { declared: number; counting: number; reported?: boolean }> = {
@@ -1498,8 +1504,53 @@ export function HomeClient({
           onSelect={handleSelectDistrict}
         />
 
+        {/* District → Constituency → Mandal drill-down entry point (all tabs) */}
+        {selectedDistrict && (
+          <Link
+            href={`/districts/${selectedDistrict.slug}`}
+            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#F5C400]/70 bg-amber-50 px-5 py-3.5 transition hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50"
+          >
+            <span className="text-sm font-black text-slate-900 dark:text-white">
+              {isTe
+                ? `${selectedDistrict.nameTe}: నియోజకవర్గాలు → మండలాలు → ఫలితాలు`
+                : `${selectedDistrict.nameEn}: constituencies → mandals → results`}
+            </span>
+            <span className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950">
+              {isTe ? "తెరవండి →" : "Open →"}
+            </span>
+          </Link>
+        )}
+
+        {/* District-wise sarpanch results are not published anywhere — say so instead of 26 empty cards. */}
+        {activeTab === "panchayat" && selectedYear === 2026 && !hasDistrictPanchayatData && (
+          <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 text-center shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
+            <div className="text-sm font-black text-slate-900 dark:text-white">
+              {isTe ? "జిల్లాల వారీగా సర్పంచ్ ఫలితాలు ఇంకా ప్రచురించబడలేదు" : "District-wise sarpanch results aren't published yet"}
+            </div>
+            <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              {isTe
+                ? "సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; ప్రస్తుతం దశల వారీగా రాష్ట్ర స్థాయి మొత్తాలు మాత్రమే అందుబాటులో ఉన్నాయి (పైన చూపబడ్డాయి). జిల్లా & మండల స్థాయి ఫలితాల కోసం ఎంపీటీసీ · జెడ్పీటీసీ చూడండి."
+                : "Sarpanch polls are held without party symbols, and only statewide totals per phase are available (shown above). For district- and mandal-level results, see MPTC · ZPTC."}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("mptc_zptc");
+                setSelectedYear(2026);
+                setParishadSubTab("all");
+                setDistrictFilter("all");
+                setMandalFilter("all");
+                setPartyFilter("all");
+              }}
+              className="mt-3 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-[#F5C400] dark:text-slate-950"
+            >
+              {isTe ? "జిల్లాల వారీగా ఎంపీటీసీ · జెడ్పీటీసీ ఫలితాలు →" : "District-wise MPTC · ZPTC results →"}
+            </button>
+          </section>
+        )}
+
         {/* INTERACTIVE 26-DISTRICT PARTY LEADERBOARD (Panchayat / All Districts at a Glance!) */}
-        {activeTab === "panchayat" && selectedYear === 2026 && (
+        {activeTab === "panchayat" && selectedYear === 2026 && hasDistrictPanchayatData && (
           <section className="mt-8 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0e1525] sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>

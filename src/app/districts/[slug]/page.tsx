@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, PlusCircle } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { getAllRaces, getDistrictBySlug } from "@/lib/db";
 import { PARTIES } from "@/lib/parties";
 import type { PartyCode } from "@/types/election";
 import { RaceCard } from "@/components/RaceCard";
+import { getConstituenciesForDistrict, getMandalsForDistrict } from "@/lib/hierarchy";
+import { ConstituencyCard, MandalCard, UnofficialNote } from "@/components/HierarchyCards";
 
 // ISR: Edge-cached for 60s across all 26 districts.
 export const revalidate = 60;
@@ -18,7 +20,14 @@ export default async function DistrictDetailPage({
   const district = getDistrictBySlug(slug);
   if (!district) notFound();
 
-  const races = await getAllRaces({ districtSlug: district.slug });
+  const [races, mandals] = await Promise.all([
+    getAllRaces({ districtSlug: district.slug }),
+    getMandalsForDistrict(district.slug),
+  ]);
+  const constituencies = getConstituenciesForDistrict(district.slug);
+  const latestBySlug = new Map(races.filter((r) => r.type === "assembly" && r.year === 2024).map((r) => [r.slug, r]));
+  // Assembly results live on each constituency page; list everything else (Lok Sabha, 2026 local bodies) below.
+  const otherRaces = races.filter((r) => r.type !== "assembly");
   const seatEntries = Object.entries(district.seats2024) as Array<[PartyCode, number]>;
 
   return (
@@ -47,8 +56,7 @@ export default async function DistrictDetailPage({
               </span>
             </h1>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              HQ: {district.hqEn} · ~{district.votersLakhs}L Voters · {district.mandals} Mandals ·{" "}
-              {district.panchayats} Gram Panchayats
+              HQ: {district.hqEn} · {constituencies.length} Assembly constituencies · {mandals.length} rural mandals
             </p>
           </div>
 
@@ -74,16 +82,46 @@ export default async function DistrictDetailPage({
         </div>
       </div>
 
+      {/* Step 1 of the drill-down: constituencies */}
       <section className="mt-8">
+        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+          Assembly constituencies · అసెంబ్లీ నియోజకవర్గాలు ({constituencies.length})
+        </h2>
+        <p className="mt-0.5 text-xs text-slate-500">Tap a constituency for its 2014–2024 results and its mandals.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {constituencies.map((c) => (
+            <ConstituencyCard key={c.slug} c={c} latest={latestBySlug.get(`${c.slug}-assembly-2024`)} />
+          ))}
+        </div>
+      </section>
+
+      {/* All rural mandals in the district (including any not mapped to a constituency) */}
+      {mandals.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+            Mandals · మండలాలు ({mandals.length}) — 2026 ZPTC &amp; MPTC
+          </h2>
+          <div className="mt-2">
+            <UnofficialNote text="Compiled from news reports (ETV Bharat via apelectionresults.com), refreshed daily — not SEC-certified." />
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {mandals.map((m) => (
+              <MandalCard key={m.id} m={m} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="mt-10">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-            Races in {district.nameEn} ({races.length})
+            Other results in {district.nameEn} ({otherRaces.length})
           </h2>
         </div>
 
-        {races.length > 0 ? (
+        {otherRaces.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {races.map((r) => (
+            {otherRaces.map((r) => (
               <RaceCard key={r.slug} race={r} />
             ))}
           </div>
