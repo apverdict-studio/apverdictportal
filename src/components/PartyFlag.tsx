@@ -27,6 +27,7 @@ const FLAG_IMAGES: Partial<Record<PartyCode, { src: string; alt: string; contain
   JSP: { src: "/parties/jsp-flag.png", alt: "Janasena Party flag" },
   BJP: { src: "/parties/bjp-flag.png", alt: "Bharatiya Janata Party flag" },
   INC: { src: "/parties/inc-flag.png", alt: "Indian National Congress flag" },
+  BRS: { src: "/parties/brs-flag.png", alt: "Bharat Rashtra Samithi flag" },
   CPM: { src: "/parties/cpm-flag.png", alt: "CPI(M) flag" },
 };
 

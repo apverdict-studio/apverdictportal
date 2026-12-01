@@ -10,6 +10,7 @@ const SYMBOLS: Partial<Record<PartyCode, { src: string; en: string; te: string }
   JSP: { src: "/parties/jsp-symbol.png", en: "Glass tumbler", te: "గాజు గ్లాసు" },
   BJP: { src: "/parties/bjp-symbol.png", en: "Lotus", te: "కమలం" },
   INC: { src: "/parties/inc-symbol.png", en: "Hand", te: "హస్తం" },
+  BRS: { src: "/parties/brs-symbol.png", en: "Car", te: "కారు" },
   CPM: { src: "/parties/cpm-symbol.png", en: "Hammer, sickle & star", te: "సుత్తి కొడవలి నక్షత్రం" },
 };
 
