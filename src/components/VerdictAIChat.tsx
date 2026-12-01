@@ -313,25 +313,25 @@ export function VerdictAIChat({
           : "h-full"
       }`}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
+      {/* SAP Joule-inspired Gradient Header */}
+      <div className="flex items-center justify-between bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] px-4 py-3.5 text-white shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#5D36FF] via-[#8A2BE2] to-[#C837AB] text-white shadow-md shadow-purple-500/30">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-xs">
             <Sparkles className="h-4 w-4" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-extrabold text-white">
                 {isTe ? "తీర్పు AI విశ్లేషకుడు" : "Verdict AI Analyst"}
               </h2>
-              <span className="rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300">
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white">
                 {isTe ? "లైవ్ AI" : "Live AI"}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-purple-100/90">
               {isTe
-                ? "మీ గ్రామం, మెజారిటీ & 2019–2024 పోలికలు అడగండి"
-                : "Ask village results, margins, or 2019 vs 2024 swings in Telugu or English"}
+                ? "మీ గ్రామం, జిల్లాల శాతం & 2019–2024 పోలికలు అడగండి"
+                : "Ask village results, district %, or 2019 vs 2024 swings in Telugu or English"}
             </p>
           </div>
         </div>
@@ -340,7 +340,7 @@ export function VerdictAIChat({
             <button
               type="button"
               onClick={() => setMessages([])}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="rounded-lg p-1.5 text-purple-100 hover:bg-white/15 hover:text-white"
               title="Reset chat"
             >
               <RotateCcw className="h-4 w-4" />
@@ -350,7 +350,7 @@ export function VerdictAIChat({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              className="rounded-lg p-1.5 text-purple-100 hover:bg-white/15 hover:text-white"
               aria-label="Close AI drawer"
             >
               <X className="h-5 w-5" />

@@ -875,7 +875,7 @@ export function HomeClient({
               <button
                 type="button"
                 onClick={() => openAI(query.trim() || undefined)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5D36FF] via-[#8A2BE2] to-[#C837AB] px-3.5 py-2 text-xs font-extrabold text-white shadow-sm shadow-purple-600/30 transition hover:brightness-110"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] px-3.5 py-2 text-xs font-extrabold text-white shadow-sm shadow-[#5D36FF]/30 transition hover:brightness-110"
               >
                 <Sparkles className="h-3.5 w-3.5 text-white" />
                 <span className="hidden sm:inline">
@@ -1629,7 +1629,7 @@ export function HomeClient({
                         : `District-wise party percentages for ${activeTally.titleEn}`
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#5D36FF] via-[#8A2BE2] to-[#C837AB] px-3 py-1 text-xs font-extrabold text-white shadow-xs shadow-purple-500/30 transition hover:brightness-110"
+                  className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] px-3 py-1 text-xs font-extrabold text-white shadow-xs shadow-[#5D36FF]/30 transition hover:brightness-110"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-white" />
                   <span>{isTe ? "AI విశ్లేషణ" : "AI Summary"}</span>
