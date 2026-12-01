@@ -393,12 +393,12 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
             </span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-black tracking-tight text-ink sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-black leading-snug tracking-tight text-ink sm:text-5xl sm:leading-snug">
             {isTe ? (
               <>
                 <span className="font-telugu">తెలంగాణ ఎన్నికల ఫలితాలు — </span>
-                <span className="bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
-                  మీ ఊరి తీర్పు
+                <span className="inline-block bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text py-2 leading-normal text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
+                  మన ఊరి తీర్పు
                 </span>
               </>
             ) : (

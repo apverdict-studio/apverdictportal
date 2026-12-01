@@ -870,12 +870,12 @@ export function HomeClient({
             </span>
           </div>
 
-          <h1 className="mt-4 text-3xl font-black tracking-tight text-[#121a2e] dark:text-[#eef2fa] sm:text-5xl">
+          <h1 className="mt-4 text-3xl font-black leading-snug tracking-tight text-[#121a2e] dark:text-[#eef2fa] sm:text-5xl sm:leading-snug">
             {isTe ? (
               <>
                 <span className="font-telugu">ఆంధ్రప్రదేశ్ ఎన్నికల ఫలితాలు — </span>
-                <span className="bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
-                  మీ ఊరి తీర్పు
+                <span className="inline-block bg-gradient-to-r from-[#0070f2] via-[#5b5ef2] to-[#b83adb] bg-clip-text py-2 leading-normal text-transparent dark:from-[#2e9bff] dark:via-[#8f5cff] dark:to-[#d25bef]">
+                  మన ఊరి తీర్పు
                 </span>
               </>
             ) : (
