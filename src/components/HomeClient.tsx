@@ -53,7 +53,6 @@ import type {
 import { usePortal } from "@/components/PortalProvider";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { HemicycleChart } from "@/components/HemicycleChart";
-import { SarpanchOverviewChart } from "@/components/SarpanchOverviewChart";
 import { RaceCard } from "@/components/RaceCard";
 import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
@@ -1579,15 +1578,6 @@ export function HomeClient({
                       </button>
                     </div>
                   </div>
-                ) : activeTab === "panchayat" ? (
-                  <SarpanchOverviewChart
-                    standings={activeTally.standings}
-                    totalSeats={activeTally.totalSeats}
-                    declaredSeats={activeTally.declaredSeats}
-                    unopposedSeats={gpUnopposedForPhase}
-                    combineAlliance={combineAlliance}
-                    isTe={isTe}
-                  />
                 ) : (
                   <HemicycleChart
                     tally={activeTally}
