@@ -89,18 +89,11 @@ export default function RootLayout({
               <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>26 Districts</span>
                 <span>·</span>
-                <span>13,313 Panchayats</span>
+                <span>13,167 Panchayats</span>
                 <span>·</span>
                 <span>175 Assembly</span>
                 <span>·</span>
                 <span>25 Lok Sabha</span>
-                <span>·</span>
-                <a
-                  href="/admin"
-                  className="text-slate-400 transition hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Admin
-                </a>
               </div>
             </div>
           </footer>

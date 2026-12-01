@@ -4,6 +4,7 @@ import { AdminCountingRoom } from "@/components/AdminCountingRoom";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
+  robots: { index: false, follow: false },
   title: "Counting Room · Live Data Manager",
   description:
     "Publish and update live Andhra Pradesh village, ward, municipal, and constituency results on APVerdict.com.",

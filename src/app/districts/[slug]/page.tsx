@@ -90,17 +90,17 @@ export default async function DistrictDetailPage({
         ) : (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-[#0e1525]">
             <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-              No individual village or constituency scorecards seeded for {district.nameEn} yet.
+              No individual results recorded for {district.nameEn} yet.
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Use the Counting Room to publish live Sarpanch, Municipal, or MLA results for {district.nameEn} in seconds.
+              Results appear here as soon as they are declared. Meanwhile, see the statewide tallies on the home page or
+              the official SEC website.
             </p>
             <Link
-              href="/admin"
+              href="/"
               className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white dark:bg-amber-500 dark:text-slate-950"
             >
-              <PlusCircle className="h-4 w-4" />
-              <span>Open Counting Room</span>
+              <span>Back to all results</span>
             </Link>
           </div>
         )}
