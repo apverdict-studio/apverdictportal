@@ -96,7 +96,7 @@ async function buildFeed(): Promise<UnofficialFeed> {
   let urbanSummaries: WardSummary[];
   let mayorRaces: ElectionRace[];
   if (urban.status === "fulfilled") {
-    urbanSummaries = getWardSummaries(urban.value.wards, urban.value.source);
+    urbanSummaries = getWardSummaries(urban.value.wards, urban.value.source, urban.value.heads);
     mayorRaces = buildMayorChairRaces(AP_DISTRICTS, urban.value.heads, urban.value.source, refreshedAt);
     sources.push({ name: "Trusted media sources — Urban Local Bodies", url: "https://sec.ap.gov.in/", ok: true, mode: "live" });
   } else {
@@ -166,13 +166,13 @@ async function buildFeed(): Promise<UnofficialFeed> {
 
 const LIVE_REFRESH_SECONDS = Math.max(60, Number(process.env.LIVE_REFRESH_SECONDS) || 300);
 
-const getDailyFeed = unstable_cache(buildFeed, ["unofficial-feed-v3"], {
+const getDailyFeed = unstable_cache(buildFeed, ["unofficial-feed-v4"], {
   revalidate: REFRESH_SECONDS,
   tags: [UNOFFICIAL_FEED_TAG],
 });
 
 /** Counting-day copy: same sources, refreshed every LIVE_REFRESH_SECONDS (default 5 min). */
-const getLiveFeed = unstable_cache(buildFeed, ["unofficial-feed-live-v3"], {
+const getLiveFeed = unstable_cache(buildFeed, ["unofficial-feed-live-v4"], {
   revalidate: LIVE_REFRESH_SECONDS,
   tags: [UNOFFICIAL_FEED_TAG],
 });

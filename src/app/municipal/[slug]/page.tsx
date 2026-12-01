@@ -8,6 +8,7 @@ import { getAllRaces, getWardSummaries } from "@/lib/db";
 import { getDistrict } from "@/lib/hierarchy";
 import { TG_ULB_2026, TG_ULB_2026_SOURCE } from "@/data/tg-ulb-2026.data";
 import { TG_DISTRICTS } from "@/data/telangana-elections";
+import { AP_ULB_TELUGU } from "@/data/municipal-2026-te";
 import { Breadcrumb, PartyPill, UnofficialNote } from "@/components/HierarchyCards";
 import type { ElectionRace, PartyCode, ResultSource } from "@/types/election";
 
@@ -20,6 +21,7 @@ interface BodyView {
   state: "AP" | "TG";
   kind: "C" | "M" | "NP";
   nameEn: string;
+  nameTe?: string;
   districtSlug: string;
   districtName: string;
   wards: number;
@@ -61,6 +63,7 @@ async function loadBody(slug: string): Promise<BodyView | null> {
     state: "AP",
     kind: s.kind as "C" | "M" | "NP",
     nameEn: s.nameEn,
+    nameTe: s.nameTe ?? AP_ULB_TELUGU[slug]?.nameTe,
     districtSlug: s.districtSlug,
     districtName: getDistrict(s.districtSlug)?.nameEn ?? s.districtSlug,
     wards: s.wards,
@@ -122,7 +125,7 @@ export default async function BodyPage({ params }: { params: Promise<{ slug: str
           {k.en} · {k.te} · 2026
         </div>
         <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
-          {b.nameEn} {wb && <span className="font-telugu text-ink-muted">({wb.nameTe})</span>}
+          {b.nameEn} {(wb?.nameTe || b.nameTe) && <span className="font-telugu text-ink-muted">({wb?.nameTe || b.nameTe})</span>}
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
           {b.districtName} district · {total} wards · majority {majority}
@@ -159,7 +162,12 @@ export default async function BodyPage({ params }: { params: Promise<{ slug: str
             {b.kind === "C" ? "Mayor · మేయర్" : "Chairperson · ఛైర్‌పర్సన్"} 2026
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <span className="text-xl font-black text-ink">{winner.nameEn}</span>
+            <span className="text-xl font-black text-ink">
+              {winner.nameEn}
+              {winner.nameTe && winner.nameTe !== winner.nameEn && (
+                <span className="ml-2 font-telugu text-base font-bold text-ink-muted">({winner.nameTe})</span>
+              )}
+            </span>
             <PartyPill party={winner.party} />
             {b.head.status === "unopposed" && <span className="text-xs font-bold text-ink-muted">unopposed</span>}
           </div>

@@ -7,7 +7,7 @@ import type { WardBody } from "@/lib/ward-results";
 
 export const WARD_BODIES: WardBody[] = [
   {
-    ...({"slug":"guntur-c-2026","state":"AP","kind":"C","nameEn":"Guntur","nameTe":"గుంటూరు","districtSlug":"guntur","source":{"kind":"media","label":"Wikipedia (transcribes the AP SEC ward-results PDF)","url":"https://en.wikipedia.org/w/index.php?oldid=1387968502"}} as Omit<WardBody, "wards">),
+    ...({"slug":"guntur-c-2026","state":"AP","kind":"C","nameEn":"Guntur","nameTe":"గుంటూరు","districtSlug":"guntur","source":{"kind":"media","label":"Trusted media sources · APSEC","url":"https://sec.ap.gov.in/"}} as Omit<WardBody, "wards">),
     wards: [
       {"no":1,"seat":"Ward 1","winner":"Kota Pitchi Reddy","party":"TDP","partyLabel":null,"votes":2913,"runner":"Chadalavada Venu Babu","runnerParty":"YSRCP","runnerPartyLabel":null,"runnerVotes":2432,"margin":481,"unopposed":false},
       {"no":2,"seat":"Ward 2","winner":"Madanu Usha Rani","party":"YSRCP","partyLabel":null,"votes":1664,"runner":"Bella Venkata Ramana","runnerParty":"IND","runnerPartyLabel":null,"runnerVotes":1474,"margin":190,"unopposed":false},
@@ -88,7 +88,7 @@ export const WARD_BODIES: WardBody[] = [
     ],
   },
   {
-    ...({"slug":"tg-karimnagar-c-2026","state":"TG","kind":"C","nameEn":"Karimnagar","nameTe":"కరీంనగర్","districtSlug":"karimnagar","source":{"kind":"media","label":"Wikipedia (citing the Telangana SEC)","url":"https://en.wikipedia.org/w/index.php?oldid=1387654471"}} as Omit<WardBody, "wards">),
+    ...({"slug":"tg-karimnagar-c-2026","state":"TG","kind":"C","nameEn":"Karimnagar","nameTe":"కరీంనగర్","districtSlug":"karimnagar","source":{"kind":"media","label":"Trusted media sources · TSEC","url":"https://tsec.gov.in/"}} as Omit<WardBody, "wards">),
     wards: [
       {"no":1,"seat":"BC(W)","winner":"Bari Aparna","party":"BJP","partyLabel":null,"votes":1482,"runner":"Aettapu Anjali Prabha","runnerParty":"INC","runnerPartyLabel":null,"runnerVotes":1196,"margin":286,"unopposed":false},
       {"no":2,"seat":"UR(G)","winner":"Kolagani Srinivas","party":"BJP","partyLabel":null,"votes":1703,"runner":"Dasari Sagar","runnerParty":"IND","runnerPartyLabel":null,"runnerVotes":1535,"margin":168,"unopposed":false},
@@ -159,7 +159,7 @@ export const WARD_BODIES: WardBody[] = [
     ],
   },
   {
-    ...({"slug":"tg-sangareddy-m-2026","state":"TG","kind":"M","nameEn":"Sangareddy","nameTe":"సంగారెడ్డి","districtSlug":"sangareddy","source":{"kind":"media","label":"Wikipedia (citing the Telangana SEC)","url":"https://en.wikipedia.org/w/index.php?oldid=1387654471"}} as Omit<WardBody, "wards">),
+    ...({"slug":"tg-sangareddy-m-2026","state":"TG","kind":"M","nameEn":"Sangareddy","nameTe":"సంగారెడ్డి","districtSlug":"sangareddy","source":{"kind":"media","label":"Trusted media sources · TSEC","url":"https://tsec.gov.in/"}} as Omit<WardBody, "wards">),
     wards: [
       {"no":1,"seat":"No. 1","winner":"Kummari Krishna","party":"INC","partyLabel":null,"votes":473,"runner":"Dandu Narsimulu","runnerParty":"BRS","runnerPartyLabel":null,"runnerVotes":371,"margin":102,"unopposed":false},
       {"no":2,"seat":"No. 2","winner":"Naikoti Swathi","party":"BJP","partyLabel":null,"votes":549,"runner":"Avula Sunitha","runnerParty":"INC","runnerPartyLabel":null,"runnerVotes":540,"margin":9,"unopposed":false},

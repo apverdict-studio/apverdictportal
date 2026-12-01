@@ -5,7 +5,7 @@
 
 /** [kind C|M, name, districtSlug, wards, INC, BRS, BJP, AIMIM, AIFB, CPI, CPM, Others] */
 export type TgUlbRow = ["C" | "M", string, string, number, number, number, number, number, number, number, number, number];
-export const TG_ULB_2026_SOURCE = { kind: "media", label: "Wikipedia, compiled from news reports", url: "https://en.wikipedia.org/w/index.php?oldid=1387654471" } as const;
+export const TG_ULB_2026_SOURCE = { kind: "media", label: "Trusted media sources · TSEC", url: "https://tsec.gov.in/" } as const;
 export const TG_ULB_2026: TgUlbRow[] = [
   ["C","Kothagudem","bhadradri-kothagudem",60,22,8,1,0,0,22,1,6],
   ["C","Karimnagar","karimnagar",66,14,9,30,3,2,0,0,8],

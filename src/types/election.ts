@@ -192,11 +192,14 @@ export interface WardSummary {
   gpPhase?: 1 | 2 | 3;
   kind?: "C" | "M" | "NP";
   nameEn: string;
+  nameTe?: string;
   districtSlug: string;
   wards: number;
   /** Party-wise seats won; null = results for this body not reported yet. */
   won: Partial<Record<PartyCode, number>> | null;
   winnerName?: string;
+  winnerNameTe?: string;
+  winnerParty?: PartyCode;
   source: ResultSource;
 }
 

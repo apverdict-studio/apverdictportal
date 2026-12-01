@@ -179,6 +179,8 @@ export function HomeClient({
   const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [municipalSubTab, setMunicipalSubTab] = useState<"all" | MunicipalSubType>("all");
   const [bodyKindFilter, setBodyKindFilter] = useState<"all" | "C" | "M" | "NP">("all");
+  const [urbanPhaseFilter, setUrbanPhaseFilter] = useState<0 | 1 | 2>(0);
+  const [urbanQuery, setUrbanQuery] = useState("");
   const [parishadSubTab, setParishadSubTab] = useState<"all" | ParishadSubType>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   const [mandalFilter, setMandalFilter] = useState<string>("all");
@@ -1379,6 +1381,8 @@ export function HomeClient({
                   onClick={() => {
                     setMunicipalSubTab(sub.id);
                     setBodyKindFilter("all");
+                    setUrbanPhaseFilter(0);
+                    setUrbanQuery("");
                     setPartyFilter("all");
                   }}
                   className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
@@ -1404,7 +1408,7 @@ export function HomeClient({
                   <div
                     className={`mt-1 text-[11px] font-semibold ${
                       active
-                        ? "text-slate-300 dark:text-slate-800"
+                        ? "text-white/85"
                         : "text-ink-muted"
                     }`}
                   >
@@ -2126,9 +2130,17 @@ export function HomeClient({
                     ? isTe
                       ? "మండలాల వారీగా పరిషత్ ఫలితాలు (2026)"
                       : "Parishad Results by Mandal (2026)"
+                    : activeTab === "municipal" && municipalSubTab === "corporator"
+                    ? isTe
+                      ? `17 మున్సిపల్ కార్పొరేషన్లు — ${formatNumber(urbanCounts.corpWards)} డివిజన్ల ఫలితాలు (2026)`
+                      : `17 Municipal Corporations — ${formatNumber(urbanCounts.corpWards)} Division Results (2026)`
+                    : activeTab === "municipal" && municipalSubTab === "ward"
+                    ? isTe
+                      ? `మున్సిపాలిటీలు & నగర పంచాయతీలు — ${formatNumber(urbanCounts.otherWards)} వార్డుల ఫలితాలు (2026)`
+                      : `Municipalities & Nagar Panchayats — ${formatNumber(urbanCounts.otherWards)} Ward Results (2026)`
                     : isTe
-                      ? "సంస్థల వారీగా వార్డు ఫలితాలు (2026)"
-                      : "Ward Results by Urban Body (2026)"}
+                      ? `అన్ని ${formatNumber(urbanCounts.bodies)} పట్టణ సంస్థలు — ${formatNumber(urbanCounts.wards)} వార్డు & డివిజన్ ఫలితాలు (2026)`
+                      : `All ${formatNumber(urbanCounts.bodies)} Urban Bodies — ${formatNumber(urbanCounts.wards)} Ward & Division Results (2026)`}
                 </h2>
                 <p className="text-xs text-ink-muted">
                   {activeTab === "panchayat"
@@ -2140,8 +2152,8 @@ export function HomeClient({
                       ? "విశ్వసనీయ మీడియా మూలాల ఆధారంగా సంకలనం · ప్రతిరోజూ నవీకరణ"
                       : "Compiled from trusted media sources · refreshed daily"
                     : isTe
-                      ? "వార్తా నివేదికల ఆధారంగా సంకలనం · ప్రతిరోజూ నవీకరణ · ఇంకా అందని సంస్థలు 'ఫలితాలు ఇంకా అందలేదు' అని చూపబడతాయి"
-                      : "Compiled from news reports · refreshed daily · bodies not yet reported show 'Results awaited'"}
+                      ? "దశ 1 & దశ 2 (అన్ని 123 పట్టణ సంస్థలు) · విశ్వసనీయ మీడియా మూలాలు · ఏ సంస్థనైనా నొక్కితే మేయర్/ఛైర్‌పర్సన్ & వార్డుల వివరాలు"
+                      : "Phase 1 & Phase 2 (all 123 urban bodies) · Trusted media sources · Tap any body for Mayor/Chair and ward details"}
                 </p>
               </div>
               <a
@@ -2150,42 +2162,100 @@ export function HomeClient({
                 rel="noopener noreferrer nofollow"
                 className="text-xs font-bold text-link underline"
               >
-                {isTe ? "మూలం" : "Source"}
+                {isTe ? "మూలం (APSEC)" : "Source (APSEC)"}
               </a>
             </div>
             {activeTab === "municipal" && (
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                {(
-                  [
-                    { id: "all", en: "All bodies", te: "అన్నీ" },
-                    { id: "C", en: "Corporations", te: "కార్పొరేషన్లు" },
-                    { id: "M", en: "Municipalities", te: "మున్సిపాలిటీలు" },
-                    { id: "NP", en: "Nagar Panchayats", te: "నగర పంచాయతీలు" },
-                  ] as const
-                ).map((k) => {
-                  const n = k.id === "all" ? scopeWardSummaries.length : scopeWardSummaries.filter((w) => w.kind === k.id).length;
-                  if (k.id !== "all" && n === 0) return null;
-                  return (
-                    <button
-                      key={k.id}
-                      type="button"
-                      onClick={() => setBodyKindFilter(k.id)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                        bodyKindFilter === k.id ? "bg-accent text-accent-fg" : "border border-line bg-surface text-ink-muted hover:bg-surface-muted"
-                      }`}
+              <div className="mb-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {municipalSubTab !== "corporator" &&
+                      (
+                        [
+                          { id: "all", en: "All bodies", te: "అన్నీ" },
+                          { id: "C", en: "Corporations", te: "కార్పొరేషన్లు" },
+                          { id: "M", en: "Municipalities", te: "మున్సిపాలిటీలు" },
+                          { id: "NP", en: "Nagar Panchayats", te: "నగర పంచాయతీలు" },
+                        ] as const
+                      ).map((k) => {
+                        const n =
+                          k.id === "all"
+                            ? scopeWardSummaries.length
+                            : scopeWardSummaries.filter((w) => w.kind === k.id).length;
+                        if (k.id !== "all" && n === 0) return null;
+                        return (
+                          <button
+                            key={k.id}
+                            type="button"
+                            onClick={() => setBodyKindFilter(k.id)}
+                            className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                              bodyKindFilter === k.id
+                                ? "bg-accent text-accent-fg"
+                                : "border border-line bg-surface text-ink-muted hover:bg-surface-muted"
+                            }`}
+                          >
+                            {isTe ? k.te : k.en} <span className="font-mono-num opacity-80">{n}</span>
+                          </button>
+                        );
+                      })}
+                    {(
+                      [
+                        { id: 0 as const, en: "All Phases", te: "అన్ని దశలు" },
+                        { id: 1 as const, en: "Phase 1", te: "1వ దశ" },
+                        { id: 2 as const, en: "Phase 2", te: "2వ దశ" },
+                      ] as const
+                    ).map((ph) => {
+                      const n =
+                        ph.id === 0
+                          ? scopeWardSummaries.length
+                          : scopeWardSummaries.filter((w) => w.urbanPhase === ph.id).length;
+                      return (
+                        <button
+                          key={ph.id}
+                          type="button"
+                          onClick={() => setUrbanPhaseFilter(ph.id)}
+                          className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                            urbanPhaseFilter === ph.id
+                              ? "bg-amber-500 text-slate-950"
+                              : "border border-line bg-surface text-ink-muted hover:bg-surface-muted"
+                          }`}
+                        >
+                          {isTe ? ph.te : ph.en} <span className="font-mono-num opacity-80">{n}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
+                      <input
+                        type="search"
+                        value={urbanQuery}
+                        onChange={(e) => setUrbanQuery(e.target.value)}
+                        placeholder={isTe ? "పట్టణం / కార్పొరేషన్ వెతకండి..." : "Search city / municipality..."}
+                        className="w-52 rounded-xl border border-line bg-surface-muted py-1.5 pl-8 pr-3 text-xs font-semibold text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:w-60"
+                      />
+                    </div>
+                    <select
+                      value={districtFilter}
+                      onChange={(e) => setDistrictFilter(e.target.value)}
+                      aria-label="Filter urban bodies by district"
+                      className="rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink focus:border-accent focus:outline-none"
                     >
-                      {isTe ? k.te : k.en} <span className="font-mono-num opacity-80">{n}</span>
-                    </button>
-                  );
-                })}
-                <span className="text-[11px] font-semibold text-ink-muted">
-                  {isTe ? "సంస్థ పేరుపై నొక్కితే వార్డు ఫలితాలు" : "Tap a body for its seats, Mayor/Chair and wards"}
-                </span>
+                      <option value="all">{isTe ? "అన్ని 26 జిల్లాలు" : "All 26 Districts"}</option>
+                      {districts.map((d) => (
+                        <option key={d.slug} value={d.slug}>
+                          {isTe ? d.nameTe : d.nameEn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
             )}
-            <div className="max-h-[28rem] overflow-auto rounded-xl border border-line">
+            <div className="max-h-[34rem] overflow-auto rounded-xl border border-line">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-surface-strong text-[11px] font-bold uppercase text-slate-500">
+                <thead className="sticky top-0 z-10 bg-surface-strong text-[11px] font-bold uppercase text-slate-500">
                   <tr>
                     <th className="px-3 py-2">
                       {activeTab === "panchayat"
@@ -2197,12 +2267,22 @@ export function HomeClient({
                             ? "మండలం"
                             : "Mandal"
                           : isTe
-                            ? "సంస్థ"
-                            : "Body"}
+                            ? "సంస్థ · మేయర్ / ఛైర్‌పర్సన్"
+                            : "Urban Body · Mayor / Chair"}
                     </th>
                     <th className="px-3 py-2">{isTe ? "జిల్లా" : "District"}</th>
                     <th className="px-3 py-2 text-right">
-                      {activeTab !== "municipal" ? (isTe ? "స్థానాలు" : "Seats") : isTe ? "వార్డులు" : "Wards"}
+                      {activeTab !== "municipal"
+                        ? isTe
+                          ? "స్థానాలు"
+                          : "Seats"
+                        : municipalSubTab === "corporator"
+                          ? isTe
+                            ? "డివిజన్లు"
+                            : "Divisions"
+                          : isTe
+                            ? "వార్డులు"
+                            : "Wards"}
                     </th>
                     {(["TDP", "JSP", "BJP", "YSRCP", "OTH"] as const).map((code) => (
                       <th key={code} className="px-2 py-2 text-right" style={{ color: PARTIES[code].color }}>
@@ -2215,46 +2295,87 @@ export function HomeClient({
                   {scopeWardSummaries
                     .filter((w) => districtFilter === "all" || w.districtSlug === districtFilter)
                     .filter((w) => activeTab !== "municipal" || bodyKindFilter === "all" || w.kind === bodyKindFilter)
+                    .filter((w) => activeTab !== "municipal" || urbanPhaseFilter === 0 || w.urbanPhase === urbanPhaseFilter)
+                    .filter((w) => {
+                      if (activeTab !== "municipal") return true;
+                      const needle = urbanQuery.trim().toLowerCase();
+                      if (!needle) return true;
+                      const dist = districts.find((d) => d.slug === w.districtSlug);
+                      return [w.nameEn, w.nameTe, w.winnerName, w.winnerNameTe, dist?.nameEn, dist?.nameTe]
+                        .filter(Boolean)
+                        .some((s) => s!.toLowerCase().includes(needle));
+                    })
                     .map((w) => {
                       const dist = districts.find((d) => d.slug === w.districtSlug);
                       const top = w.won
                         ? (Object.entries(w.won) as Array<[PartyCode, number]>).sort((a, b) => b[1] - a[1])[0]?.[0]
                         : null;
+                      const headPartyMeta = w.winnerParty ? PARTIES[w.winnerParty] : null;
                       return (
-                        <tr key={w.slug}>
+                        <tr key={w.slug} className="hover:bg-surface-muted/60">
                           <td className="px-3 py-2 font-bold text-ink">
-                            {w.level === "urban" ? (
-                              <Link href={`/municipal/${w.slug}`} className="hover:text-accent-text hover:underline">
-                                {w.nameEn}
-                              </Link>
-                            ) : (
-                              w.nameEn
-                            )}
-                            <span className="ml-1 text-[10px] font-semibold text-slate-400">
-                              {w.level === "zptc"
-                                ? "ZPTC"
-                                : w.level === "mptc"
-                                  ? "MPTC"
-                                  : w.kind === "C"
-                                    ? isTe
-                                      ? "కార్పొరేషన్"
-                                      : "Corp."
-                                    : w.kind === "NP"
-                                      ? "NP"
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {w.level === "urban" ? (
+                                <Link href={`/municipal/${w.slug}`} className="hover:text-accent-text hover:underline">
+                                  {isTe ? (w.nameTe || w.nameEn) : w.nameEn}
+                                </Link>
+                              ) : (
+                                w.nameEn
+                              )}
+                              <span className="text-[10px] font-semibold text-slate-400">
+                                {w.level === "zptc"
+                                  ? "ZPTC"
+                                  : w.level === "mptc"
+                                    ? "MPTC"
+                                    : w.kind === "C"
+                                      ? isTe
+                                        ? "కార్పొరేషన్"
+                                        : "Corp."
+                                      : w.kind === "NP"
+                                        ? isTe
+                                          ? "నగర పం."
+                                          : "NP"
+                                        : isTe
+                                          ? "మున్సి."
+                                          : "Mun."}
+                              </span>
+                              {w.level === "urban" && w.urbanPhase && (
+                                <span className="rounded bg-surface-strong px-1.5 py-0.5 text-[9px] font-bold text-ink-muted">
+                                  {isTe ? `దశ ${w.urbanPhase}` : `Ph ${w.urbanPhase}`}
+                                </span>
+                              )}
+                              {AP_WARD_PAGES.has(w.slug) && (
+                                <Link
+                                  href={`/municipal/${w.slug}`}
+                                  className="inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent-text hover:bg-accent hover:text-accent-fg"
+                                >
+                                  {isTe ? "వార్డుల వారీ →" : "Ward-wise →"}
+                                </Link>
+                              )}
+                            </div>
+                            {(w.winnerNameTe || w.winnerName) && (
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-ink-muted">
+                                <span>
+                                  {w.level === "urban"
+                                    ? w.kind === "C"
+                                      ? isTe
+                                        ? "మేయర్:"
+                                        : "Mayor:"
                                       : isTe
-                                        ? "మున్సి."
-                                        : "Mun."}
-                            </span>
-                            {w.winnerName && (
-                              <div className="text-[10px] font-semibold text-ink-muted">{w.winnerName}</div>
-                            )}
-                            {AP_WARD_PAGES.has(w.slug) && (
-                              <Link
-                                href={`/municipal/${w.slug}`}
-                                className="ml-2 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-accent-text hover:bg-accent hover:text-accent-fg"
-                              >
-                                {isTe ? "వార్డుల వారీ →" : "Ward-wise →"}
-                              </Link>
+                                        ? "ఛైర్‌పర్సన్:"
+                                        : "Chair:"
+                                    : null}{" "}
+                                  {isTe ? (w.winnerNameTe || w.winnerName) : (w.winnerName || w.winnerNameTe)}
+                                </span>
+                                {headPartyMeta && (
+                                  <span
+                                    className="rounded px-1 py-0.2 text-[9px] font-black"
+                                    style={{ backgroundColor: headPartyMeta.badgeBg, color: headPartyMeta.badgeText }}
+                                  >
+                                    {isTe ? headPartyMeta.shortTe : headPartyMeta.shortEn}
+                                  </span>
+                                )}
+                              </div>
                             )}
                           </td>
                           <td className="px-3 py-2 text-ink-muted">
@@ -2290,7 +2411,9 @@ export function HomeClient({
           </section>
         )}
 
-        {!(activeTab === "panchayat" && selectedYear === 2026) && (<>
+        {!(activeTab === "panchayat" && selectedYear === 2026) &&
+          !(activeTab === "municipal" && selectedYear === 2026 && (municipalSubTab === "corporator" || municipalSubTab === "ward")) &&
+          !(activeTab === "mptc_zptc" && selectedYear === 2026 && scopeRaces.length === 0) && (<>
         {/* RESULTS EXPLORER (Filters + Party Pills + Phase Pills + Card/Table Switcher) */}
         <section
           id={selectedDistrict && activeTab === "panchayat" ? undefined : "results-explorer"}
