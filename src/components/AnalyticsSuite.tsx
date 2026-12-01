@@ -22,6 +22,7 @@ import type {
 } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
 import { PartyFlag } from "@/components/PartyFlag";
+import type { GpTallyBucket } from "@/lib/unofficial/gp-feed";
 
 interface DonutSlice {
   key: string;
@@ -275,6 +276,7 @@ export function AnalyticsSuite({
   activeTab,
   districtLeads,
   leadBasis,
+  gpPhaseTotals,
 }: {
   tally: StatewideTally;
   races: ElectionRace[];
@@ -282,6 +284,7 @@ export function AnalyticsSuite({
   activeTab: ElectionType;
   districtLeads: DistrictLeadMap;
   leadBasis: LeadBasis;
+  gpPhaseTotals?: Record<1 | 2 | 3, GpTallyBucket>;
 }) {
   const { lang } = usePortal();
   const isTe = lang === "te";
@@ -418,7 +421,7 @@ export function AnalyticsSuite({
         </div>
       </div>
 
-      {/* 2 Interactive Pie / Donut Charts */}
+      {/* 2 Visual Analytical Charts (On Panchayat without turnout/vote%, show Phase-Wise Stacked Bar Chart instead of duplicating Seat Share) */}
       <div className="grid gap-6 lg:grid-cols-2">
         <InteractiveDonut
           title={isTe ? "సీట్ల వాటా (పై చార్ట్)" : "Seat Share Distribution (Pie Chart)"}
@@ -427,14 +430,92 @@ export function AnalyticsSuite({
           slices={seatSlices}
           isTe={isTe}
         />
-        <InteractiveDonut
-          title={isTe ? "పార్టీల ఓటు శాతం (పై చార్ట్)" : "Party Vote Share % (Pie Chart)"}
-          centerValue={tally.turnoutPct > 0 ? `${tally.turnoutPct}%` : "—"}
-          centerLabel={isTe ? "పోలింగ్ శాతం" : "Turnout"}
-          slices={voteShareSlices}
-          unitSuffix="%"
-          isTe={isTe}
-        />
+        {activeTab === "panchayat" && tally.turnoutPct <= 0 && gpPhaseTotals ? (
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-[#0e1525]">
+            <div>
+              <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white">
+                <BarChart3 className="h-4 w-4 text-amber-500" />
+                <span>
+                  {isTe
+                    ? "దశల వారీగా పంచాయతీ ఫలితాలు (1, 2, 3 దశలు)"
+                    : "Phase-Wise Panchayat Progress (Phases 1, 2 & 3)"}
+                </span>
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {isTe
+                  ? "ప్రతి దశలో పార్టీల వారీగా గెలిచిన సర్పంచ్‌లు & ఏకగ్రీవాలు"
+                  : "Party-backed Sarpanch winners & unopposed counts by phase"}
+              </p>
+
+              <div className="mt-4 space-y-4">
+                {([
+                  { ph: 1 as const, en: "Phase 1 · 26 Nov", te: "1వ దశ · నవం 26" },
+                  { ph: 2 as const, en: "Phase 2 · 29 Nov", te: "2వ దశ · నవం 29" },
+                  { ph: 3 as const, en: "Phase 3 · 2 Dec", te: "3వ దశ · డిసెం 2" },
+                ]).map(({ ph, en, te }) => {
+                  const b = gpPhaseTotals[ph];
+                  const tot = Math.max(b?.total ?? 0, 1);
+                  const dec = b?.declared ?? 0;
+                  const unop = b?.unopposed ?? 0;
+                  const pct = Math.min(100, Math.round((dec / tot) * 1000) / 10);
+                  const ordered: PartyCode[] = ["TDP", "JSP", "BJP", "YSRCP", "OTH", "CPM", "INC"];
+                  return (
+                    <div key={ph}>
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-xs">
+                        <span className="font-extrabold text-slate-900 dark:text-white">
+                          {isTe ? te : en}
+                        </span>
+                        <span className="font-mono-num text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                          {formatNumber(dec)} / {formatNumber(b?.total ?? 0)} ({pct}%)
+                          {unop > 0 && (
+                            <span className="ml-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                              {isTe ? `ఏకగ్రీవం ${formatNumber(unop)}` : `${formatNumber(unop)} unopposed`}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                        {ordered.map((p) => {
+                          const cnt = b?.byParty[p] ?? 0;
+                          if (!cnt) return null;
+                          return (
+                            <div
+                              key={p}
+                              style={{ width: `${(cnt / tot) * 100}%`, backgroundColor: PARTIES[p].color }}
+                              title={`${PARTIES[p].shortEn}: ${formatNumber(cnt)}`}
+                            />
+                          );
+                        })}
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                        <span>TDP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.TDP ?? 0)}</strong></span>
+                        <span>YSRCP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.YSRCP ?? 0)}</strong></span>
+                        {(b?.byParty.JSP ?? 0) > 0 && (
+                          <span>JSP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.JSP ?? 0)}</strong></span>
+                        )}
+                        {(b?.byParty.BJP ?? 0) > 0 && (
+                          <span>BJP <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.BJP ?? 0)}</strong></span>
+                        )}
+                        {(b?.byParty.OTH ?? 0) > 0 && (
+                          <span>{isTe ? "ఇతరులు" : "Others"} <strong className="text-slate-800 dark:text-slate-200">{formatNumber(b?.byParty.OTH ?? 0)}</strong></span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <InteractiveDonut
+            title={isTe ? "పార్టీల ఓటు శాతం (పై చార్ట్)" : "Party Vote Share % (Pie Chart)"}
+            centerValue={tally.turnoutPct > 0 ? `${tally.turnoutPct}%` : "—"}
+            centerLabel={isTe ? "పోలింగ్ శాతం" : "Turnout"}
+            slices={voteShareSlices}
+            unitSuffix="%"
+            isTe={isTe}
+          />
+        )}
       </div>
 
       {/* Region-Wise Stacked Bar Chart (North Andhra vs Coastal Andhra vs Rayalaseema) */}
@@ -455,7 +536,7 @@ export function AnalyticsSuite({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {(["TDP", "YSRCP", "JSP", "BJP", "IND"] as const).map((p) => (
+            {(["TDP", "YSRCP", "JSP", "BJP", "OTH"] as const).map((p) => (
               <span
                 key={p}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-black text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"

@@ -53,6 +53,7 @@ import type {
 import { usePortal } from "@/components/PortalProvider";
 import { BreakingTicker } from "@/components/BreakingTicker";
 import { HemicycleChart } from "@/components/HemicycleChart";
+import { SarpanchOverviewChart } from "@/components/SarpanchOverviewChart";
 import { RaceCard } from "@/components/RaceCard";
 import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
@@ -529,6 +530,27 @@ export function HomeClient({
           },
     };
   }, [activeTab, selectedYear, phaseFilter, districts, scopeRaces, sampleMode, activeTally, scopeWardSummaries, gpDistrictSummaries]);
+
+  // Precompute statewide Phase 1 / 2 / 3 GP totals + active phase unopposed count for charts
+  const { gpPhaseTotals, gpUnopposedForPhase } = useMemo(() => {
+    const empty = (): GpTallyBucket => ({ total: 0, declared: 0, unopposed: 0, byParty: {} });
+    const totals: Record<1 | 2 | 3, GpTallyBucket> = { 1: empty(), 2: empty(), 3: empty() };
+    let unop = 0;
+    for (const dPhases of Object.values(gpDistrictSummaries.byDistrict)) {
+      unop += dPhases[phaseFilter]?.unopposed ?? 0;
+      for (const ph of [1, 2, 3] as const) {
+        const b = dPhases[ph];
+        if (!b) continue;
+        totals[ph].total += b.total;
+        totals[ph].declared += b.declared;
+        totals[ph].unopposed += b.unopposed;
+        for (const [p, n] of Object.entries(b.byParty) as Array<[PartyCode, number]>) {
+          totals[ph].byParty[p] = (totals[ph].byParty[p] ?? 0) + n;
+        }
+      }
+    }
+    return { gpPhaseTotals: totals, gpUnopposedForPhase: unop };
+  }, [gpDistrictSummaries, phaseFilter]);
 
   // The 26-district sarpanch grid is only useful when some district actually has results.
   const hasDistrictPanchayatData = useMemo(
@@ -1552,6 +1574,15 @@ export function HomeClient({
                       </button>
                     </div>
                   </div>
+                ) : activeTab === "panchayat" ? (
+                  <SarpanchOverviewChart
+                    standings={activeTally.standings}
+                    totalSeats={activeTally.totalSeats}
+                    declaredSeats={activeTally.declaredSeats}
+                    unopposedSeats={gpUnopposedForPhase}
+                    combineAlliance={combineAlliance}
+                    isTe={isTe}
+                  />
                 ) : (
                   <HemicycleChart
                     tally={activeTally}
@@ -1562,12 +1593,19 @@ export function HomeClient({
             </div>
 
             <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs dark:border-slate-800">
-              <span className="font-semibold text-slate-500 dark:text-slate-400">
-                {isTe ? "రాష్ట్ర పోలింగ్ శాతం:" : "Statewide Turnout:"}{" "}
-                <strong className="font-mono-num text-slate-900 dark:text-white">
-                  {activeTally.turnoutPct > 0 ? `${activeTally.turnoutPct}%` : "—"}
-                </strong>
-              </span>
+              {activeTab === "panchayat" && gpUnopposedForPhase > 0 ? (
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                  {isTe ? "ఏకగ్రీవ సర్పంచ్‌లు:" : "Unopposed Sarpanches:"}{" "}
+                  <strong className="font-mono-num">{formatNumber(gpUnopposedForPhase)}</strong>
+                </span>
+              ) : (
+                <span className="font-semibold text-slate-500 dark:text-slate-400">
+                  {isTe ? "రాష్ట్ర పోలింగ్ శాతం:" : "Statewide Turnout:"}{" "}
+                  <strong className="font-mono-num text-slate-900 dark:text-white">
+                    {activeTally.turnoutPct > 0 ? `${activeTally.turnoutPct}%` : "—"}
+                  </strong>
+                </span>
+              )}
               <label className="inline-flex cursor-pointer items-center gap-2 font-bold text-slate-700 dark:text-slate-200">
                 <input
                   type="checkbox"
@@ -1749,6 +1787,7 @@ export function HomeClient({
           activeTab={activeTab}
           districtLeads={districtLeads}
           leadBasis={leadBasis}
+          gpPhaseTotals={activeTab === "panchayat" && selectedYear === 2026 ? gpPhaseTotals : undefined}
         />
 
         {/* INTERACTIVE 26-DISTRICT AP GEO-MAP + 1-CLICK PNG SHARE (hidden when it could only be all grey) */}
