@@ -183,8 +183,10 @@ export interface StatewideTally {
  */
 export interface WardSummary {
   slug: string;
-  level: "urban" | "zptc" | "mptc";
+  level: "urban" | "zptc" | "mptc" | "gp";
   urbanPhase?: 1 | 2;
+  /** level "gp": statewide sarpanch tally for one panchayat phase (no district breakdown published) */
+  gpPhase?: 1 | 2 | 3;
   kind?: "C" | "M" | "NP";
   nameEn: string;
   districtSlug: string;

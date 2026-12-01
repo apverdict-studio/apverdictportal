@@ -16,6 +16,25 @@ import { AP_DISTRICTS } from "@/data/ap-elections";
 import { buildMayorChairRaces, getWardSummaries, MUNICIPAL_2026_RESULT_SOURCE } from "@/data/municipal-2026-results";
 import { RURAL_2026_SNAPSHOT } from "@/data/rural-2026.snapshot";
 import { fetchRuralFromApElectionResults, fetchUrbanFromWikipedia, parseRural } from "@/lib/unofficial/sources";
+import { REPORTED_PANCHAYAT_2026 } from "@/data/panchayat-2026.reported";
+
+/** Statewide party-backed sarpanch tallies per phase (media-reported, maintained by hand). */
+function panchayatSummaries(): WardSummary[] {
+  return REPORTED_PANCHAYAT_2026.map((p) => ({
+    slug: `gp-phase-${p.phase}-2026`,
+    level: "gp" as const,
+    gpPhase: p.phase,
+    nameEn: `Phase ${p.phase} · ${new Date(p.polledOn).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`,
+    districtSlug: "statewide",
+    wards: p.counted,
+    won: p.won,
+    source: {
+      kind: "media" as const,
+      label: `Media reports: ${p.sources.map((s) => s.label).join(", ")} (as of ${p.asOf})`,
+      url: p.sources[0]?.url,
+    },
+  }));
+}
 
 export const UNOFFICIAL_FEED_TAG = "unofficial-feed";
 const REFRESH_SECONDS = Math.max(300, Number(process.env.UNOFFICIAL_REFRESH_SECONDS) || 86_400);
@@ -24,8 +43,8 @@ export interface FeedSourceStatus {
   name: string;
   url: string;
   ok: boolean;
-  /** "live" = fetched now; "snapshot" = fallback to committed copy */
-  mode: "live" | "snapshot";
+  /** "live" = fetched now; "snapshot" = fallback to committed copy; "manual" = maintained by hand */
+  mode: "live" | "snapshot" | "manual";
   detail?: string;
   upstreamUpdated?: string | null;
 }
@@ -87,7 +106,15 @@ async function buildFeed(): Promise<UnofficialFeed> {
     if (!s.ok) console.error(`[unofficial-feed] ${s.name} fell back to snapshot: ${s.detail}`);
   }
 
-  return { summaries: [...urbanSummaries, ...ruralSummaries], mayorRaces, sources, refreshedAt };
+  sources.push({
+    name: "Media reports — Sarpanch (party-backed)",
+    url: REPORTED_PANCHAYAT_2026[REPORTED_PANCHAYAT_2026.length - 1]?.sources[0]?.url ?? "",
+    ok: true,
+    mode: "manual",
+    upstreamUpdated: REPORTED_PANCHAYAT_2026[REPORTED_PANCHAYAT_2026.length - 1]?.asOf ?? null,
+  });
+
+  return { summaries: [...urbanSummaries, ...ruralSummaries, ...panchayatSummaries()], mayorRaces, sources, refreshedAt };
 }
 
 export const getUnofficialFeed = unstable_cache(buildFeed, ["unofficial-feed-v1"], {

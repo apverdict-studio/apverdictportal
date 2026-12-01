@@ -69,7 +69,7 @@ interface Props {
   wardSummaries: WardSummary[];
   unofficialStatus: {
     refreshedAt: string;
-    sources: Array<{ name: string; url: string; ok: boolean; mode: "live" | "snapshot"; upstreamUpdated?: string | null }>;
+    sources: Array<{ name: string; url: string; ok: boolean; mode: "live" | "snapshot" | "manual"; upstreamUpdated?: string | null }>;
   };
   districts: DistrictInfo[];
   bulletins: Array<{
@@ -274,6 +274,10 @@ export function HomeClient({
   // Ward results for municipal 2026 (published per body): Corporators = corporations, Ward members = the rest.
   const scopeWardSummaries = useMemo((): WardSummary[] | null => {
     if (selectedYear !== 2026) return null;
+    if (activeTab === "panchayat") {
+      const gp = wardSummaries.filter((w) => w.level === "gp");
+      return phaseFilter === 0 ? gp : gp.filter((w) => w.gpPhase === phaseFilter);
+    }
     if (activeTab === "mptc_zptc") {
       if (parishadSubTab === "zptc") return wardSummaries.filter((w) => w.level === "zptc");
       if (parishadSubTab === "mptc") return wardSummaries.filter((w) => w.level === "mptc");
@@ -284,7 +288,7 @@ export function HomeClient({
     if (municipalSubTab === "corporator") return urban.filter((w) => w.kind === "C");
     if (municipalSubTab === "ward") return urban.filter((w) => w.kind !== "C");
     return urban;
-  }, [activeTab, selectedYear, municipalSubTab, parishadSubTab, wardSummaries]);
+  }, [activeTab, selectedYear, municipalSubTab, parishadSubTab, phaseFilter, wardSummaries]);
 
   // Real body / ward counts for the 2026 urban polls (both phases), from the per-body results.
   const urbanCounts = useMemo(() => {
@@ -319,7 +323,7 @@ export function HomeClient({
     const official = deriveTally(base, scopeRaces, "official");
     if ((official.recordedCount ?? 0) > 0) return official;
     const unofficial = scopeWardSummaries
-      ? deriveTallyFromSummaries(base, scopeWardSummaries, { useTemplateTotal: activeTab === "mptc_zptc" })
+      ? deriveTallyFromSummaries(base, scopeWardSummaries, { useTemplateTotal: activeTab !== "municipal" })
       : deriveTally(base, scopeRaces, "unofficial");
     return (unofficial.recordedCount ?? 0) > 0 ? unofficial : official;
   }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces, scopeWardSummaries]);
@@ -349,8 +353,14 @@ export function HomeClient({
       return {
         districtLeads: districtLeadsFromSummaries(districts, scopeWardSummaries),
         leadBasis: {
-          en: `UNOFFICIAL — ${formatNumber(wards)} ward results compiled from news reports (not SEC-certified)`,
-          te: `అనధికారికం — వార్తా నివేదికల ఆధారంగా ${formatNumber(wards)} వార్డు ఫలితాలు (SEC ధృవీకరణ కాదు)`,
+          en:
+            activeTab === "panchayat"
+              ? "UNOFFICIAL — sarpanch tallies are reported statewide only; no district breakdown is published"
+              : `UNOFFICIAL — ${formatNumber(wards)} results compiled from news reports (not SEC-certified)`,
+          te:
+            activeTab === "panchayat"
+              ? "అనధికారికం — సర్పంచ్ ఫలితాలు రాష్ట్ర స్థాయిలో మాత్రమే నివేదించబడ్డాయి; జిల్లాల వారీ వివరాలు అందుబాటులో లేవు"
+              : `అనధికారికం — వార్తా నివేదికల ఆధారంగా ${formatNumber(wards)} ఫలితాలు (SEC ధృవీకరణ కాదు)`,
         },
       };
     }
@@ -379,7 +389,7 @@ export function HomeClient({
 
   // Declared / in-progress counts per panchayat phase, from recorded races.
   const phaseProgress = useMemo(() => {
-    const out: Record<0 | 1 | 2 | 3, { declared: number; counting: number }> = {
+    const out: Record<0 | 1 | 2 | 3, { declared: number; counting: number; reported?: boolean }> = {
       0: { declared: 0, counting: 0 },
       1: { declared: 0, counting: 0 },
       2: { declared: 0, counting: 0 },
@@ -393,8 +403,18 @@ export function HomeClient({
         else if (r.status === "leading" || r.status === "counting") out[k].counting += 1;
       }
     }
+    if (out[0].declared === 0 && out[0].counting === 0) {
+      for (const w of wardSummaries) {
+        if (w.level !== "gp" || !w.gpPhase || !w.won) continue;
+        const n = Object.values(w.won).reduce((a, b) => a + (b ?? 0), 0);
+        out[w.gpPhase].declared += n;
+        out[0].declared += n;
+        out[w.gpPhase].reported = true;
+        out[0].reported = true;
+      }
+    }
     return out;
-  }, [races]);
+  }, [races, wardSummaries]);
 
   // All Mandals available inside the currently selected district (for selected phase)
   const districtMandals = useMemo(() => {
@@ -908,10 +928,14 @@ export function HomeClient({
                 dateEn: `${formatNumber(total)} Panchayats`,
                 badgeTe: notPolledYet
                   ? "డిసెం 2 పోలింగ్"
-                  : `${formatNumber(prog.declared)} వెల్లడి`,
+                  : prog.reported
+                    ? `${formatNumber(prog.declared)} నివేదిత`
+                    : `${formatNumber(prog.declared)} వెల్లడి`,
                 badgeEn: notPolledYet
                   ? "Polling 2 Dec"
-                  : `${formatNumber(prog.declared)} Declared`,
+                  : prog.reported
+                    ? `${formatNumber(prog.declared)} reported`
+                    : `${formatNumber(prog.declared)} Declared`,
               };
               return { ph, notPolledYet };
             }).map(({ ph, notPolledYet }) => {
@@ -1142,10 +1166,24 @@ export function HomeClient({
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="underline"
-                  title={src.mode === "snapshot" ? "Live fetch failed — showing last saved copy" : "Fetched live"}
+                  title={
+                    src.mode === "snapshot"
+                      ? "Live fetch failed — showing last saved copy"
+                      : src.mode === "manual"
+                        ? "No source allows automatic fetching — updated by hand"
+                        : "Fetched live"
+                  }
                 >
                   {src.name}
-                  {src.mode === "snapshot" ? (isTe ? " (సేవ్ చేసిన కాపీ)" : " (saved copy)") : ""}
+                  {src.mode === "snapshot"
+                    ? isTe
+                      ? " (సేవ్ చేసిన కాపీ)"
+                      : " (saved copy)"
+                    : src.mode === "manual"
+                      ? isTe
+                        ? ` (చేతితో నవీకరణ${src.upstreamUpdated ? ` · ${src.upstreamUpdated}` : ""})`
+                        : ` (updated by hand${src.upstreamUpdated ? ` · ${src.upstreamUpdated}` : ""})`
+                      : ""}
                 </a>
               ))}
             </div>
@@ -1677,7 +1715,11 @@ export function HomeClient({
                   {isTe ? "అనధికారికం" : "Unofficial"}
                 </span>
                 <h2 className="mt-1 text-lg font-black text-slate-900 dark:text-white">
-                  {activeTab === "mptc_zptc"
+                  {activeTab === "panchayat"
+                    ? isTe
+                      ? "దశల వారీగా సర్పంచ్ ఫలితాలు — పార్టీ మద్దతు (2026)"
+                      : "Sarpanch Results by Phase — party-backed (2026)"
+                    : activeTab === "mptc_zptc"
                     ? isTe
                       ? "మండలాల వారీగా పరిషత్ ఫలితాలు (2026)"
                       : "Parishad Results by Mandal (2026)"
@@ -1686,7 +1728,11 @@ export function HomeClient({
                       : "Ward Results by Urban Body (2026)"}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {activeTab === "mptc_zptc"
+                  {activeTab === "panchayat"
+                    ? isTe
+                      ? "సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి — ఇవి మీడియా నివేదించిన పార్టీ మద్దతు విజేతలు; జిల్లాల వారీ వివరాలు ప్రచురించబడలేదు"
+                      : "Sarpanch polls are held without party symbols — these are party-backed winners as reported by the media; no district breakdown is published"
+                    : activeTab === "mptc_zptc"
                     ? isTe
                       ? "వార్తా నివేదికల ఆధారంగా సంకలనం (ETV Bharat, apelectionresults.com ద్వారా) · ప్రతిరోజూ నవీకరణ"
                       : "Compiled from news reports (ETV Bharat, via apelectionresults.com) · refreshed daily"
@@ -1709,11 +1755,21 @@ export function HomeClient({
                 <thead className="sticky top-0 bg-slate-100 text-[11px] font-bold uppercase text-slate-500 dark:bg-slate-900">
                   <tr>
                     <th className="px-3 py-2">
-                      {activeTab === "mptc_zptc" ? (isTe ? "మండలం" : "Mandal") : isTe ? "సంస్థ" : "Body"}
+                      {activeTab === "panchayat"
+                        ? isTe
+                          ? "దశ"
+                          : "Phase"
+                        : activeTab === "mptc_zptc"
+                          ? isTe
+                            ? "మండలం"
+                            : "Mandal"
+                          : isTe
+                            ? "సంస్థ"
+                            : "Body"}
                     </th>
                     <th className="px-3 py-2">{isTe ? "జిల్లా" : "District"}</th>
                     <th className="px-3 py-2 text-right">
-                      {activeTab === "mptc_zptc" ? (isTe ? "స్థానాలు" : "Seats") : isTe ? "వార్డులు" : "Wards"}
+                      {activeTab !== "municipal" ? (isTe ? "స్థానాలు" : "Seats") : isTe ? "వార్డులు" : "Wards"}
                     </th>
                     {(["TDP", "JSP", "BJP", "YSRCP", "OTH"] as const).map((code) => (
                       <th key={code} className="px-2 py-2 text-right" style={{ color: PARTIES[code].color }}>
@@ -1753,7 +1809,15 @@ export function HomeClient({
                               <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">{w.winnerName}</div>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-slate-600 dark:text-slate-300">{isTe ? dist?.nameTe : dist?.nameEn}</td>
+                          <td className="px-3 py-2 text-slate-600 dark:text-slate-300">
+                            {w.districtSlug === "statewide"
+                              ? isTe
+                                ? "రాష్ట్ర వ్యాప్తం"
+                                : "Statewide"
+                              : isTe
+                                ? dist?.nameTe
+                                : dist?.nameEn}
+                          </td>
                           <td className="font-mono-num px-3 py-2 text-right font-semibold">{w.wards}</td>
                           {w.won ? (
                             (["TDP", "JSP", "BJP", "YSRCP", "OTH"] as const).map((code) => (
