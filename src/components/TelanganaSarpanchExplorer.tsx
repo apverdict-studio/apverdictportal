@@ -241,6 +241,9 @@ export function TelanganaSarpanchExplorer({
   }, [villageQuery, phase]);
 
   const dNode = tree.find((d) => d.slug === district) ?? null;
+  // A specific phase lists only districts that polled in it; "All phases" lists every district.
+  const districtsInPhase =
+    phase === 0 ? tree : tree.filter((d) => (byDistrict[d.slug]?.[phase]?.total ?? 0) > 0 || d.slug === district);
   const districtAcs = useMemo(
     () => (dNode ? TG_ASSEMBLY_119.filter((a) => a.districtSlug === dNode.slug) : []),
     [dNode]
@@ -458,7 +461,7 @@ export function TelanganaSarpanchExplorer({
           }}
         >
           <option value="all">{te ? "అన్ని 31 గ్రామీణ జిల్లాలు" : "All 31 rural districts"}</option>
-          {tree.map((d) => {
+          {districtsInPhase.map((d) => {
             const b = byDistrict[d.slug]?.[phase];
             return (
               <option key={d.slug} value={d.slug}>
@@ -561,8 +564,9 @@ export function TelanganaSarpanchExplorer({
         </div>
       )}
 
-      {/* Breadcrumb (Exact AP Layout) */}
-      <nav className="mt-4 flex flex-wrap items-center gap-1 text-xs font-bold">
+      {/* Breadcrumb + phase filter (Exact AP Layout; same phase as the pills at the top) */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <nav className="flex flex-wrap items-center gap-1 text-xs font-bold">
         {crumbs.map((c, i) => (
           <span key={i} className="inline-flex items-center gap-1">
             {i > 0 && <ChevronRight className="h-3 w-3 text-slate-400" />}
@@ -579,10 +583,36 @@ export function TelanganaSarpanchExplorer({
             </button>
           </span>
         ))}
-        <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-[10px] text-ink-muted">
-          {te ? phaseLabel.te : phaseLabel.en}
-        </span>
-      </nav>
+        </nav>
+        <label className="inline-flex items-center gap-2 text-xs font-bold text-ink-muted">
+          {te ? "దశ" : "Phase"}
+          <select
+            value={phase}
+            onChange={(e) => {
+              onPhaseChange(Number(e.target.value) as Phase);
+              setVillage("all");
+            }}
+            className="rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-ink outline-none focus:border-accent"
+          >
+            {PHASES.map((p) => {
+              const scope = dNode ? [dNode.slug] : tree.map((d) => d.slug);
+              let declared = 0;
+              let total = 0;
+              for (const slug of scope) {
+                const b = byDistrict[slug]?.[p.id];
+                declared += b?.declared ?? 0;
+                total += b?.total ?? 0;
+              }
+              return (
+                <option key={p.id} value={p.id}>
+                  {te ? p.te : p.en}
+                  {total > 0 ? ` (${formatNumber(declared)}/${formatNumber(total)})` : te ? " (పంచాయతీలు లేవు)" : " (no panchayats)"}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      </div>
 
       {/* Results panel (Exact 4-Level AP Drill-Down Table & Hero Card) */}
       <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
@@ -874,7 +904,7 @@ export function TelanganaSarpanchExplorer({
               </tr>
             </thead>
             <tbody>
-              {tree.map((d) => {
+              {districtsInPhase.map((d) => {
                 const b = byDistrict[d.slug]?.[phase];
                 return (
                   <tr

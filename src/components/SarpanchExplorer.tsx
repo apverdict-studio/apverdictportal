@@ -245,12 +245,19 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
   );
 
   const dNode = tree.find((d) => d.slug === district) ?? null;
+  const districtsInPhase =
+    phase === 0 ? tree : tree.filter((d) => (gpDistrictSummaries.byDistrict[d.slug]?.[phase]?.total ?? 0) > 0 || d.slug === district);
   const acNode = dNode?.constituencies.find((c) => c.slug === ac) ?? null;
-  const mandalOptions = dNode
+  const mandalsInScope = dNode
     ? acNode
       ? dNode.mandals.filter((m) => acNode.mandalIds.includes(m.id))
       : dNode.mandals
     : [];
+  // A specific phase shows only the mandals that polled in it; "All phases" shows every mandal.
+  const mandalOptions =
+    phase === 0 || loadingMandals || Object.keys(mandalTallies).length === 0
+      ? mandalsInScope
+      : mandalsInScope.filter((m) => (mandalTallies[m.id]?.total ?? 0) > 0 || m.id === mandal);
   const mNode = mandalOptions.find((m) => m.id === mandal) ?? null;
 
   const selectedOfficialRace = useMemo(
@@ -431,7 +438,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
           onChange={(v) => { setDistrict(v); setAc("all"); setMandal("all"); setVillage("all"); }}
         >
           <option value="all">{te ? "అన్ని 26 జిల్లాలు" : "All 26 districts"}</option>
-          {tree.map((d) => {
+          {districtsInPhase.map((d) => {
             const b = gpDistrictSummaries.byDistrict[d.slug]?.[phase];
             return (
               <option key={d.slug} value={d.slug}>
@@ -494,24 +501,52 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
         </Select>
       </div>
 
-      {/* Breadcrumb */}
-      <nav className="mt-4 flex flex-wrap items-center gap-1 text-xs font-bold">
-        {crumbs.map((c, i) => (
-          <span key={i} className="inline-flex items-center gap-1">
-            {i > 0 && <ChevronRight className="h-3 w-3 text-slate-400" />}
-            <button
-              type="button"
-              onClick={c.onClick}
-              className={i === crumbs.length - 1 ? "text-ink" : "text-[#0070f2] hover:underline dark:text-[#4da6ff]"}
-            >
-              {c.label}
-            </button>
-          </span>
-        ))}
-        <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-[10px] text-ink-muted">
-          {te ? phaseLabel.te : phaseLabel.en}
-        </span>
-      </nav>
+      {/* Breadcrumb + phase filter (same phase as the pills at the top) */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <nav className="flex flex-wrap items-center gap-1 text-xs font-bold">
+          {crumbs.map((c, i) => (
+            <span key={i} className="inline-flex items-center gap-1">
+              {i > 0 && <ChevronRight className="h-3 w-3 text-slate-400" />}
+              <button
+                type="button"
+                onClick={c.onClick}
+                className={i === crumbs.length - 1 ? "text-ink" : "text-[#0070f2] hover:underline dark:text-[#4da6ff]"}
+              >
+                {c.label}
+              </button>
+            </span>
+          ))}
+        </nav>
+        <label className="inline-flex items-center gap-2 text-xs font-bold text-ink-muted">
+          {te ? "దశ" : "Phase"}
+          <select
+            value={phase}
+            onChange={(e) => {
+              onPhaseChange(Number(e.target.value) as Phase);
+              setVillage("all");
+            }}
+            className="rounded-xl border border-line bg-surface px-3 py-2 text-xs font-bold text-ink outline-none focus:border-accent"
+          >
+            {PHASES.map((p) => {
+              // declared / total for the current scope (selected district, else statewide)
+              const scope = dNode ? [dNode.slug] : tree.map((d) => d.slug);
+              let declared = 0;
+              let total = 0;
+              for (const slug of scope) {
+                const b = gpDistrictSummaries.byDistrict[slug]?.[p.id];
+                declared += b?.declared ?? 0;
+                total += b?.total ?? 0;
+              }
+              return (
+                <option key={p.id} value={p.id}>
+                  {te ? p.te : p.en}
+                  {total > 0 ? ` (${formatNumber(declared)}/${formatNumber(total)})` : te ? " (పంచాయతీలు లేవు)" : " (no panchayats)"}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+      </div>
 
       {/* Results panel */}
       <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
@@ -788,7 +823,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
               </tr>
             </thead>
             <tbody>
-              {tree.map((d) => {
+              {districtsInPhase.map((d) => {
                 const b = gpDistrictSummaries.byDistrict[d.slug]?.[phase];
                 return (
                   <tr
