@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Building2, ChevronRight, MapPin, Share2, RotateCcw } from "lucide-react";
 import { formatNumber, PARTIES } from "@/lib/parties";
+import { SITE_URL } from "@/lib/site";
 import { PartyFlag } from "@/components/PartyFlag";
 import { usePortal } from "@/components/PortalProvider";
 import { WARD_BODY_INDEX } from "@/data/ward-bodies.index";
@@ -224,8 +225,8 @@ export function MunicipalTreeExplorer({
         const headParty = selectedBody.winnerParty ? PARTIES[selectedBody.winnerParty] : null;
         const hasWardTable = AP_WARD_PAGES.has(selectedBody.slug);
         const shareMsg = isTe
-          ? `🗳️ ${selectedBody.nameTe || selectedBody.nameEn} (${k.te} · ${selectedBody.wards} ${k.unitTe})\n${k.headTe}: ${selectedBody.winnerNameTe || selectedBody.winnerName || "—"} (${headParty?.shortTe ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortTe}: ${n}`).join(" · ")}\nhttps://apverdictportal.vercel.app/municipal/${selectedBody.slug}`
-          : `🗳️ ${selectedBody.nameEn} (${k.en} · ${selectedBody.wards} ${k.unitEn})\n${k.headEn}: ${selectedBody.winnerName || "—"} (${headParty?.shortEn ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortEn}: ${n}`).join(" · ")}\nhttps://apverdictportal.vercel.app/municipal/${selectedBody.slug}`;
+          ? `🗳️ ${selectedBody.nameTe || selectedBody.nameEn} (${k.te} · ${selectedBody.wards} ${k.unitTe})\n${k.headTe}: ${selectedBody.winnerNameTe || selectedBody.winnerName || "—"} (${headParty?.shortTe ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortTe}: ${n}`).join(" · ")}\n${SITE_URL}/municipal/${selectedBody.slug}`
+          : `🗳️ ${selectedBody.nameEn} (${k.en} · ${selectedBody.wards} ${k.unitEn})\n${k.headEn}: ${selectedBody.winnerName || "—"} (${headParty?.shortEn ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortEn}: ${n}`).join(" · ")}\n${SITE_URL}/municipal/${selectedBody.slug}`;
 
         return (
           <div className="mt-5 rounded-2xl border-2 border-accent/35 bg-surface-muted/50 p-4 sm:p-5">

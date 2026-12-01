@@ -6,4 +6,4 @@
 export const SITE_NAME = "ManaElectionResults.com";
 export const SITE_NAME_TE = "మన ఎన్నికల ఫలితాలు";
 export const SITE_TAGLINE_TE = "ప్రజల తీర్పు, ప్రజల కోసం";
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://apverdictportal.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.manaelectionresults.com").replace(/\/$/, "");

@@ -44,7 +44,6 @@ export const metadata: Metadata = {
     "ManaElectionResults",
     "Mana Election Results",
     "మన ఎన్నికల ఫలితాలు",
-    "TeluguElectionResults",
     "AP election results",
     "Telangana election results",
     "AP panchayat results 2026",
