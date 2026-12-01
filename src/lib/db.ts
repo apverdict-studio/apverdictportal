@@ -111,9 +111,11 @@ export async function getDbReadHealth(): Promise<{ ok: boolean; rows: number | n
   const sb = getSupabaseReadClient();
   if (!sb) return { ok: false, rows: null, error: "Supabase is not configured (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY)." };
   try {
+    // Not a HEAD request: HEAD responses carry no body, which hides the error message.
     const { count, error } = await sb
       .from("election_races")
-      .select("slug", { count: "exact", head: true });
+      .select("slug", { count: "exact" })
+      .limit(1);
     if (error) return { ok: false, rows: null, error: `${error.code ?? "error"}: ${error.message}` };
     return { ok: true, rows: count ?? 0, error: null };
   } catch (err) {
