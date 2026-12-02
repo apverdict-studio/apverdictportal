@@ -1569,7 +1569,7 @@ export function HomeClient({
                 : "These figures are compiled from trusted media sources and Election Commission (SEC / ECI) updates. Preliminary counts are replaced with official certified sheets as soon as published."}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
-              <span className="font-bold text-ink">
+              <span className="font-bold text-ink" suppressHydrationWarning>
                 {isTe ? "చివరి నవీకరణ:" : "Last refreshed:"}{" "}
                 {new Date(unofficialStatus.refreshedAt).toLocaleString(isTe ? "te-IN" : "en-IN", {
                   dateStyle: "medium",
@@ -2872,12 +2872,13 @@ export function HomeClient({
                         <span className="rounded bg-surface-strong px-1.5 py-0.5 text-slate-700 dark:text-slate-300">
                           {u.source}
                         </span>
-                        <span>
+                        <span suppressHydrationWarning>
                           {new Date(u.publishedAt).toLocaleDateString("en-IN", {
                             day: "numeric",
                             month: "short",
                             hour: "2-digit",
                             minute: "2-digit",
+                            timeZone: "Asia/Kolkata",
                           })}
                         </span>
                       </div>
