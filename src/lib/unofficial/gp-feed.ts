@@ -14,7 +14,7 @@ const GP_URL = "https://apelectionresults.com/live/gp.json";
 const UA = "ManaElectionResults/1.0 (+https://manaelectionresults.com; civic election results portal)";
 const FETCH_TIMEOUT_MS = 12_000;
 const IDLE_CACHE_TTL_MS = 30 * 60 * 1000; // 30 min between counting windows (upstream doesn't change then)
-const LIVE_CACHE_TTL_MS = 3 * 60 * 1000; // 3 min during active counting windows (e.g. Dec 2 Phase 3)
+const LIVE_CACHE_TTL_MS = 45 * 1000; // 45 s during active counting windows (e.g. Dec 2 Phase 3)
 
 /** Raw tuple in gp.json: [district, mandal, villageTe, phase, bloc, winnerTe, margin, status, ts, extra, party, villageEn] */
 type RawGpTuple = [
@@ -151,10 +151,11 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const liveNow = Boolean(activeLiveWindow());
-    const res = await fetch(GP_URL, {
+    const url = liveNow ? `${GP_URL}?t=${Math.floor(Date.now() / 60_000)}` : GP_URL;
+    const res = await fetch(url, {
       headers: { "User-Agent": UA },
       signal: ctrl.signal,
-      next: { revalidate: liveNow ? 180 : 1800 },
+      ...(liveNow ? { cache: "no-store" as const } : { next: { revalidate: 1800 } }),
     });
     if (!res.ok) return null;
     const raw = (await res.json()) as RawGpFeed;

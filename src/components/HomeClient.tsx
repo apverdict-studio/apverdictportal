@@ -470,7 +470,12 @@ export function HomeClient({
     const official = deriveTally(base, scopeRaces, "official");
     if ((official.recordedCount ?? 0) > 0) return official;
 
-    // For 2026 Panchayat, prefer live 13,208-GP district summaries when available (covers all 3 phases including Phase 3 unopposed).
+    const unofficial = scopeWardSummaries
+      ? deriveTallyFromSummaries(base, scopeWardSummaries, { useTemplateTotal: activeTab !== "municipal" })
+      : deriveTally(base, scopeRaces, "unofficial");
+
+    // For 2026 Panchayat, prefer live 13,208-GP district summaries when available and at least as fresh
+    // as any manual Counting Room (reported_tallies) update for the active phase.
     if (activeTab === "panchayat" && selectedYear === 2026 && Object.keys(gpDistrictSummaries.byDistrict).length > 0) {
       let total = 0;
       let declared = 0;
@@ -484,7 +489,7 @@ export function HomeClient({
           partyTotals[p] = (partyTotals[p] ?? 0) + n;
         }
       }
-      if (declared > 0) {
+      if (declared > 0 && declared >= (unofficial.declaredSeats ?? 0)) {
         const standings = (Object.entries(partyTotals) as Array<[PartyCode, number]>)
           .filter(([, n]) => n > 0)
           .sort((a, b) => b[1] - a[1])
@@ -508,9 +513,6 @@ export function HomeClient({
       }
     }
 
-    const unofficial = scopeWardSummaries
-      ? deriveTallyFromSummaries(base, scopeWardSummaries, { useTemplateTotal: activeTab !== "municipal" })
-      : deriveTally(base, scopeRaces, "unofficial");
     return (unofficial.recordedCount ?? 0) > 0 ? unofficial : official;
   }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces, scopeWardSummaries, gpDistrictSummaries]);
 
