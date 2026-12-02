@@ -58,10 +58,10 @@ export const REPORTED_PANCHAYAT_2026: ReportedPanchayatPhase[] = [
     phase: 3,
     polledOn: "2026-12-02",
     notified: 4_244,
-    counted: 960,
-    // NDA 898 = TDP 858 + BJP 23 + JSP 17; YSRCP 42; Others/Ind 20 (Total 960 / 4,244 as of 2 Dec 2026 4:06 PM IST)
-    won: { TDP: 858, YSRCP: 42, BJP: 23, JSP: 17, OTH: 20 },
-    asOf: "2026-12-02 16:06 IST",
+    counted: 977,
+    // NDA 911 = TDP 870 + BJP 23 + JSP 18; YSRCP 46; Others/Ind 20 (Total 977 / 4,244 as of 2 Dec 2026 4:14 PM IST)
+    won: { TDP: 870, YSRCP: 46, BJP: 23, JSP: 18, OTH: 20 },
+    asOf: "2026-12-02 16:14 IST",
     sources: [
       { label: "Trusted media sources", url: "https://sec.ap.gov.in/" },
     ],
