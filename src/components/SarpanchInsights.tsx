@@ -7,7 +7,7 @@
  *
  * Data: district buckets come from the home page payload; mandal buckets from `/api/sarpanch?scope=mandals`.
  * Constituency buckets are the sum of their rural mandals (a mandal split between two constituencies
- * counts fully in both). Only phases with village-level data produce cards (currently Phase 3).
+ * counts fully in both). Labels follow the selected phase (All phases / Phase 1, 2 or 3).
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -69,9 +69,44 @@ function sumBuckets(list: GpTallyBucket[]): GpTallyBucket {
     for (const [p, n] of Object.entries(b.byParty) as Array<[PartyCode, number]>) {
       out.byParty[p] = (out.byParty[p] ?? 0) + n;
     }
+    for (const [p, n] of Object.entries(b.unopposedByParty ?? {}) as Array<[PartyCode, number]>) {
+      out.unopposedByParty ??= {};
+      out.unopposedByParty[p] = (out.unopposedByParty[p] ?? 0) + n;
+    }
   }
   return out;
 }
+
+/** "Without unanimous": only panchayats decided in a polled contest. */
+function polledOnly(b: GpTallyBucket): GpTallyBucket {
+  const byParty: Partial<Record<PartyCode, number>> = {};
+  for (const [p, n] of Object.entries(b.byParty) as Array<[PartyCode, number]>) {
+    const left = n - (b.unopposedByParty?.[p] ?? 0);
+    if (left > 0) byParty[p] = left;
+  }
+  return {
+    total: Math.max(b.total - b.unopposed, 0),
+    declared: Math.max(b.declared - b.unopposed, 0),
+    unopposed: 0,
+    byParty,
+  };
+}
+
+/** "Only unanimous": panchayats won unopposed, split by party. */
+function unanimousOnly(b: GpTallyBucket): GpTallyBucket {
+  const byParty: Partial<Record<PartyCode, number>> = {};
+  for (const [p, n] of Object.entries(b.unopposedByParty ?? {}) as Array<[PartyCode, number]>) {
+    if (n > 0) byParty[p] = n;
+  }
+  return { total: b.unopposed, declared: b.unopposed, unopposed: b.unopposed, byParty, unopposedByParty: byParty };
+}
+
+type Mode = "with" | "without" | "only";
+const MODE_VIEW: Record<Mode, (b: GpTallyBucket) => GpTallyBucket> = {
+  with: (b) => b,
+  without: polledOnly,
+  only: unanimousOnly,
+};
 
 function maxBy<T>(items: T[], score: (t: T) => number, tie: (t: T) => number): T | null {
   let best: T | null = null;
@@ -163,6 +198,8 @@ function InsightCard({
   detail,
   te,
   onShare,
+  phaseEn,
+  phaseTe,
 }: {
   tone: Tone;
   icon: ReactNode;
@@ -172,6 +209,8 @@ function InsightCard({
   detail: string;
   te: boolean;
   onShare: (s: ShareState) => void;
+  phaseEn: string;
+  phaseTe: string;
 }) {
   const t = TONES[tone];
   const name = te ? unit.nameTe : unit.nameEn;
@@ -180,8 +219,8 @@ function InsightCard({
     onShare({
       spec: { kind: "insight", accent: t.share, label, name, sub, value, detail, byParty: unit.b.byParty, declared: unit.b.declared },
       text: te
-        ? `🗳️ సర్పంచ్ ఇన్‌సైట్ (3వ దశ): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`
-        : `🗳️ Sarpanch Insight (Phase 3): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`,
+        ? `🗳️ సర్పంచ్ ఇన్‌సైట్ (${phaseTe}): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`
+        : `🗳️ Sarpanch Insight (${phaseEn}): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`,
       file: `manaelectionresults-sarpanch-${tone}-${slug(unit.nameEn)}`,
     });
   return (
@@ -207,9 +246,15 @@ function InsightCard({
 }
 
 /** Statewide party pie (donut) with hover, legend table and share. */
-function PartyDonut({ b, te, onShare }: { b: GpTallyBucket; te: boolean; onShare: () => void }) {
+function PartyDonut({ all, mode, te, onShare }: { all: GpTallyBucket; mode: Mode; te: boolean; onShare: () => void }) {
   const [hover, setHover] = useState<PartyCode | null>(null);
+  const polled = polledOnly(all);
+  const unan = unanimousOnly(all);
+  const b = MODE_VIEW[mode](all);
   const rows = BAR_ORDER.map((p) => ({ p, n: b.byParty[p] ?? 0 })).filter((r) => r.n > 0);
+  const tableRows = BAR_ORDER.filter((p) => (all.byParty[p] ?? 0) > 0);
+  const colOn = "font-black text-ink";
+  const colOff = "font-semibold text-ink-muted";
   const R = 62;
   const SW = 26;
   const C = 2 * Math.PI * R;
@@ -266,24 +311,42 @@ function PartyDonut({ b, te, onShare }: { b: GpTallyBucket; te: boolean; onShare
           </div>
         </div>
         <table className="w-full text-xs">
+          <thead>
+            <tr className="text-[10px] font-bold uppercase tracking-wide text-ink-muted">
+              <th className="pb-1.5 text-left">{te ? "పార్టీ" : "Party"}</th>
+              <th className="pb-1.5 text-right">{te ? "గెలుపు" : "Won"}</th>
+              <th className={`pb-1.5 text-right ${mode === "with" ? "text-ink" : ""}`}>{te ? "అన్నీ" : "All"}</th>
+              <th className={`pb-1.5 text-right ${mode === "without" ? "text-ink" : ""}`}>{te ? "పోలింగ్" : "Polled"}</th>
+              <th className={`pb-1.5 text-right ${mode === "only" ? "text-ink" : ""}`}>{te ? "ఏకగ్రీవం" : "Unanimous"}</th>
+            </tr>
+          </thead>
           <tbody>
-            {rows.map((r) => (
+            {tableRows.map((p) => (
               <tr
-                key={r.p}
-                className={`cursor-default border-t border-line/70 first:border-t-0 ${hover === r.p ? "bg-surface-strong" : ""}`}
-                onMouseEnter={() => setHover(r.p)}
+                key={p}
+                className={`cursor-default border-t border-line/70 ${hover === p ? "bg-surface-strong" : ""}`}
+                onMouseEnter={() => setHover(p)}
                 onMouseLeave={() => setHover(null)}
               >
                 <td className="py-1.5 pr-2">
                   <span className="inline-flex items-center gap-2 font-extrabold text-ink">
-                    <span className="h-3 w-3 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: PARTIES[r.p].color }} />
-                    {te ? PARTIES[r.p].shortTe : PARTIES[r.p].shortEn}
+                    <span className="h-3 w-3 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: PARTIES[p].color }} />
+                    {te ? PARTIES[p].shortTe : PARTIES[p].shortEn}
                   </span>
                 </td>
-                <td className="font-mono-num py-1.5 text-right font-black text-ink">{formatNumber(r.n)}</td>
-                <td className="font-mono-num w-16 py-1.5 text-right font-semibold text-ink-muted">{pct(r.n, b.declared)}</td>
+                <td className="font-mono-num py-1.5 text-right font-black text-ink">{formatNumber(b.byParty[p] ?? 0)}</td>
+                <td className={`font-mono-num w-20 py-1.5 text-right ${mode === "with" ? colOn : colOff}`}>{pct(all.byParty[p] ?? 0, all.declared)}</td>
+                <td className={`font-mono-num w-20 py-1.5 text-right ${mode === "without" ? colOn : colOff}`}>{pct(polled.byParty[p] ?? 0, polled.declared)}</td>
+                <td className={`font-mono-num w-20 py-1.5 text-right ${mode === "only" ? colOn : colOff}`}>{pct(unan.byParty[p] ?? 0, unan.declared)}</td>
               </tr>
             ))}
+            <tr className="border-t-2 border-line text-[11px]">
+              <td className="py-1.5 font-extrabold text-ink-muted">{te ? "మొత్తం" : "Total"}</td>
+              <td className="font-mono-num py-1.5 text-right font-black text-ink">{formatNumber(b.declared)}</td>
+              <td className="font-mono-num py-1.5 text-right font-semibold text-ink-muted">{formatNumber(all.declared)}</td>
+              <td className="font-mono-num py-1.5 text-right font-semibold text-ink-muted">{formatNumber(polled.declared)}</td>
+              <td className="font-mono-num py-1.5 text-right font-semibold text-ink-muted">{formatNumber(unan.declared)}</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -436,8 +499,11 @@ function Section({ icon, accent, title, subtitle, children }: { icon: ReactNode;
 
 export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
   const te = lang === "te";
+  const phaseEn = phase === 0 ? "All phases" : `Phase ${phase}`;
+  const phaseTe = phase === 0 ? "అన్ని దశలు" : `${phase}వ దశ`;
   const [mandalBuckets, setMandalBuckets] = useState<Record<string, GpTallyBucket>>({});
   const [shareState, setShareState] = useState<ShareState | null>(null);
+  const [mode, setMode] = useState<Mode>("with");
 
   useEffect(() => {
     let cancelled = false;
@@ -500,34 +566,51 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
   }, [tree, byDistrict, mandalBuckets, phase]);
 
   const state = useMemo(() => sumBuckets(districts.map((d) => d.b)), [districts]);
-  if (phase === 1 || phase === 2 || state.declared === 0) return null;
+  if (state.declared === 0) return null;
 
-  const ndaN = nda(state);
-  const ysrN = state.byParty.YSRCP ?? 0;
-  const ndaLed = districts.filter((d) => d.b.declared > 0 && nda(d.b) > (d.b.byParty.YSRCP ?? 0)).length;
-  const ysrLed = districts.filter((d) => d.b.declared > 0 && (d.b.byParty.YSRCP ?? 0) > nda(d.b)).length;
+  // "Without unanimous" re-bases every percentage on panchayats decided in a polled contest.
+  const v = MODE_VIEW[mode];
+  const view = (us: Unit[]) => us.map((u) => ({ ...u, b: v(u.b) }));
+  const vDistricts = view(districts);
+  const vConstituencies = view(constituencies);
+  const vMandals = view(mandals);
+  const stateV = v(state);
+  const statePolled = polledOnly(state);
+  const modeNote =
+    mode === "without"
+      ? te ? " · ఏకగ్రీవాలు లేకుండా" : " · without unanimous"
+      : mode === "only"
+        ? te ? " · ఏకగ్రీవాలు మాత్రమే" : " · unanimous only"
+        : "";
+  // "Most results in" means nothing when only unanimous wins are counted (always 100%).
+  const progressOrNull = (units: Unit[], minTotal: number) => (mode === "only" ? null : progressCard(units, minTotal));
+
+  const ndaN = nda(stateV);
+  const ysrN = stateV.byParty.YSRCP ?? 0;
+  const ndaLed = vDistricts.filter((d) => d.b.declared > 0 && nda(d.b) > (d.b.byParty.YSRCP ?? 0)).length;
+  const ysrLed = vDistricts.filter((d) => d.b.declared > 0 && (d.b.byParty.YSRCP ?? 0) > nda(d.b)).length;
 
   const shareOverview = () =>
     setShareState({
       spec: {
         kind: "overview",
-        title: te ? "3వ దశ సర్పంచ్ ఫలితాలు – పార్టీల వాటా" : "Phase 3 Sarpanch results – party share",
-        byParty: state.byParty,
-        declared: state.declared,
+        title: te ? `${phaseTe} సర్పంచ్ ఫలితాలు – పార్టీల వాటా${modeNote}` : `${phaseEn} Sarpanch results – party share${modeNote}`,
+        byParty: stateV.byParty,
+        declared: stateV.declared,
         total: state.total,
         unanimous: state.unopposed,
       },
       text: te
-        ? `🗳️ ఏపీ 3వ దశ సర్పంచ్ ఫలితాలు: ${formatNumber(state.declared)} వెల్లడి – కూటమి ${formatNumber(ndaN)} (${pct(ndaN, state.declared)}), వైసీపీ ${formatNumber(ysrN)} (${pct(ysrN, state.declared)}).`
-        : `🗳️ AP Phase 3 Sarpanch results: ${formatNumber(state.declared)} declared – Kutami ${formatNumber(ndaN)} (${pct(ndaN, state.declared)}), YSRCP ${formatNumber(ysrN)} (${pct(ysrN, state.declared)}).`,
-      file: "manaelectionresults-sarpanch-phase3-party-share",
+        ? `🗳️ ఏపీ సర్పంచ్ ఫలితాలు (${phaseTe})${modeNote}: ${formatNumber(stateV.declared)} – కూటమి ${formatNumber(ndaN)} (${pct(ndaN, stateV.declared)}), వైసీపీ ${formatNumber(ysrN)} (${pct(ysrN, stateV.declared)}).`
+        : `🗳️ AP Sarpanch results (${phaseEn})${modeNote}: ${formatNumber(stateV.declared)} – Kutami ${formatNumber(ndaN)} (${pct(ndaN, stateV.declared)}), YSRCP ${formatNumber(ysrN)} (${pct(ysrN, stateV.declared)}).`,
+      file: `manaelectionresults-sarpanch-${phase === 0 ? "all-phases" : `phase${phase}`}-party-share`,
     });
 
-  const standardCards = (units: Unit[], minDeclared: number, fourth: ReactNode) => {
+  const standardCards = (units: Unit[], rawUnits: Unit[], minDeclared: number, fourth: ReactNode) => {
     const eligible = units.filter((u) => u.b.declared >= minDeclared);
     const ndaTop = maxBy(eligible, (u) => share(nda(u.b), u.b.declared), (u) => u.b.declared);
     const ysrTop = maxBy(eligible.filter((u) => (u.b.byParty.YSRCP ?? 0) > 0), (u) => share(u.b.byParty.YSRCP ?? 0, u.b.declared), (u) => u.b.declared);
-    const unTop = maxBy(units.filter((u) => u.b.unopposed > 0), (u) => u.b.unopposed, (u) => share(u.b.unopposed, u.b.total));
+    const unTop = maxBy(rawUnits.filter((u) => u.b.unopposed > 0), (u) => u.b.unopposed, (u) => share(u.b.unopposed, u.b.total));
     return (
       <>
         {ndaTop && (
@@ -537,9 +620,11 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             label={te ? "కూటమి కంచుకోట" : "Kutami stronghold"}
             unit={ndaTop}
             value={pct(nda(ndaTop.b), ndaTop.b.declared)}
-            detail={te ? `${formatNumber(nda(ndaTop.b))} / ${formatNumber(ndaTop.b.declared)} సర్పంచ్‌లు (TDP+JSP+BJP)` : `${formatNumber(nda(ndaTop.b))} of ${formatNumber(ndaTop.b.declared)} sarpanches (TDP+JSP+BJP)`}
+            detail={te ? `${formatNumber(nda(ndaTop.b))} / ${formatNumber(ndaTop.b.declared)} సర్పంచ్‌లు (TDP+JSP+BJP)${modeNote}` : `${formatNumber(nda(ndaTop.b))} of ${formatNumber(ndaTop.b.declared)} sarpanches (TDP+JSP+BJP)${modeNote}`}
             te={te}
             onShare={setShareState}
+            phaseEn={phaseEn}
+            phaseTe={phaseTe}
           />
         )}
         {ysrTop && (
@@ -549,9 +634,11 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             label={te ? "వైసీపీ బలమైన చోటు" : "YSRCP's best"}
             unit={ysrTop}
             value={pct(ysrTop.b.byParty.YSRCP ?? 0, ysrTop.b.declared)}
-            detail={te ? `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} / ${formatNumber(ysrTop.b.declared)} సర్పంచ్‌లు` : `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} of ${formatNumber(ysrTop.b.declared)} sarpanches`}
+            detail={te ? `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} / ${formatNumber(ysrTop.b.declared)} సర్పంచ్‌లు${modeNote}` : `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} of ${formatNumber(ysrTop.b.declared)} sarpanches${modeNote}`}
             te={te}
             onShare={setShareState}
+            phaseEn={phaseEn}
+            phaseTe={phaseTe}
           />
         )}
         {unTop && (
@@ -564,6 +651,8 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             detail={te ? `${formatNumber(unTop.b.total)} పంచాయతీల్లో ఏకగ్రీవం` : `unopposed of ${formatNumber(unTop.b.total)} panchayats`}
             te={te}
             onShare={setShareState}
+            phaseEn={phaseEn}
+            phaseTe={phaseTe}
           />
         )}
         {fourth}
@@ -580,14 +669,16 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
         label={te ? "ఎక్కువ ఫలితాలు వెల్లడి" : "Most results in"}
         unit={top}
         value={pct(top.b.declared, top.b.total)}
-        detail={te ? `${formatNumber(top.b.declared)} / ${formatNumber(top.b.total)} పంచాయతీలు వెల్లడి` : `${formatNumber(top.b.declared)} of ${formatNumber(top.b.total)} panchayats declared`}
+        detail={te ? `${formatNumber(top.b.declared)} / ${formatNumber(top.b.total)} పంచాయతీలు వెల్లడి${modeNote}` : `${formatNumber(top.b.declared)} of ${formatNumber(top.b.total)} panchayats declared${modeNote}`}
         te={te}
         onShare={setShareState}
+            phaseEn={phaseEn}
+            phaseTe={phaseTe}
       />
     ) : null;
   };
 
-  const sweeps = mandals.filter((u) => u.b.declared >= 5 && sweptBy(u.b));
+  const sweeps = vMandals.filter((u) => u.b.declared >= 5 && sweptBy(u.b));
   const bigSweep = maxBy(sweeps, (u) => u.b.declared, (u) => u.b.unopposed);
   const sweepParty = bigSweep ? sweptBy(bigSweep.b) : null;
   const sweepCard =
@@ -605,9 +696,11 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
         }
         te={te}
         onShare={setShareState}
+            phaseEn={phaseEn}
+            phaseTe={phaseTe}
       />
     ) : (
-      progressCard(mandals, 5)
+      progressOrNull(vMandals, 5)
     );
 
   return (
@@ -616,21 +709,35 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-fuchsia-700 dark:text-fuchsia-400">
             <Sparkles className="h-3.5 w-3.5" />
-            {te ? "సర్పంచ్ ఇన్‌సైట్స్ · 3వ దశ" : "Sarpanch Insights · Phase 3"}
+            {te ? `సర్పంచ్ ఇన్‌సైట్స్ · ${phaseTe}` : `Sarpanch Insights · ${phaseEn}`}
           </span>
           <h2 className="mt-0.5 text-lg font-black text-ink">
             {te ? "జిల్లా, నియోజకవర్గం, మండలం వారీగా ముఖ్యాంశాలు" : "Highlights by district, constituency & mandal"}
           </h2>
         </div>
-        <span className="rounded-full bg-surface-strong px-2.5 py-0.5 text-[11px] font-bold text-ink-muted">
-          {te ? "ప్రతి కార్డును WhatsApp లో షేర్ చేయవచ్చు" : "Every card can be shared on WhatsApp"}
-        </span>
+        <div className="inline-flex rounded-xl border border-line bg-surface-muted p-1 text-[11px] font-extrabold" role="group" aria-label={te ? "ఏకగ్రీవాల ఎంపిక" : "Unanimous filter"}>
+          {([
+            { id: "with" as const, en: "All results", te: "అన్ని ఫలితాలు" },
+            { id: "without" as const, en: "Without unanimous", te: "ఏకగ్రీవాలు లేకుండా" },
+            { id: "only" as const, en: "Only unanimous", te: "ఏకగ్రీవాలు మాత్రమే" },
+          ]).map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={mode === o.id}
+              onClick={() => setMode(o.id)}
+              className={`rounded-lg px-3 py-1.5 transition ${mode === o.id ? "bg-gradient-to-r from-fuchsia-600 to-violet-600 text-white shadow-xs" : "text-ink-muted hover:text-ink"}`}
+            >
+              {te ? o.te : o.en}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Statewide overview: party pie + four colour stat tiles */}
       <div className="mt-5 grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <PartyDonut b={state} te={te} onShare={shareOverview} />
+          <PartyDonut all={state} mode={mode} te={te} onShare={shareOverview} />
         </div>
         <div className="grid grid-cols-2 gap-3 lg:col-span-2">
           <StatTile
@@ -638,14 +745,22 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             icon={<Handshake className="h-3.5 w-3.5" />}
             label={te ? "కూటమి" : "Kutami"}
             value={formatNumber(ndaN)}
-            detail={te ? `${pct(ndaN, state.declared)} వాటా (TDP+JSP+BJP)` : `${pct(ndaN, state.declared)} share (TDP+JSP+BJP)`}
+            detail={
+              te
+                ? `ఏకగ్రీవాలతో ${pct(nda(state), state.declared)} · లేకుండా ${pct(nda(statePolled), statePolled.declared)}`
+                : `${pct(nda(state), state.declared)} with unanimous · ${pct(nda(statePolled), statePolled.declared)} without`
+            }
           />
           <StatTile
             gradient="bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700"
             icon={<Trophy className="h-3.5 w-3.5" />}
             label={te ? "వైసీపీ" : "YSRCP"}
             value={formatNumber(ysrN)}
-            detail={te ? `${pct(ysrN, state.declared)} వాటా` : `${pct(ysrN, state.declared)} share`}
+            detail={
+              te
+                ? `ఏకగ్రీవాలతో ${pct(state.byParty.YSRCP ?? 0, state.declared)} · లేకుండా ${pct(statePolled.byParty.YSRCP ?? 0, statePolled.declared)}`
+                : `${pct(state.byParty.YSRCP ?? 0, state.declared)} with unanimous · ${pct(statePolled.byParty.YSRCP ?? 0, statePolled.declared)} without`
+            }
           />
           <StatTile
             gradient="bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700"
@@ -669,7 +784,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
           : `Districts led: Kutami ${ndaLed} · YSRCP ${ysrLed}`}
       </p>
 
-      <DistrictBars units={districts} te={te} />
+      <DistrictBars units={vDistricts} te={te} />
 
       <div className="mt-6 space-y-6">
         <Section
@@ -678,7 +793,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
           title={te ? "జిల్లాల వారీగా" : "District-wise"}
           subtitle={te ? "కనీసం 20 ఫలితాలు వెల్లడైన జిల్లాలు" : "Districts with at least 20 results declared"}
         >
-          {standardCards(districts, 20, progressCard(districts, 20))}
+          {standardCards(vDistricts, districts, 20, progressOrNull(vDistricts, 20))}
         </Section>
 
         {constituencies.length > 0 && (
@@ -688,7 +803,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             title={te ? "నియోజకవర్గాల వారీగా" : "Constituency-wise"}
             subtitle={te ? "కనీసం 10 ఫలితాలు వెల్లడైన అసెంబ్లీ నియోజకవర్గాలు (గ్రామీణ మండలాలు)" : "Assembly constituencies with at least 10 results declared (rural mandals)"}
           >
-            {standardCards(constituencies, 10, progressCard(constituencies, 10))}
+            {standardCards(vConstituencies, constituencies, 10, progressOrNull(vConstituencies, 10))}
           </Section>
         )}
 
@@ -699,7 +814,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             title={te ? "మండలాల వారీగా" : "Mandal-wise"}
             subtitle={te ? "కనీసం 5 ఫలితాలు వెల్లడైన మండలాలు" : "Mandals with at least 5 results declared"}
           >
-            {standardCards(mandals, 5, sweepCard)}
+            {standardCards(vMandals, mandals, 5, sweepCard)}
           </Section>
         )}
       </div>
@@ -717,6 +832,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
           shareText={shareState.text}
           fileName={shareState.file}
           onClose={() => setShareState(null)}
+          subtitle={te ? `సర్పంచ్ ఇన్‌సైట్స్ · ${phaseTe} · ఆంధ్రప్రదేశ్ 2026` : `Sarpanch Insights · ${phaseEn} · Andhra Pradesh 2026`}
         />
       )}
     </section>

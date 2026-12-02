@@ -37,6 +37,8 @@ interface Props {
   shareText: string;
   fileName: string;
   onClose: () => void;
+  /** Header line on the image, e.g. "Sarpanch Insights · Phase 3 · Andhra Pradesh 2026" */
+  subtitle: string;
 }
 
 const ORDER: PartyCode[] = ["TDP", "JSP", "BJP", "YSRCP", "INC", "CPM", "IND", "OTH"];
@@ -48,7 +50,7 @@ function partyRows(byParty: Partial<Record<PartyCode, number>>) {
   return ORDER.map((p) => ({ p, n: byParty[p] ?? 0 })).filter((r) => r.n > 0);
 }
 
-function drawFrame(ctx: CanvasRenderingContext2D, te: boolean, accent: string) {
+function drawFrame(ctx: CanvasRenderingContext2D, te: boolean, accent: string, subtitle: string) {
   const bg = ctx.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, "#071226");
   bg.addColorStop(0.55, "#0e1d38");
@@ -76,7 +78,7 @@ function drawFrame(ctx: CanvasRenderingContext2D, te: boolean, accent: string) {
   ctx.fillText("ManaElectionResults.com", 160, 100);
   ctx.fillStyle = "#94a3b8";
   ctx.font = `600 22px ${FONT}`;
-  ctx.fillText(te ? "సర్పంచ్ ఇన్‌సైట్స్ · 3వ దశ · ఆంధ్రప్రదేశ్ 2026" : "Sarpanch Insights · Phase 3 · Andhra Pradesh 2026", 160, 134);
+  ctx.fillText(subtitle, 160, 134, W - 224);
 
   ctx.fillStyle = "#94a3b8";
   ctx.font = `500 20px ${FONT}`;
@@ -126,8 +128,8 @@ function drawLegend(ctx: CanvasRenderingContext2D, rows: Array<{ p: PartyCode; n
   });
 }
 
-function drawInsight(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "insight" }>, te: boolean) {
-  drawFrame(ctx, te, s.accent);
+function drawInsight(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "insight" }>, te: boolean, subtitle: string) {
+  drawFrame(ctx, te, s.accent, subtitle);
 
   ctx.font = `900 24px ${FONT}`;
   const pillW = Math.min(ctx.measureText(s.label.toUpperCase()).width + 56, W - 128);
@@ -173,8 +175,8 @@ function drawInsight(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec,
   drawLegend(ctx, rows.slice(0, 6), s.declared, 64, 780, (W - 128) / 2, 2, te);
 }
 
-function drawOverview(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "overview" }>, te: boolean) {
-  drawFrame(ctx, te, "#0070f2");
+function drawOverview(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "overview" }>, te: boolean, subtitle: string) {
+  drawFrame(ctx, te, "#0070f2", subtitle);
   ctx.fillStyle = "#ffffff";
   ctx.font = `900 54px ${FONT}`;
   ctx.fillText(s.title, 64, 250, W - 128);
@@ -218,7 +220,7 @@ function drawOverview(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec
   drawLegend(ctx, rows.slice(0, 7), s.declared, 560, 450, W - 560 - 64 + 40, 1, te);
 }
 
-export function InsightShareModal({ spec, te, shareText, fileName, onClose }: Props) {
+export function InsightShareModal({ spec, te, shareText, fileName, onClose, subtitle }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [copied, setCopied] = useState(false);
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#sarpanch-insights` : "https://manaelectionresults.com/";
@@ -229,9 +231,9 @@ export function InsightShareModal({ spec, te, shareText, fileName, onClose }: Pr
     if (!canvas || !ctx) return;
     canvas.width = W;
     canvas.height = H;
-    if (spec.kind === "insight") drawInsight(ctx, spec, te);
-    else drawOverview(ctx, spec, te);
-  }, [spec, te]);
+    if (spec.kind === "insight") drawInsight(ctx, spec, te, subtitle);
+    else drawOverview(ctx, spec, te, subtitle);
+  }, [spec, te, subtitle]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
