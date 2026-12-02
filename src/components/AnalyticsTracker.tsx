@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { normalizePath } from "@/lib/normalize-path";
 
 function sendMetric(kind: "view" | "click", key: string) {
   try {
@@ -23,7 +24,7 @@ function sendMetric(kind: "view" | "click", key: string) {
 }
 
 export function AnalyticsTracker() {
-  const pathname = usePathname();
+  const pathname = normalizePath(usePathname());
   const lastTrackedPath = useRef<string>("");
 
   // Track page views on route change (skips /admin)

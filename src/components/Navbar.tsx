@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { normalizePath } from "@/lib/normalize-path";
 import {
   Sparkles,
   Heart,
@@ -14,7 +15,7 @@ import {
 import { usePortal } from "@/components/PortalProvider";
 
 export function Navbar() {
-  const pathname = usePathname();
+  const pathname = normalizePath(usePathname());
   const { lang, toggleLang, theme, toggleTheme, openAI } = usePortal();
   const isTe = lang === "te";
 
