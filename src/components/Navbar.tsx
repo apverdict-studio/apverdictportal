@@ -30,21 +30,21 @@ export function Navbar() {
       <header className="sticky top-0 z-40 border-b border-line/80 bg-page/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* Brand Logo */}
-          <Link href="/" className="group flex items-center gap-2.5">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm shadow-[#0070f2]/30 ring-1 ring-white/20 transition-transform group-hover:scale-105">
+          <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0070f2] via-[#5b5ef2] to-[#9b3fe0] text-white shadow-sm shadow-[#0070f2]/30 ring-1 ring-white/20 transition-transform group-hover:scale-105">
               <span className="text-sm font-black tracking-tight">ME</span>
               <span className="live-dot absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 dark:border-[#071226]" />
             </div>
-            <div className="leading-tight">
+            <div className="min-w-0 leading-tight">
               <div className="flex items-center gap-1">
-                <span className="text-sm font-extrabold tracking-tight text-[#121a2e] dark:text-white sm:text-base">
+                <span className="truncate text-sm font-extrabold tracking-tight text-[#121a2e] dark:text-white sm:text-base">
                   ManaElectionResults
                 </span>
                 <span className="hidden rounded-full bg-[#0070f2]/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0064d9] dark:bg-[#4da6ff]/15 dark:text-[#4da6ff] sm:inline-block">
                   .com
                 </span>
               </div>
-              <div className="font-telugu text-[11px] font-semibold text-ink-muted">
+              <div className="truncate font-telugu text-[10px] font-semibold text-ink-muted sm:text-[11px]">
                 మన ఎన్నికల ఫలితాలు · {isTe ? "ఏపీ & తెలంగాణ" : "AP & Telangana"}
               </div>
             </div>
@@ -81,7 +81,7 @@ export function Navbar() {
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => openAI()}
@@ -119,9 +119,9 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Bottom Tab Bar (4 thumb-friendly >=44px targets including Verdict AI) */}
+      {/* Mobile Bottom Tab Bar (4 thumb-friendly >=44px targets + iOS safe-area padding) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-line/90 bg-surface/95 px-1.5 py-1.5 backdrop-blur-lg md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-line/90 bg-surface/95 px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur-lg md:hidden"
         aria-label="Mobile Navigation"
       >
         {navItems.map((item) => {

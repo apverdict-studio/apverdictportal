@@ -124,15 +124,15 @@ export function MunicipalWardTable({
             ? `వార్డుల వారీ ఫలితాలు (${filtered.length} / ${wards.length})`
             : `Ward-wise results (${filtered.length} of ${wards.length})`}
         </h2>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative w-full sm:w-56">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={isTe ? "వార్డు నం. లేదా విజేత పేరు..." : "Ward no. or candidate name..."}
-              className="w-52 rounded-xl border border-line bg-surface-muted py-1.5 pl-8 pr-3 text-xs font-semibold text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+              className="min-h-[40px] w-full rounded-xl border border-line bg-surface-muted py-1.5 pl-8 pr-3 text-sm font-semibold text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:min-h-0 sm:text-xs"
             />
           </div>
           <div className="flex flex-wrap items-center gap-1">
@@ -167,6 +167,9 @@ export function MunicipalWardTable({
         </div>
       </div>
 
+      <div className="border-b border-line bg-surface-muted/60 px-4 py-1.5 text-[10px] font-semibold text-ink-muted sm:hidden">
+        {isTe ? "← పక్కకు స్వైప్ చేసి ఓట్లు & మెజారిటీ చూడండి →" : "← Swipe left/right to see votes & margins →"}
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead className="bg-surface-muted text-[11px] font-bold uppercase tracking-wider text-ink-muted">

@@ -82,7 +82,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${jakarta.variable} ${anekTelugu.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen pb-16 md:pb-0">
+      <body className="min-h-screen overflow-x-hidden pb-20 md:pb-0">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

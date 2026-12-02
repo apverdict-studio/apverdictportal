@@ -937,7 +937,7 @@ export function HomeClient({
                     ? "మీ ఊరు, మండలం, జిల్లా లేదా అభ్యర్థి పేరు టైప్ చేయండి (ఉదా: కుప్పం, మంగళగిరి, పిఠాపురం)..."
                     : "Search village, Sarpanch, mandal, district, or constituency (e.g. Kuppam, Mangalagiri)..."
                 }
-                className="w-full bg-transparent py-1 text-sm font-medium text-ink outline-none placeholder:text-slate-400 sm:text-base"
+                className="w-full bg-transparent py-1 text-base font-medium text-ink outline-none placeholder:text-slate-400"
                 aria-label="Search village or constituency"
               />
               <button
@@ -1460,12 +1460,12 @@ export function HomeClient({
                       : "border-line bg-surface text-ink hover:border-[#0070f2]/50"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex flex-wrap items-start justify-between gap-1.5">
                     <span className="text-xs font-black sm:text-sm">
                       {isTe ? sub.titleTe : sub.titleEn}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         active
                           ? "bg-white/20 text-white"
                           : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
@@ -2310,22 +2310,22 @@ export function HomeClient({
                       );
                     })}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative">
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    <div className="relative w-full sm:w-60">
                       <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
                       <input
                         type="search"
                         value={urbanQuery}
                         onChange={(e) => setUrbanQuery(e.target.value)}
                         placeholder={isTe ? "పట్టణం / కార్పొరేషన్ వెతకండి..." : "Search city / municipality..."}
-                        className="w-52 rounded-xl border border-line bg-surface-muted py-1.5 pl-8 pr-3 text-xs font-semibold text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:w-60"
+                        className="min-h-[40px] w-full rounded-xl border border-line bg-surface-muted py-1.5 pl-8 pr-3 text-sm font-semibold text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:min-h-0 sm:text-xs"
                       />
                     </div>
                     <select
                       value={districtFilter}
                       onChange={(e) => setDistrictFilter(e.target.value)}
                       aria-label="Filter urban bodies by district"
-                      className="rounded-xl border border-line bg-surface px-2.5 py-1.5 text-xs font-bold text-ink focus:border-accent focus:outline-none"
+                      className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-2.5 py-1.5 text-sm font-bold text-ink focus:border-accent focus:outline-none sm:min-h-0 sm:w-auto sm:text-xs"
                     >
                       <option value="all">{isTe ? "అన్ని 26 జిల్లాలు" : "All 26 Districts"}</option>
                       {districts.map((d) => (
