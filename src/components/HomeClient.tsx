@@ -56,6 +56,7 @@ import { HemicycleChart } from "@/components/HemicycleChart";
 import { RaceCard } from "@/components/RaceCard";
 import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { SarpanchExplorer } from "@/components/SarpanchExplorer";
+import { SarpanchInsights } from "@/components/SarpanchInsights";
 import { AdSlot } from "@/components/AdSlot";
 import type { SarpanchTreeDistrict } from "@/types/election";
 import type { GpTallyBucket, GpVillageRow } from "@/lib/unofficial/gp-feed";
@@ -1988,6 +1989,16 @@ export function HomeClient({
               {isTe ? "తెరవండి →" : "Open →"}
             </span>
           </Link>
+        )}
+
+        {/* PANCHAYAT · SARPANCH INSIGHTS: public colour cards (district / constituency / mandal highlights) */}
+        {activeTab === "panchayat" && selectedYear === 2026 && (
+          <SarpanchInsights
+            tree={sarpanchTree}
+            byDistrict={gpDistrictSummaries.byDistrict}
+            phase={phaseFilter}
+            lang={lang}
+          />
         )}
 
         {/* PANCHAYAT · SARPANCH: District → Constituency → Mandal → Panchayat drill-down */}

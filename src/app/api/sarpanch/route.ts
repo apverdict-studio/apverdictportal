@@ -61,6 +61,15 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ updated: feed.updated, mandal, phase, villages }, { headers: CDN_HEADERS });
   }
 
+  // 3a. Every mandal's tally statewide (public Sarpanch Insights cards: mandal + constituency rankings)
+  if (searchParams.get("scope") === "mandals") {
+    const mandals: Record<string, (typeof feed.byMandal)[string][0]> = {};
+    for (const [mId, phases] of Object.entries(feed.byMandal)) {
+      if (phases[phase].total > 0) mandals[mId] = phases[phase];
+    }
+    return NextResponse.json({ updated: feed.updated, phase, mandals }, { headers: CDN_HEADERS });
+  }
+
   // 3. All mandal tallies in one district
   if (district) {
     const prefix = `${district}-`;

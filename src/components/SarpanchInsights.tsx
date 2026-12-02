@@ -1,0 +1,724 @@
+"use client";
+
+/**
+ * Public "Sarpanch Insights": statewide party pie + colourful stat tiles, then highlight cards for
+ * District-wise, Constituency-wise and Mandal-wise standings. Every card can be shared as a 1080×1080
+ * WhatsApp image (see InsightShareModal).
+ *
+ * Data: district buckets come from the home page payload; mandal buckets from `/api/sarpanch?scope=mandals`.
+ * Constituency buckets are the sum of their rural mandals (a mandal split between two constituencies
+ * counts fully in both). Only phases with village-level data produce cards (currently Phase 3).
+ */
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import {
+  Building2,
+  CheckCheck,
+  Gauge,
+  Handshake,
+  Landmark,
+  MapPinned,
+  PieChart,
+  Share2,
+  Sparkles,
+  Trophy,
+  Vote,
+} from "lucide-react";
+import { formatNumber, PARTIES } from "@/lib/parties";
+import type { PartyCode, SarpanchTreeDistrict } from "@/types/election";
+import type { GpTallyBucket } from "@/lib/unofficial/gp-feed";
+import { InsightShareModal, type InsightShareSpec } from "@/components/InsightShareModal";
+
+type Phase = 0 | 1 | 2 | 3;
+
+interface Props {
+  tree: SarpanchTreeDistrict[];
+  byDistrict: Record<string, Record<0 | 1 | 2 | 3, GpTallyBucket>>;
+  phase: Phase;
+  lang: "te" | "en";
+}
+
+interface Unit {
+  id: string;
+  nameEn: string;
+  nameTe: string;
+  subEn?: string;
+  subTe?: string;
+  href: string;
+  b: GpTallyBucket;
+}
+
+interface ShareState {
+  spec: InsightShareSpec;
+  text: string;
+  file: string;
+}
+
+const BAR_ORDER: PartyCode[] = ["TDP", "JSP", "BJP", "YSRCP", "INC", "CPM", "IND", "OTH"];
+const nda = (b: GpTallyBucket) => (b.byParty.TDP ?? 0) + (b.byParty.JSP ?? 0) + (b.byParty.BJP ?? 0);
+const share = (n: number, d: number) => (d > 0 ? n / d : 0);
+const pct = (n: number, d: number) => `${Math.round(share(n, d) * 1000) / 10}%`;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function sumBuckets(list: GpTallyBucket[]): GpTallyBucket {
+  const out: GpTallyBucket = { total: 0, declared: 0, unopposed: 0, byParty: {} };
+  for (const b of list) {
+    out.total += b.total;
+    out.declared += b.declared;
+    out.unopposed += b.unopposed;
+    for (const [p, n] of Object.entries(b.byParty) as Array<[PartyCode, number]>) {
+      out.byParty[p] = (out.byParty[p] ?? 0) + n;
+    }
+  }
+  return out;
+}
+
+function maxBy<T>(items: T[], score: (t: T) => number, tie: (t: T) => number): T | null {
+  let best: T | null = null;
+  for (const t of items) {
+    if (!best || score(t) > score(best) || (score(t) === score(best) && tie(t) > tie(best))) best = t;
+  }
+  return best;
+}
+
+/** Party that won every declared village in the unit, if any. */
+function sweptBy(b: GpTallyBucket): PartyCode | null {
+  const entries = Object.entries(b.byParty) as Array<[PartyCode, number]>;
+  return b.declared > 0 && entries.length === 1 && entries[0][1] === b.declared ? entries[0][0] : null;
+}
+
+type Tone = "nda" | "ysrcp" | "unanimous" | "progress" | "sweep";
+/** `share` is the accent used on the dark 1080×1080 share image. */
+const TONES: Record<Tone, { card: string; label: string; value: string; share: string }> = {
+  nda: {
+    card: "border-amber-300 bg-gradient-to-br from-amber-50 via-yellow-50 to-surface hover:border-amber-400 dark:border-amber-500/40 dark:from-amber-950/50 dark:via-yellow-950/20",
+    label: "text-amber-800 dark:text-amber-300",
+    value: "text-amber-600 dark:text-amber-300",
+    share: "#FACC15",
+  },
+  ysrcp: {
+    card: "border-sky-300 bg-gradient-to-br from-sky-50 via-blue-50 to-surface hover:border-sky-400 dark:border-sky-500/40 dark:from-sky-950/50 dark:via-blue-950/20",
+    label: "text-sky-800 dark:text-sky-300",
+    value: "text-blue-700 dark:text-sky-300",
+    share: "#60A5FA",
+  },
+  unanimous: {
+    card: "border-emerald-300 bg-gradient-to-br from-emerald-50 via-teal-50 to-surface hover:border-emerald-400 dark:border-emerald-500/40 dark:from-emerald-950/50 dark:via-teal-950/20",
+    label: "text-emerald-800 dark:text-emerald-300",
+    value: "text-emerald-600 dark:text-emerald-300",
+    share: "#34D399",
+  },
+  progress: {
+    card: "border-violet-300 bg-gradient-to-br from-violet-50 via-fuchsia-50 to-surface hover:border-violet-400 dark:border-violet-500/40 dark:from-violet-950/50 dark:via-fuchsia-950/20",
+    label: "text-violet-800 dark:text-violet-300",
+    value: "text-violet-600 dark:text-violet-300",
+    share: "#A78BFA",
+  },
+  sweep: {
+    card: "border-rose-300 bg-gradient-to-br from-rose-50 via-orange-50 to-surface hover:border-rose-400 dark:border-rose-500/40 dark:from-rose-950/50 dark:via-orange-950/20",
+    label: "text-rose-800 dark:text-rose-300",
+    value: "text-rose-600 dark:text-rose-300",
+    share: "#FB7185",
+  },
+};
+
+function ShareButton({ onClick, te }: { onClick: () => void; te: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2 py-1 text-[10px] font-extrabold text-white shadow-xs transition hover:bg-emerald-500"
+      aria-label={te ? "WhatsApp లో షేర్ చేయండి" : "Share on WhatsApp"}
+    >
+      <Share2 className="h-3 w-3" />
+      <span>{te ? "షేర్" : "Share"}</span>
+    </button>
+  );
+}
+
+function PartyBar({ b }: { b: GpTallyBucket }) {
+  if (b.declared <= 0) return null;
+  return (
+    <div className="mt-3 flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-surface-strong">
+      {BAR_ORDER.map((p) => {
+        const n = b.byParty[p] ?? 0;
+        return n > 0 ? (
+          <div
+            key={p}
+            style={{ width: `${(n / b.declared) * 100}%`, backgroundColor: PARTIES[p].color }}
+            title={`${PARTIES[p].shortEn}: ${formatNumber(n)}`}
+          />
+        ) : null;
+      })}
+    </div>
+  );
+}
+
+function InsightCard({
+  tone,
+  icon,
+  label,
+  unit,
+  value,
+  detail,
+  te,
+  onShare,
+}: {
+  tone: Tone;
+  icon: ReactNode;
+  label: string;
+  unit: Unit;
+  value: string;
+  detail: string;
+  te: boolean;
+  onShare: (s: ShareState) => void;
+}) {
+  const t = TONES[tone];
+  const name = te ? unit.nameTe : unit.nameEn;
+  const sub = te ? unit.subTe : unit.subEn;
+  const handleShare = () =>
+    onShare({
+      spec: { kind: "insight", accent: t.share, label, name, sub, value, detail, byParty: unit.b.byParty, declared: unit.b.declared },
+      text: te
+        ? `🗳️ సర్పంచ్ ఇన్‌సైట్ (3వ దశ): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`
+        : `🗳️ Sarpanch Insight (Phase 3): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`,
+      file: `manaelectionresults-sarpanch-${tone}-${slug(unit.nameEn)}`,
+    });
+  return (
+    <div className={`flex flex-col rounded-2xl border-2 p-4 shadow-xs transition ${t.card}`}>
+      <div className={`flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wide ${t.label}`}>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          {icon}
+          <span className="truncate">{label}</span>
+        </span>
+        <ShareButton onClick={handleShare} te={te} />
+      </div>
+      <Link href={unit.href} className="group mt-2 block">
+        <div className="truncate text-base font-black text-ink group-hover:underline">{name}</div>
+        {sub && <div className="truncate text-[11px] font-semibold text-ink-muted">{sub}</div>}
+        <div className={`font-mono-num mt-1.5 text-3xl font-black leading-none ${t.value}`}>{value}</div>
+        <div className="mt-1 text-[11px] font-semibold text-ink-muted">{detail}</div>
+      </Link>
+      <div className="mt-auto">
+        <PartyBar b={unit.b} />
+      </div>
+    </div>
+  );
+}
+
+/** Statewide party pie (donut) with hover, legend table and share. */
+function PartyDonut({ b, te, onShare }: { b: GpTallyBucket; te: boolean; onShare: () => void }) {
+  const [hover, setHover] = useState<PartyCode | null>(null);
+  const rows = BAR_ORDER.map((p) => ({ p, n: b.byParty[p] ?? 0 })).filter((r) => r.n > 0);
+  const R = 62;
+  const SW = 26;
+  const C = 2 * Math.PI * R;
+  const GAP = rows.length > 1 ? 2.5 : 0;
+  let acc = 0;
+  const arcs = rows.map((r) => {
+    const len = (r.n / Math.max(b.declared, 1)) * C;
+    const arc = { ...r, dash: Math.max(len - GAP, 0.5), offset: -acc };
+    acc += len;
+    return arc;
+  });
+  const active = rows.find((r) => r.p === hover) ?? null;
+
+  return (
+    <div className="flex flex-col rounded-2xl border-2 border-sky-200 bg-gradient-to-br from-sky-50 via-indigo-50 to-surface p-5 shadow-xs dark:border-sky-500/30 dark:from-sky-950/40 dark:via-indigo-950/20">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="inline-flex items-center gap-1.5 text-sm font-black text-ink">
+          <PieChart className="h-4 w-4 text-[#0070f2] dark:text-[#4da6ff]" />
+          {te ? "పార్టీల వారీగా సర్పంచ్ వాటా" : "Sarpanch share by party"}
+        </h3>
+        <ShareButton onClick={onShare} te={te} />
+      </div>
+      <div className="mt-3 flex flex-col items-center gap-5 sm:flex-row">
+        <div className="relative h-44 w-44 shrink-0">
+          <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90" role="img" aria-label={te ? "పార్టీల వాటా పై చార్ట్" : "Party share pie chart"}>
+            <circle cx="80" cy="80" r={R} fill="none" strokeWidth={SW} className="stroke-slate-200 dark:stroke-slate-800" />
+            {arcs.map((a) => (
+              <circle
+                key={a.p}
+                cx="80"
+                cy="80"
+                r={R}
+                fill="none"
+                stroke={PARTIES[a.p].color}
+                strokeWidth={hover === a.p ? SW + 6 : SW}
+                strokeDasharray={`${a.dash} ${C}`}
+                strokeDashoffset={a.offset}
+                opacity={hover && hover !== a.p ? 0.45 : 1}
+                className="cursor-pointer transition-all duration-200"
+                onMouseEnter={() => setHover(a.p)}
+                onMouseLeave={() => setHover(null)}
+              >
+                <title>{`${PARTIES[a.p].shortEn}: ${formatNumber(a.n)} (${pct(a.n, b.declared)})`}</title>
+              </circle>
+            ))}
+          </svg>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span className="font-mono-num text-2xl font-black text-ink">
+              {active ? pct(active.n, b.declared) : formatNumber(b.declared)}
+            </span>
+            <span className="text-[10px] font-bold text-ink-muted">
+              {active ? (te ? PARTIES[active.p].shortTe : PARTIES[active.p].shortEn) : te ? "సర్పంచ్‌లు" : "sarpanches"}
+            </span>
+          </div>
+        </div>
+        <table className="w-full text-xs">
+          <tbody>
+            {rows.map((r) => (
+              <tr
+                key={r.p}
+                className={`cursor-default border-t border-line/70 first:border-t-0 ${hover === r.p ? "bg-surface-strong" : ""}`}
+                onMouseEnter={() => setHover(r.p)}
+                onMouseLeave={() => setHover(null)}
+              >
+                <td className="py-1.5 pr-2">
+                  <span className="inline-flex items-center gap-2 font-extrabold text-ink">
+                    <span className="h-3 w-3 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: PARTIES[r.p].color }} />
+                    {te ? PARTIES[r.p].shortTe : PARTIES[r.p].shortEn}
+                  </span>
+                </td>
+                <td className="font-mono-num py-1.5 text-right font-black text-ink">{formatNumber(r.n)}</td>
+                <td className="font-mono-num w-16 py-1.5 text-right font-semibold text-ink-muted">{pct(r.n, b.declared)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function StatTile({
+  gradient,
+  icon,
+  label,
+  value,
+  detail,
+}: {
+  gradient: string;
+  icon: ReactNode;
+  label: string;
+  value: string;
+  detail: string;
+}) {
+  return (
+    <div className={`relative overflow-hidden rounded-2xl p-4 text-white shadow-sm ${gradient}`}>
+      <div className="absolute -right-4 -top-4 h-20 w-20 rounded-full bg-white/15" aria-hidden />
+      <div className="relative inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-white/90">
+        {icon}
+        {label}
+      </div>
+      <div className="font-mono-num relative mt-2 text-3xl font-black leading-none drop-shadow-sm">{value}</div>
+      <div className="relative mt-1.5 text-[11px] font-semibold text-white/90">{detail}</div>
+    </div>
+  );
+}
+
+/** Half-circle gauge tile: progress toward all notified panchayats (one gauge per view). */
+function GaugeTile({ label, declared, total, detail }: { label: string; declared: number; total: number; detail: string }) {
+  const frac = Math.min(1, share(declared, total));
+  const R = 40;
+  const L = Math.PI * R;
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-600 to-pink-600 p-4 text-white shadow-sm">
+      <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-white/90">
+        <Gauge className="h-3.5 w-3.5" />
+        {label}
+      </div>
+      <svg viewBox="0 0 100 56" className="mx-auto mt-1 block h-16 w-28" role="img" aria-label={`${pct(declared, total)}`}>
+        <path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="10" strokeLinecap="round" />
+        <path
+          d="M10 50 A40 40 0 0 1 90 50"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={`${frac * L} ${L}`}
+          className="transition-all duration-700"
+        />
+        <text x="50" y="48" textAnchor="middle" className="fill-white font-black" fontSize="17">
+          {pct(declared, total)}
+        </text>
+      </svg>
+      <div className="mt-0.5 text-center text-[11px] font-semibold text-white/90">{detail}</div>
+    </div>
+  );
+}
+
+/** Sorted 100%-stacked bars: party share of declared sarpanches in every district (category comparison). */
+function DistrictBars({ units, te }: { units: Unit[]; te: boolean }) {
+  const [hover, setHover] = useState<string | null>(null);
+  const rows = units
+    .filter((u) => u.b.declared > 0)
+    .sort((a, b) => share(nda(b.b), b.b.declared) - share(nda(a.b), a.b.declared) || b.b.declared - a.b.declared);
+  if (rows.length === 0) return null;
+  const legend: PartyCode[] = BAR_ORDER.filter((p) => rows.some((r) => (r.b.byParty[p] ?? 0) > 0));
+  return (
+    <div className="mt-6 rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50/70 via-surface to-surface p-5 shadow-xs dark:border-amber-500/30 dark:from-amber-950/30">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="inline-flex items-center gap-1.5 text-sm font-black text-ink">
+            <Landmark className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            {te ? "జిల్లాల వారీగా పార్టీ వాటా" : "Party share in every district"}
+          </h3>
+          <p className="text-[11px] font-semibold text-ink-muted">
+            {te ? "వెల్లడైన సర్పంచ్‌లలో వాటా · కూటమి వాటా ప్రకారం క్రమం" : "Share of declared sarpanches · sorted by Kutami share"}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-ink">
+          {legend.map((p) => (
+            <span key={p} className="inline-flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: PARTIES[p].color }} />
+              {te ? PARTIES[p].shortTe : PARTIES[p].shortEn}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 space-y-1">
+        {rows.map((u) => {
+          const k = nda(u.b);
+          const y = u.b.byParty.YSRCP ?? 0;
+          return (
+            <Link
+              key={u.id}
+              href={u.href}
+              className={`grid grid-cols-[6.5rem_1fr_7.5rem] items-center gap-2 rounded-lg px-1.5 py-1 text-xs transition sm:grid-cols-[9rem_1fr_9rem] ${hover === u.id ? "bg-surface-strong" : ""}`}
+              onMouseEnter={() => setHover(u.id)}
+              onMouseLeave={() => setHover(null)}
+            >
+              <span className="truncate font-extrabold text-ink">{te ? u.nameTe : u.nameEn}</span>
+              <span className="flex h-3.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface-strong">
+                {BAR_ORDER.map((p) => {
+                  const n = u.b.byParty[p] ?? 0;
+                  return n > 0 ? (
+                    <span
+                      key={p}
+                      style={{ width: `${(n / u.b.declared) * 100}%`, backgroundColor: PARTIES[p].color }}
+                      title={`${te ? u.nameTe : u.nameEn} · ${PARTIES[p].shortEn}: ${formatNumber(n)} (${pct(n, u.b.declared)})`}
+                    />
+                  ) : null;
+                })}
+              </span>
+              <span className="font-mono-num truncate text-right text-[11px] font-bold text-ink-muted">
+                <span className="text-ink">{pct(k, u.b.declared)}</span>
+                {" · "}
+                {pct(y, u.b.declared)}
+                <span className="hidden sm:inline"> · n={formatNumber(u.b.declared)}</span>
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[10px] font-semibold text-ink-muted">
+        {te ? "కుడివైపు: కూటమి % · వైసీపీ % · వెల్లడైన సంఖ్య (n)" : "Right: Kutami % · YSRCP % · declared count (n)"}
+      </p>
+    </div>
+  );
+}
+
+function Section({ icon, accent, title, subtitle, children }: { icon: ReactNode; accent: string; title: string; subtitle: string; children: ReactNode }) {
+  return (
+    <div>
+      <div className="mb-3 flex items-center gap-2.5">
+        <span className={`inline-flex h-8 w-8 items-center justify-center rounded-xl text-white shadow-xs ${accent}`}>{icon}</span>
+        <div>
+          <h3 className="text-sm font-black text-ink">{title}</h3>
+          <p className="text-[11px] font-semibold text-ink-muted">{subtitle}</p>
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
+    </div>
+  );
+}
+
+export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
+  const te = lang === "te";
+  const [mandalBuckets, setMandalBuckets] = useState<Record<string, GpTallyBucket>>({});
+  const [shareState, setShareState] = useState<ShareState | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/sarpanch?scope=mandals&phase=${phase}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!cancelled) setMandalBuckets(j?.mandals ?? {});
+      })
+      .catch(() => {
+        if (!cancelled) setMandalBuckets({});
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [phase]);
+
+  const { districts, constituencies, mandals } = useMemo(() => {
+    const districts: Unit[] = [];
+    const constituencies: Unit[] = [];
+    const mandals: Unit[] = [];
+    for (const d of tree) {
+      const db = byDistrict[d.slug]?.[phase];
+      if (db && db.total > 0) {
+        districts.push({ id: d.slug, nameEn: d.nameEn, nameTe: d.nameTe, href: `/districts/${d.slug}`, b: db });
+      }
+      for (const c of d.constituencies) {
+        const parts = [...new Set(c.mandalIds)].map((id) => mandalBuckets[id]).filter(Boolean);
+        const b = sumBuckets(parts);
+        if (b.total > 0) {
+          constituencies.push({
+            id: c.slug,
+            nameEn: c.nameEn,
+            nameTe: c.nameTe,
+            subEn: `${d.nameEn} district`,
+            subTe: `${d.nameTe} జిల్లా`,
+            href: `/constituency/${c.slug}`,
+            b,
+          });
+        }
+      }
+      for (const m of d.mandals) {
+        const b = mandalBuckets[m.id];
+        if (b && b.total > 0) {
+          mandals.push({
+            id: m.id,
+            nameEn: `${m.nameEn} mandal`,
+            nameTe: `${m.nameEn} మండలం`,
+            subEn: `${d.nameEn} district`,
+            subTe: `${d.nameTe} జిల్లా`,
+            href: `/mandal/${m.id}`,
+            b,
+          });
+        }
+      }
+    }
+    // A constituency can appear under two districts in the tree; keep its first entry.
+    const seen = new Set<string>();
+    const uniqueAcs = constituencies.filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)));
+    return { districts, constituencies: uniqueAcs, mandals };
+  }, [tree, byDistrict, mandalBuckets, phase]);
+
+  const state = useMemo(() => sumBuckets(districts.map((d) => d.b)), [districts]);
+  if (phase === 1 || phase === 2 || state.declared === 0) return null;
+
+  const ndaN = nda(state);
+  const ysrN = state.byParty.YSRCP ?? 0;
+  const ndaLed = districts.filter((d) => d.b.declared > 0 && nda(d.b) > (d.b.byParty.YSRCP ?? 0)).length;
+  const ysrLed = districts.filter((d) => d.b.declared > 0 && (d.b.byParty.YSRCP ?? 0) > nda(d.b)).length;
+
+  const shareOverview = () =>
+    setShareState({
+      spec: {
+        kind: "overview",
+        title: te ? "3వ దశ సర్పంచ్ ఫలితాలు – పార్టీల వాటా" : "Phase 3 Sarpanch results – party share",
+        byParty: state.byParty,
+        declared: state.declared,
+        total: state.total,
+        unanimous: state.unopposed,
+      },
+      text: te
+        ? `🗳️ ఏపీ 3వ దశ సర్పంచ్ ఫలితాలు: ${formatNumber(state.declared)} వెల్లడి – కూటమి ${formatNumber(ndaN)} (${pct(ndaN, state.declared)}), వైసీపీ ${formatNumber(ysrN)} (${pct(ysrN, state.declared)}).`
+        : `🗳️ AP Phase 3 Sarpanch results: ${formatNumber(state.declared)} declared – Kutami ${formatNumber(ndaN)} (${pct(ndaN, state.declared)}), YSRCP ${formatNumber(ysrN)} (${pct(ysrN, state.declared)}).`,
+      file: "manaelectionresults-sarpanch-phase3-party-share",
+    });
+
+  const standardCards = (units: Unit[], minDeclared: number, fourth: ReactNode) => {
+    const eligible = units.filter((u) => u.b.declared >= minDeclared);
+    const ndaTop = maxBy(eligible, (u) => share(nda(u.b), u.b.declared), (u) => u.b.declared);
+    const ysrTop = maxBy(eligible.filter((u) => (u.b.byParty.YSRCP ?? 0) > 0), (u) => share(u.b.byParty.YSRCP ?? 0, u.b.declared), (u) => u.b.declared);
+    const unTop = maxBy(units.filter((u) => u.b.unopposed > 0), (u) => u.b.unopposed, (u) => share(u.b.unopposed, u.b.total));
+    return (
+      <>
+        {ndaTop && (
+          <InsightCard
+            tone="nda"
+            icon={<Handshake className="h-4 w-4" />}
+            label={te ? "కూటమి కంచుకోట" : "Kutami stronghold"}
+            unit={ndaTop}
+            value={pct(nda(ndaTop.b), ndaTop.b.declared)}
+            detail={te ? `${formatNumber(nda(ndaTop.b))} / ${formatNumber(ndaTop.b.declared)} సర్పంచ్‌లు (TDP+JSP+BJP)` : `${formatNumber(nda(ndaTop.b))} of ${formatNumber(ndaTop.b.declared)} sarpanches (TDP+JSP+BJP)`}
+            te={te}
+            onShare={setShareState}
+          />
+        )}
+        {ysrTop && (
+          <InsightCard
+            tone="ysrcp"
+            icon={<Trophy className="h-4 w-4" />}
+            label={te ? "వైసీపీ బలమైన చోటు" : "YSRCP's best"}
+            unit={ysrTop}
+            value={pct(ysrTop.b.byParty.YSRCP ?? 0, ysrTop.b.declared)}
+            detail={te ? `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} / ${formatNumber(ysrTop.b.declared)} సర్పంచ్‌లు` : `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} of ${formatNumber(ysrTop.b.declared)} sarpanches`}
+            te={te}
+            onShare={setShareState}
+          />
+        )}
+        {unTop && (
+          <InsightCard
+            tone="unanimous"
+            icon={<CheckCheck className="h-4 w-4" />}
+            label={te ? "అత్యధిక ఏకగ్రీవాలు" : "Most unanimous"}
+            unit={unTop}
+            value={formatNumber(unTop.b.unopposed)}
+            detail={te ? `${formatNumber(unTop.b.total)} పంచాయతీల్లో ఏకగ్రీవం` : `unopposed of ${formatNumber(unTop.b.total)} panchayats`}
+            te={te}
+            onShare={setShareState}
+          />
+        )}
+        {fourth}
+      </>
+    );
+  };
+
+  const progressCard = (units: Unit[], minTotal: number) => {
+    const top = maxBy(units.filter((u) => u.b.total >= minTotal), (u) => share(u.b.declared, u.b.total), (u) => u.b.declared);
+    return top ? (
+      <InsightCard
+        tone="progress"
+        icon={<Gauge className="h-4 w-4" />}
+        label={te ? "ఎక్కువ ఫలితాలు వెల్లడి" : "Most results in"}
+        unit={top}
+        value={pct(top.b.declared, top.b.total)}
+        detail={te ? `${formatNumber(top.b.declared)} / ${formatNumber(top.b.total)} పంచాయతీలు వెల్లడి` : `${formatNumber(top.b.declared)} of ${formatNumber(top.b.total)} panchayats declared`}
+        te={te}
+        onShare={setShareState}
+      />
+    ) : null;
+  };
+
+  const sweeps = mandals.filter((u) => u.b.declared >= 5 && sweptBy(u.b));
+  const bigSweep = maxBy(sweeps, (u) => u.b.declared, (u) => u.b.unopposed);
+  const sweepParty = bigSweep ? sweptBy(bigSweep.b) : null;
+  const sweepCard =
+    bigSweep && sweepParty ? (
+      <InsightCard
+        tone="sweep"
+        icon={<Sparkles className="h-4 w-4" />}
+        label={te ? "క్లీన్ స్వీప్ మండలాలు" : "Clean-sweep mandals"}
+        unit={bigSweep}
+        value={formatNumber(sweeps.length)}
+        detail={
+          te
+            ? `ఒకే పార్టీ అన్నీ గెలిచిన మండలాలు (≥5). అతిపెద్దది: ${PARTIES[sweepParty].shortTe} ${formatNumber(bigSweep.b.declared)}/${formatNumber(bigSweep.b.declared)}`
+            : `mandals where one party won every declared village (≥5). Biggest: ${PARTIES[sweepParty].shortEn} ${formatNumber(bigSweep.b.declared)}/${formatNumber(bigSweep.b.declared)}`
+        }
+        te={te}
+        onShare={setShareState}
+      />
+    ) : (
+      progressCard(mandals, 5)
+    );
+
+  return (
+    <section id="sarpanch-insights" className="mt-8 scroll-mt-20 rounded-3xl border border-line/90 bg-surface p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-fuchsia-700 dark:text-fuchsia-400">
+            <Sparkles className="h-3.5 w-3.5" />
+            {te ? "సర్పంచ్ ఇన్‌సైట్స్ · 3వ దశ" : "Sarpanch Insights · Phase 3"}
+          </span>
+          <h2 className="mt-0.5 text-lg font-black text-ink">
+            {te ? "జిల్లా, నియోజకవర్గం, మండలం వారీగా ముఖ్యాంశాలు" : "Highlights by district, constituency & mandal"}
+          </h2>
+        </div>
+        <span className="rounded-full bg-surface-strong px-2.5 py-0.5 text-[11px] font-bold text-ink-muted">
+          {te ? "ప్రతి కార్డును WhatsApp లో షేర్ చేయవచ్చు" : "Every card can be shared on WhatsApp"}
+        </span>
+      </div>
+
+      {/* Statewide overview: party pie + four colour stat tiles */}
+      <div className="mt-5 grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-3">
+          <PartyDonut b={state} te={te} onShare={shareOverview} />
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:col-span-2">
+          <StatTile
+            gradient="bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500"
+            icon={<Handshake className="h-3.5 w-3.5" />}
+            label={te ? "కూటమి" : "Kutami"}
+            value={formatNumber(ndaN)}
+            detail={te ? `${pct(ndaN, state.declared)} వాటా (TDP+JSP+BJP)` : `${pct(ndaN, state.declared)} share (TDP+JSP+BJP)`}
+          />
+          <StatTile
+            gradient="bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700"
+            icon={<Trophy className="h-3.5 w-3.5" />}
+            label={te ? "వైసీపీ" : "YSRCP"}
+            value={formatNumber(ysrN)}
+            detail={te ? `${pct(ysrN, state.declared)} వాటా` : `${pct(ysrN, state.declared)} share`}
+          />
+          <StatTile
+            gradient="bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700"
+            icon={<CheckCheck className="h-3.5 w-3.5" />}
+            label={te ? "ఏకగ్రీవాలు" : "Unanimous"}
+            value={formatNumber(state.unopposed)}
+            detail={te ? `వెల్లడైన వాటిలో ${pct(state.unopposed, state.declared)}` : `${pct(state.unopposed, state.declared)} of declared`}
+          />
+          <GaugeTile
+            label={te ? "ఫలితాల వెల్లడి" : "Results declared"}
+            declared={state.declared}
+            total={state.total}
+            detail={te ? `${formatNumber(state.declared)} / ${formatNumber(state.total)} పంచాయతీలు` : `${formatNumber(state.declared)} of ${formatNumber(state.total)} panchayats`}
+          />
+        </div>
+      </div>
+      <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-muted">
+        <Vote className="h-3.5 w-3.5" />
+        {te
+          ? `జిల్లాల్లో ఆధిక్యం: కూటమి ${ndaLed} · వైసీపీ ${ysrLed}`
+          : `Districts led: Kutami ${ndaLed} · YSRCP ${ysrLed}`}
+      </p>
+
+      <DistrictBars units={districts} te={te} />
+
+      <div className="mt-6 space-y-6">
+        <Section
+          icon={<Landmark className="h-4 w-4" />}
+          accent="bg-gradient-to-br from-amber-500 to-orange-600"
+          title={te ? "జిల్లాల వారీగా" : "District-wise"}
+          subtitle={te ? "కనీసం 20 ఫలితాలు వెల్లడైన జిల్లాలు" : "Districts with at least 20 results declared"}
+        >
+          {standardCards(districts, 20, progressCard(districts, 20))}
+        </Section>
+
+        {constituencies.length > 0 && (
+          <Section
+            icon={<Building2 className="h-4 w-4" />}
+            accent="bg-gradient-to-br from-violet-500 to-fuchsia-600"
+            title={te ? "నియోజకవర్గాల వారీగా" : "Constituency-wise"}
+            subtitle={te ? "కనీసం 10 ఫలితాలు వెల్లడైన అసెంబ్లీ నియోజకవర్గాలు (గ్రామీణ మండలాలు)" : "Assembly constituencies with at least 10 results declared (rural mandals)"}
+          >
+            {standardCards(constituencies, 10, progressCard(constituencies, 10))}
+          </Section>
+        )}
+
+        {mandals.length > 0 && (
+          <Section
+            icon={<MapPinned className="h-4 w-4" />}
+            accent="bg-gradient-to-br from-teal-500 to-emerald-600"
+            title={te ? "మండలాల వారీగా" : "Mandal-wise"}
+            subtitle={te ? "కనీసం 5 ఫలితాలు వెల్లడైన మండలాలు" : "Mandals with at least 5 results declared"}
+          >
+            {standardCards(mandals, 5, sweepCard)}
+          </Section>
+        )}
+      </div>
+
+      <p className="mt-5 text-[11px] font-semibold text-ink-muted">
+        {te
+          ? "అనధికారిక, మీడియా నివేదికల ఆధారంగా పార్టీ మద్దతు లెక్కలు. సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా జరుగుతాయి; SEC ప్రకటనే తుది."
+          : "Unofficial party-backed figures from media reports. Sarpanch polls are held without party symbols; the SEC declaration is final."}
+      </p>
+
+      {shareState && (
+        <InsightShareModal
+          spec={shareState.spec}
+          te={te}
+          shareText={shareState.text}
+          fileName={shareState.file}
+          onClose={() => setShareState(null)}
+        />
+      )}
+    </section>
+  );
+}
