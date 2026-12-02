@@ -1,7 +1,7 @@
 /**
  * 2026 AP Gram Panchayat Phase 3 (polled 2026-12-02) — every notified village, with the declared winners.
  * UNOFFICIAL. Village roster: apelectionresults.com gp.json snapshot (phase 3 rows).
- * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-02 23:31 IST.
+ * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-02 23:47 IST.
  * Status: "U" unopposed, "W" won in poll, "" awaited. Winner names are Telugu where known (Telugu ETV page), else English as ETV published.
  * Regenerate by hand after each ETV update; keep in step with REPORTED_PANCHAYAT_2026 phase 3.
  */
@@ -15,7 +15,7 @@ export type Phase3VillageTuple = [
   status: "" | "U" | "W",
 ];
 
-export const PHASE3_VILLAGES_ASOF = "2026-12-02 23:31 IST";
+export const PHASE3_VILLAGES_ASOF = "2026-12-02 23:47 IST";
 
 export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["srikakulam","palasa","లొద్దభద్ర","Loddabadhra","YSRCP","కుప్పిలి వైకుంఠరావు","W"],
@@ -222,7 +222,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["srikakulam","polaki","సంతలక్ష్మీపురం","Santhalaximipuram","TDP","సురపు ఇందిరా","W"],
   ["srikakulam","polaki","సుసరాం","Susaram","YSRCP","జ్యోతి దుంపల","U"],
   ["srikakulam","polaki","తలసముద్రం","Talasamudhram","TDP","భైరి చిట్టెమ్మ","W"],
-  ["srikakulam","polaki","ఉరజాం","Urjam","","",""],
+  ["srikakulam","polaki","ఉరజాం","Urjam","TDP","ఉరజాన సహదేవుడు","W"],
   ["srikakulam","polaki","వనితమండలం","Vanithamandalam","TDP","ఎన్ని రమేష్","W"],
   ["srikakulam","santhabommali","ఆకాశలక్కవరం","Akakslakkavaram","TDP","కప్ప ప్రభావతి","U"],
   ["srikakulam","santhabommali","అరికివలస","Arikavalasa","TDP","గున్న భారతమ్మ","W"],
@@ -470,7 +470,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["vizianagaram","denkada","బంటుపల్లి","Bantupalli","TDP","బొండా రవికిరణ్","U"],
   ["vizianagaram","denkada","బొడ్డవలస","Boddavalasa","TDP","కోన రామకృష్ణారావు","W"],
   ["vizianagaram","denkada","చింతలవలస","Chintalavalasa","TDP","పిన్నింటి రమేష్ నాయుడు","W"],
-  ["vizianagaram","denkada","చొల్లంగిపేట","Chollangipeta","","",""],
+  ["vizianagaram","denkada","చొల్లంగిపేట","Chollangipeta","OTH","తోత్తడి సంతోషి కుమారి","W"],
   ["vizianagaram","denkada","డెంకాడ","Denkada","TDP","చలుమూరి శ్రీనివాసరావు","W"],
   ["vizianagaram","denkada","డి.కొల్లాం","D.Kollam","YSRCP","కొండపు భవాని","W"],
   ["vizianagaram","denkada","డి.తాళ్లవలస","D.Tallavalasa","TDP","అట్టాడ గీత","U"],
@@ -1200,7 +1200,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["east-godavari","korukonda","గరగలంపాలెం","Garagalampalem","YSRCP","కోలా వీరబాబు","W"],
   ["east-godavari","korukonda","జగన్నాథపురం","Jagannadha Puram","YSRCP","దిడ్డి స్వాతి","W"],
   ["east-godavari","korukonda","జంబూపట్నం","Jambupatnam","TDP","కేతా అన్నపూర్ణ","W"],
-  ["east-godavari","korukonda","కనుపూరు","Kanupuru","","",""],
+  ["east-godavari","korukonda","కనుపూరు","Kanupuru","TDP","అన్నం పరమేశ్వరి","W"],
   ["east-godavari","korukonda","కాపవరం","Kapavaram","YSRCP","ఇ.వెంకాయమ్మ","W"],
   ["east-godavari","korukonda","కోరుకొండ","Korukonda","JSP","బద్దిరెడ్డి దొర","W"],
   ["east-godavari","korukonda","కోటి","Koti","TDP","అడపా సత్య గంగాదేవి","W"],
@@ -2562,7 +2562,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["prakasam","naguluppala-padu","ఎన్‌.జి.పాడు","N.G.Padu","TDP","గూడూరి ఝాన్సీ రాణి","W"],
   ["prakasam","naguluppala-padu","ఓబన్నపాలెం","Obannapalem","TDP","పోలినేని అంజమ్మ","W"],
   ["prakasam","naguluppala-padu","ఓమ్మెవరం","Ommevaram","TDP","పిన్నక శైలజ","W"],
-  ["prakasam","naguluppala-padu","పోతవరం","Pothavaram","","",""],
+  ["prakasam","naguluppala-padu","పోతవరం","Pothavaram","OTH","పి.వెంకటమల్లేశ్వరరావు","W"],
   ["prakasam","naguluppala-padu","రాపర్ల","Raparla","YSRCP","కట్టెడ సిపోరా","W"],
   ["prakasam","naguluppala-padu","తిమ్మసముద్రం","Timmasamudram","TDP","కరణం విజయలక్ష్మి","W"],
   ["prakasam","naguluppala-padu","ఉప్పుగుండూరు","Uppugunduru","","",""],
@@ -3723,18 +3723,18 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["sri-sathya-sai","amarapuram","తమ్మెడహళ్లి","Thammedahalli","TDP","శిద్దేశ్వర","W"],
   ["sri-sathya-sai","amarapuram","వి.అగ్రహారం","V Agraharam","TDP","నీలమ్మ","W"],
   ["sri-sathya-sai","amarapuram","వలస","Valasa","TDP","ఆర్. దివాకర్ రెడ్డి","W"],
-  ["sri-sathya-sai","chilamathur","చాగలేరు","Chagaleru","","",""],
+  ["sri-sathya-sai","chilamathur","చాగలేరు","Chagaleru","TDP","అశోక్","W"],
   ["sri-sathya-sai","chilamathur","చిలమతూరు","Chilamathur","","",""],
-  ["sri-sathya-sai","chilamathur","దేమకేతేపల్లి","Demakethepalli","","",""],
+  ["sri-sathya-sai","chilamathur","దేమకేతేపల్లి","Demakethepalli","TDP","రాజేష్","W"],
   ["sri-sathya-sai","chilamathur","దిగువపల్లి తండా","Diguvapalli Thanda","TDP","చంద్ర నాయక్","W"],
-  ["sri-sathya-sai","chilamathur","కోడికొండ","Kodi Konda","","",""],
-  ["sri-sathya-sai","chilamathur","కోడూరు","Kodur","","",""],
-  ["sri-sathya-sai","chilamathur","మొరసలపల్లి","Morasalapalli","","",""],
-  ["sri-sathya-sai","chilamathur","పలగలపల్లి","Palagala Palli","","",""],
-  ["sri-sathya-sai","chilamathur","శెట్టిపల్లి","Settipalli","","",""],
+  ["sri-sathya-sai","chilamathur","కోడికొండ","Kodi Konda","TDP","శాంతమ్మ","W"],
+  ["sri-sathya-sai","chilamathur","కోడూరు","Kodur","YSRCP","శోభ","W"],
+  ["sri-sathya-sai","chilamathur","మొరసలపల్లి","Morasalapalli","YSRCP","సుధాకర్ రెడ్డి","W"],
+  ["sri-sathya-sai","chilamathur","పలగలపల్లి","Palagala Palli","YSRCP","నరసమ్మ","W"],
+  ["sri-sathya-sai","chilamathur","శెట్టిపల్లి","Settipalli","TDP","శైలజా","W"],
   ["sri-sathya-sai","chilamathur","సోమఘట్ట","Somaghatta","TDP","మహేష్‌రెడ్డి","W"],
-  ["sri-sathya-sai","chilamathur","టేకులొడు","Tekulodu","","",""],
-  ["sri-sathya-sai","chilamathur","వీరపురం","Veera Puram","","",""],
+  ["sri-sathya-sai","chilamathur","టేకులొడు","Tekulodu","YSRCP","శ్రీనివాసు","W"],
+  ["sri-sathya-sai","chilamathur","వీరపురం","Veera Puram","TDP","రెడ్డివారి కల్పన","W"],
   ["sri-sathya-sai","gorantla","బుడిలి","Budili","TDP","అంజనమ్మ","W"],
   ["sri-sathya-sai","gorantla","గడ్డంతండా","Gaddam Thanda","OTH","మీనాక్షిబాయ్","W"],
   ["sri-sathya-sai","gorantla","గంగంపల్లి","Gangampalli","","",""],
