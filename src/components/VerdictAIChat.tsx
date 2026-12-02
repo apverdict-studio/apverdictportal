@@ -99,7 +99,7 @@ function renderMarkdownLite(text: string) {
         blocks.push(
           <div
             key={`tbl-${i}`}
-            className="my-2 overflow-x-auto rounded-xl border border-line bg-surface"
+            className="my-2 max-w-full overflow-x-auto rounded-xl border border-line bg-surface"
           >
             <table className="w-full text-left text-[11px]">
               <thead className="bg-surface-muted font-extrabold text-slate-700 dark:text-slate-200">
@@ -176,27 +176,32 @@ function GenerativeElectionCards({
     const races = result.races as ToolRaceItem[];
     if (races.length === 0) return null;
     return (
-      <div className="mt-2.5 grid gap-2">
+      <div className="mt-2.5 grid min-w-0 w-full gap-2">
         {races.map((r) => {
           const party = r.leader ? PARTIES[r.leader.party] : PARTIES.OTH;
+          const rawTitle = isTe ? r.titleTe : r.titleEn;
+          const titleWithYear =
+            r.year && !rawTitle.includes(String(r.year))
+              ? `${rawTitle} (${r.year})`
+              : rawTitle;
           return (
             <Link
               key={r.slug}
               href={`/result/${r.slug}`}
               onClick={onNavigate}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 transition hover:border-[#0070f2]/50 hover:shadow-sm"
+              className="group flex min-w-0 w-full items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-line bg-surface p-2.5 transition hover:border-[#0070f2]/50 hover:shadow-sm sm:p-3"
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-1.5">
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: party.color }}
                   />
                   <span className="truncate text-xs font-extrabold text-ink group-hover:text-accent-text">
-                    {isTe ? r.titleTe : r.titleEn} ({r.year})
+                    {titleWithYear}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+                <p className="mt-0.5 line-clamp-2 break-words text-[11px] leading-snug text-ink-muted">
                   {r.leader
                     ? `${isTe ? r.leader.nameTe : r.leader.nameEn} · ${isTe ? party.shortTe : party.shortEn} · ${formatNumber(r.leader.votes)} (${r.leader.voteShare}%)`
                     : isTe
@@ -204,14 +209,14 @@ function GenerativeElectionCards({
                       : r.subtitleEn}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2 text-right">
+              <div className="flex shrink-0 items-center gap-1.5 text-right">
                 <div>
-                  <div className="font-mono-num text-xs font-black text-emerald-600 dark:text-emerald-400">
+                  <div className="font-mono-num whitespace-nowrap text-xs font-black text-emerald-600 dark:text-emerald-400">
                     +{formatNumber(r.margin)}
                   </div>
                   {r.turnout > 0 && <div className="text-[10px] text-slate-400">{r.turnout}%</div>}
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#0070f2] dark:text-[#4da6ff]" />
               </div>
             </Link>
           );
@@ -363,7 +368,7 @@ export function VerdictAIChat({
       {/* Message Stream */}
       <div
         ref={scrollRef}
-        className="flex-1 space-y-4 overflow-y-auto px-4 py-4"
+        className="flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-4"
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center py-6 text-center">
@@ -397,21 +402,21 @@ export function VerdictAIChat({
           messages.map((m) => (
             <div
               key={m.id}
-              className={`flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              className={`flex min-w-0 w-full gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}
             >
               {m.role !== "user" && (
-                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-amber-400 dark:bg-amber-500/20">
+                <div className="mt-0.5 hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-amber-400 sm:flex dark:bg-amber-500/20">
                   <Bot className="h-4 w-4" />
                 </div>
               )}
               <div
-                className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                className={`min-w-0 overflow-hidden rounded-2xl px-3 py-2.5 text-xs leading-relaxed sm:px-3.5 ${
                   m.role === "user"
-                    ? "bg-accent font-semibold text-accent-fg"
-                    : "border border-line/80 bg-surface-muted text-slate-700 dark:text-slate-200"
+                    ? "max-w-[85%] bg-accent font-semibold text-accent-fg"
+                    : "flex-1 border border-line/80 bg-surface-muted text-slate-700 dark:text-slate-200 sm:max-w-[88%]"
                 }`}
               >
-                <div className="space-y-1">{renderMarkdownLite(m.content)}</div>
+                <div className="space-y-1 break-words">{renderMarkdownLite(m.content)}</div>
 
                 {/* Generative UI Tool Invocations */}
                 {m.toolInvocations?.map((inv) => {
