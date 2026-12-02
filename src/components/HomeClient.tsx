@@ -1760,13 +1760,13 @@ export function HomeClient({
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      <th className="pb-2.5">{isTe ? "పార్టీ" : "Party"}</th>
-                      <th className="pb-2.5 text-right">{isTe ? "గెలుపు" : "Won"}</th>
-                      <th className="pb-2.5 text-right">{isTe ? "ఆధిక్యం" : "Lead"}</th>
-                      <th className="pb-2.5 text-right">{isTe ? "మొత్తం" : "Total"}</th>
-                      <th className="pb-2.5 text-right">{isTe ? "ఓటు %" : "Vote %"}</th>
+                      <th className="pb-2.5 pr-2">{isTe ? "పార్టీ" : "Party"}</th>
+                      <th className="hidden whitespace-nowrap px-2 pb-2.5 text-right sm:table-cell">{isTe ? "గెలుపు" : "Won"}</th>
+                      <th className="hidden whitespace-nowrap px-2 pb-2.5 text-right sm:table-cell">{isTe ? "ఆధిక్యం" : "Lead"}</th>
+                      <th className="whitespace-nowrap px-2.5 pb-2.5 text-right">{isTe ? "మొత్తం" : "Total"}</th>
+                      <th className="whitespace-nowrap pl-2.5 pb-2.5 text-right">{isTe ? "ఓటు %" : "Vote %"}</th>
                       {showSwing && (
-                        <th className="pb-2.5 text-right">{isTe ? "మార్పు" : "Swing"}</th>
+                        <th className="whitespace-nowrap pl-2.5 pb-2.5 text-right">{isTe ? "మార్పు" : "Swing"}</th>
                       )}
                     </tr>
                   </thead>
@@ -1795,12 +1795,12 @@ export function HomeClient({
                       );
                       return (
                         <tr key={row.key}>
-                          <td className="py-3 pr-3">
-                            <div className="flex items-center gap-2.5">
+                          <td className="py-3 pr-2 sm:pr-3">
+                            <div className="flex items-center gap-2 sm:gap-2.5">
                               <PartyFlag party={row.party} size="md" />
                               {!combineAlliance && <PartySymbol party={row.party} size="md" />}
-                              <div>
-                                <div className="text-xs font-black text-ink">
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-black text-ink">
                                   {isTe ? row.shortTe : row.shortEn}
                                 </div>
                                 <div className="hidden text-[11px] font-medium text-ink-muted sm:block">
@@ -1808,7 +1808,7 @@ export function HomeClient({
                                 </div>
                               </div>
                             </div>
-                            <div className="mt-2 h-2 w-36 overflow-hidden rounded-full bg-surface-strong sm:w-48">
+                            <div className="mt-2 h-2 w-24 overflow-hidden rounded-full bg-surface-strong sm:w-44">
                               <div
                                 className="h-full rounded-full"
                                 style={{
@@ -1818,20 +1818,25 @@ export function HomeClient({
                               />
                             </div>
                           </td>
-                          <td className="font-mono-num py-3 text-right font-semibold text-slate-700 dark:text-slate-300">
+                          <td className="font-mono-num hidden whitespace-nowrap px-2 py-3 text-right font-semibold text-slate-700 dark:text-slate-300 sm:table-cell">
                             {formatNumber(row.won)}
                           </td>
-                          <td className="font-mono-num py-3 text-right font-semibold text-accent-text">
+                          <td className="font-mono-num hidden whitespace-nowrap px-2 py-3 text-right font-semibold text-accent-text sm:table-cell">
                             {row.leading > 0 ? `+${formatNumber(row.leading)}` : "—"}
                           </td>
-                          <td className="font-mono-num py-3 text-right text-base font-black text-ink">
+                          <td className="font-mono-num whitespace-nowrap px-2.5 py-3 text-right text-sm font-black text-ink sm:text-base">
                             {formatNumber(total)}
+                            {row.leading > 0 && (
+                              <div className="text-[10px] font-bold text-accent-text sm:hidden">
+                                +{formatNumber(row.leading)}
+                              </div>
+                            )}
                           </td>
-                          <td className="font-mono-num py-3 text-right font-semibold text-ink-muted">
+                          <td className="font-mono-num whitespace-nowrap pl-2.5 py-3 text-right text-xs font-semibold text-ink-muted sm:text-sm">
                             {row.voteShare > 0 ? `${row.voteShare}%` : "—"}
                           </td>
                           {showSwing && (
-                          <td className="font-mono-num py-3 text-right text-xs font-bold">
+                          <td className="font-mono-num whitespace-nowrap pl-2.5 py-3 text-right text-xs font-bold">
                             <span
                               className={
                                 row.swing >= 0

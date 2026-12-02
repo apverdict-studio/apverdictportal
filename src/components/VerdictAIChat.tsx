@@ -314,34 +314,35 @@ export function VerdictAIChat({
       }`}
     >
       {/* SAP Joule-inspired Gradient Header */}
-      <div className="flex items-center justify-between bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] px-4 py-3.5 text-white shadow-sm">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-xs">
+      <div className="flex shrink-0 items-center justify-between gap-2 bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] px-4 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] text-white shadow-sm">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-xs">
             <Sparkles className="h-4 w-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-sm font-extrabold text-white">
+              <h2 className="truncate text-sm font-extrabold text-white">
                 {isTe ? "తీర్పు AI విశ్లేషకుడు" : "Verdict AI Analyst"}
               </h2>
-              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white">
                 {isTe ? "లైవ్ AI" : "Live AI"}
               </span>
             </div>
-            <p className="text-[11px] text-purple-100/90">
+            <p className="truncate text-[11px] text-purple-100/90">
               {isTe
                 ? "మీ గ్రామం, జిల్లాల శాతం & 2019–2024 పోలికలు అడగండి"
-                : "Ask village results, district %, or 2019 vs 2024 swings in Telugu or English"}
+                : "Ask village results, district %, or 2019 vs 2024 swings"}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {messages.length > 0 && (
             <button
               type="button"
               onClick={() => setMessages([])}
-              className="rounded-lg p-1.5 text-purple-100 hover:bg-white/15 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-purple-100 hover:bg-white/15 hover:text-white"
               title="Reset chat"
+              aria-label="Reset chat"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -350,7 +351,7 @@ export function VerdictAIChat({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-purple-100 hover:bg-white/15 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25"
               aria-label="Close AI drawer"
             >
               <X className="h-5 w-5" />
@@ -463,12 +464,12 @@ export function VerdictAIChat({
         )}
       </div>
 
-      {/* Input Form */}
+      {/* Input Form (16px font prevents iOS auto-zoom; shrink-0 keeps Send button inside viewport) */}
       <form
         onSubmit={handleSubmit}
-        className="border-t border-line p-3"
+        className="shrink-0 border-t border-line px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
-        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-muted px-3 py-1.5 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20">
+        <div className="flex w-full items-center gap-2 rounded-xl border border-line bg-surface-muted px-3 py-1.5 focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/20">
           <input
             value={input}
             onChange={handleInputChange}
@@ -477,12 +478,12 @@ export function VerdictAIChat({
                 ? "మీ ఊరు, మండలం లేదా నియోజకవర్గం అడగండి..."
                 : "Ask about a village, Sarpanch, Mayor, or MLA seat..."
             }
-            className="flex-1 bg-transparent py-1.5 text-sm text-ink outline-none placeholder:text-slate-400"
+            className="min-w-0 flex-1 bg-transparent py-1.5 text-base text-ink outline-none placeholder:text-slate-400"
           />
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-fg transition hover:bg-accent-hover disabled:opacity-40"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-fg transition hover:bg-accent-hover disabled:opacity-40"
             aria-label="Send prompt"
           >
             <Send className="h-4 w-4" />
@@ -498,9 +499,9 @@ export function VerdictAIDrawer() {
   if (!aiOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-xs">
-      <div className="flex-1" onClick={closeAI} />
-      <aside className="h-full w-full max-w-md border-l border-line shadow-2xl">
+    <div className="fixed inset-0 z-50 flex h-[100dvh] w-full justify-end overflow-hidden bg-slate-950/60 backdrop-blur-xs">
+      <div className="hidden flex-1 sm:block" onClick={closeAI} />
+      <aside className="h-[100dvh] w-full max-w-full border-l border-line shadow-2xl sm:max-w-md">
         <VerdictAIChat mode="drawer" onClose={closeAI} />
       </aside>
     </div>

@@ -894,10 +894,16 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                      <th className="pb-2.5">{isTe ? "పార్టీ" : "Party"}</th>
-                      <th className="pb-2.5 text-right">{isTe ? "స్థానాలు" : "Seats"}</th>
-                      <th className="pb-2.5 text-right">{isTe ? "వాటా %" : "Share %"}</th>
-                      {showSwing && <th className="pb-2.5 text-right">{isTe ? "మార్పు" : "Swing"}</th>}
+                      <th className="pb-2.5 pr-2">{isTe ? "పార్టీ" : "Party"}</th>
+                      <th className="whitespace-nowrap px-2.5 pb-2.5 text-right">{isTe ? "స్థానాలు" : "Seats"}</th>
+                      <th className={`whitespace-nowrap pb-2.5 text-right ${showSwing ? "px-2.5" : "pl-2.5 pr-0"}`}>
+                        {isTe ? "వాటా %" : "Share %"}
+                      </th>
+                      {showSwing && (
+                        <th className="whitespace-nowrap pl-2.5 pr-0 pb-2.5 text-right">
+                          {isTe ? "మార్పు" : "Swing"}
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -905,12 +911,12 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
                       const barPct = Math.min(100, (row.won / Math.max(activeTally.totalSeats, 1)) * 100);
                       return (
                         <tr key={row.key}>
-                          <td className="py-3 pr-3">
-                            <div className="flex items-center gap-2.5">
+                          <td className="py-3 pr-2 sm:pr-3">
+                            <div className="flex items-center gap-2 sm:gap-2.5">
                               <PartyFlag party={row.party} size="md" />
                               <PartySymbol party={row.party} size="sm" />
-                              <div>
-                                <div className="text-xs font-black text-ink">
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-black text-ink">
                                   {isTe ? row.shortTe : row.shortEn}
                                 </div>
                                 <div className="hidden text-[11px] font-medium text-ink-muted sm:block">
@@ -918,21 +924,25 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
                                 </div>
                               </div>
                             </div>
-                            <div className="mt-2 h-2 w-36 overflow-hidden rounded-full bg-surface-muted sm:w-48">
+                            <div className="mt-2 h-2 w-24 overflow-hidden rounded-full bg-surface-muted sm:w-48">
                               <div
                                 className="h-full rounded-full"
                                 style={{ width: `${Math.max(4, barPct)}%`, backgroundColor: row.color }}
                               />
                             </div>
                           </td>
-                          <td className="font-mono-num py-3 text-right text-base font-black text-ink">
+                          <td className="font-mono-num whitespace-nowrap px-2.5 py-3 text-right text-sm font-black text-ink sm:text-base">
                             {formatNumber(row.won)}
                           </td>
-                          <td className="font-mono-num py-3 text-right font-semibold text-ink-muted">
+                          <td
+                            className={`font-mono-num whitespace-nowrap py-3 text-right text-xs font-semibold text-ink-muted sm:text-sm ${
+                              showSwing ? "px-2.5" : "pl-2.5 pr-0"
+                            }`}
+                          >
                             {row.voteShare}%
                           </td>
                           {showSwing && (
-                            <td className="font-mono-num py-3 text-right text-xs font-bold">
+                            <td className="font-mono-num whitespace-nowrap pl-2.5 pr-0 py-3 text-right text-xs font-bold">
                               <span
                                 className={
                                   row.swing >= 0
