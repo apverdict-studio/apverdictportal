@@ -1,45 +1,13 @@
 /**
- * Live reader for UNOFFICIAL 2026 AP Gram Panchayat (Sarpanch) results from
- * https://apelectionresults.com/live/gp.json (public static file; robots.txt allows `User-agent: * Allow: /`).
- * Upstream compiles party-backed Sarpanch winners from ETV Bharat news reports.
+ * Village-level 2026 AP Gram Panchayat (Sarpanch) results.
  *
- * Kept strictly in server memory (3 min TTL while counting, 30 min otherwise) and served on-demand via `/api/sarpanch`
- * so the home page stays tiny (< 50 KB) even across all 13,208 Gram Panchayats.
+ * No live source is connected (the apelectionresults.com/live/gp.json fetch was dropped on 2026-12-02 for lack
+ * of coverage). `getGpFeed()` now serves Phase 3 only, from the hand-maintained static roster in
+ * src/data/panchayat-phase3-villages.ts (ETV Bharat winners). Phases 1–2 have no village rows.
  */
 import type { PartyCode } from "@/types/election";
 import { mandalIdFromFeedKey } from "@/lib/unofficial/sources";
-import { activeLiveWindow } from "@/lib/live-schedule";
-import { PHASE3_UNANIMOUS_PATCH } from "@/data/panchayat-phase3-patch";
-
-const normTeKey = (s: string) => s.replace(/[\u200B-\u200D\uFEFF\s.\-()]/g, "").trim();
-
-const GP_URL = "https://apelectionresults.com/live/gp.json";
-const UA = "ManaElectionResults/1.0 (+https://manaelectionresults.com; civic election results portal)";
-const FETCH_TIMEOUT_MS = 12_000;
-const IDLE_CACHE_TTL_MS = 30 * 60 * 1000; // 30 min between counting windows (upstream doesn't change then)
-const LIVE_CACHE_TTL_MS = 45 * 1000; // 45 s during active counting windows (e.g. Dec 2 Phase 3)
-
-/** Raw tuple in gp.json: [district, mandal, villageTe, phase, bloc, winnerTe, margin, status, ts, extra, party, villageEn] */
-type RawGpTuple = [
-  string,
-  string,
-  string,
-  number,
-  string,
-  string,
-  number,
-  string,
-  number,
-  string,
-  string,
-  string,
-];
-
-interface RawGpFeed {
-  updated?: string;
-  feed?: Record<string, string>;
-  gp?: RawGpTuple[];
-}
+import { PHASE3_VILLAGES, PHASE3_VILLAGES_ASOF } from "@/data/panchayat-phase3-villages";
 
 export interface GpVillageRow {
   id: string;
@@ -86,8 +54,6 @@ const DISTRICT_MAP: Record<string, string> = {
   anakapalli: "anakapalli",
   "alluri-sitharama-raju": "alluri-sitharama-raju",
   kakinada: "kakinada",
-  "dr-b-r-ambedkar-konaseema": "konaseema",
-  konaseema: "konaseema",
   "east-godavari": "east-godavari",
   "west-godavari": "west-godavari",
   eluru: "eluru",
@@ -98,34 +64,16 @@ const DISTRICT_MAP: Record<string, string> = {
   bapatla: "bapatla",
   prakasam: "prakasam",
   nellore: "nellore",
-  "spsr-nellore": "nellore",
   kurnool: "kurnool",
   nandyal: "nandyal",
   anantapur: "ananthapuramu",
-  ananthapuramu: "ananthapuramu",
   "sri-sathya-sai": "sri-sathya-sai",
   kadapa: "ysr-kadapa",
-  "ysr-kadapa": "ysr-kadapa",
   annamayya: "annamayya",
-  tirupati: "tirupati",
   chittoor: "chittoor",
-  // 2025 districts grouped under parent district on our 26-district map:
+  // 2025 district grouped under its parent district on our 26-district map:
   markapuram: "prakasam",
-  polavaram: "alluri-sitharama-raju",
 };
-
-function mapGpParty(raw: string): PartyCode | null {
-  const s = (raw ?? "").trim().toUpperCase();
-  if (!s) return null;
-  if (s === "TDP") return "TDP";
-  if (s === "YSRCP") return "YSRCP";
-  if (s === "JSP" || s === "JANASENA") return "JSP";
-  if (s === "BJP") return "BJP";
-  if (s === "INC") return "INC";
-  if (s === "CPM" || s === "CPI (M)" || s === "CPI(M)") return "CPM";
-  // Merge Independent & all other non-major / rebel candidates into a single Others bucket
-  return "OTH";
-}
 
 function emptyBucket(): GpTallyBucket {
   return { total: 0, declared: 0, unopposed: 0, byParty: {} };
@@ -140,138 +88,56 @@ function addToBucket(b: GpTallyBucket, row: GpVillageRow) {
   if (row.status !== "awaited") {
     b.declared += 1;
     if (row.status === "unopposed") b.unopposed += 1;
-    if (row.party) {
-      b.byParty[row.party] = (b.byParty[row.party] ?? 0) + 1;
-    }
+    if (row.party) b.byParty[row.party] = (b.byParty[row.party] ?? 0) + 1;
   }
 }
 
 let cached: GpFeedCache | null = null;
-let inflight: Promise<GpFeedCache | null> | null = null;
 
-async function fetchAndParseGp(): Promise<GpFeedCache | null> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const liveNow = Boolean(activeLiveWindow());
-    const url = liveNow ? `${GP_URL}?t=${Math.floor(Date.now() / 60_000)}` : GP_URL;
-    const res = await fetch(url, {
-      headers: { "User-Agent": UA },
-      signal: ctrl.signal,
-      ...(liveNow ? { cache: "no-store" as const } : { next: { revalidate: 1800 } }),
-    });
-    if (!res.ok) return null;
-    const raw = (await res.json()) as RawGpFeed;
-    if (!Array.isArray(raw?.gp) || raw.gp.length < 1000) return null;
+/** Phase 3 only, built from the static ETV-sourced roster in panchayat-phase3-villages.ts (Phases 1–2: none). */
+function buildFeed(): GpFeedCache {
+  const rows: GpVillageRow[] = [];
+  const byDistrict: GpFeedCache["byDistrict"] = {};
+  const byMandal: GpFeedCache["byMandal"] = {};
+  const rowsByMandal = new Map<string, GpVillageRow[]>();
+  const statewide = emptyPhases();
 
-    const rows: GpVillageRow[] = [];
-    const byDistrict: Record<string, Record<0 | 1 | 2 | 3, GpTallyBucket>> = {};
-    const byMandal: Record<string, Record<0 | 1 | 2 | 3, GpTallyBucket>> = {};
-    const rowsByMandal = new Map<string, GpVillageRow[]>();
-    const statewide = emptyPhases();
-
-    for (let i = 0; i < raw.gp.length; i++) {
-      const tuple: RawGpTuple = raw.gp[i];
-      if (!Array.isArray(tuple) || tuple.length < 12) continue;
-      const [rawDist, rawMandal, villageTe, rawPhase, , winnerTe, rawMargin, rawStatus, , , rawParty, villageEn] = tuple;
-      const districtSlug = DISTRICT_MAP[String(rawDist).toLowerCase()] ?? null;
-      if (!districtSlug || !rawMandal) continue;
-      const mandalId = mandalIdFromFeedKey(`${rawDist}/${rawMandal}`) ?? `${districtSlug}-${rawMandal}`;
-      const phase: 1 | 2 | 3 = rawPhase === 1 ? 1 : rawPhase === 2 ? 2 : 3;
-      let status: GpVillageRow["status"] =
-        rawStatus === "won"
-          ? "won"
-          : rawStatus === "unopposed"
-            ? "unopposed"
-            : rawStatus === "reported"
-              ? "reported"
-              : "awaited";
-      let party = status === "awaited" ? null : mapGpParty(rawParty);
-      let finalWinnerTe = String(winnerTe || "");
-      let finalRawParty = String(rawParty || "");
-
-      if (phase === 3 && status === "awaited") {
-        const patch =
-          PHASE3_UNANIMOUS_PATCH[
-            `${districtSlug}|${String(rawMandal)}|${normTeKey(String(villageTe || ""))}`
-          ];
-        if (patch) {
-          status = "unopposed";
-          party = patch[0];
-          finalWinnerTe = patch[1];
-          finalRawParty = patch[0];
-        }
-      }
-
-      const row: GpVillageRow = {
-        id: `${mandalId}-${i}`,
-        districtSlug,
-        mandalId,
-        mandalSlug: String(rawMandal),
-        villageTe: String(villageTe || villageEn || ""),
-        villageEn: String(villageEn || villageTe || ""),
-        phase,
-        winnerTe: finalWinnerTe,
-        party,
-        rawParty: finalRawParty,
-        status,
-        margin: typeof rawMargin === "number" && rawMargin > 0 ? rawMargin : 0,
-      };
-
-      rows.push(row);
-      const list = rowsByMandal.get(mandalId);
-      if (list) list.push(row);
-      else rowsByMandal.set(mandalId, [row]);
-
-      if (!byDistrict[districtSlug]) byDistrict[districtSlug] = emptyPhases();
-      if (!byMandal[mandalId]) byMandal[mandalId] = emptyPhases();
-
-      addToBucket(statewide[0], row);
-      addToBucket(statewide[phase], row);
-      addToBucket(byDistrict[districtSlug][0], row);
-      addToBucket(byDistrict[districtSlug][phase], row);
-      addToBucket(byMandal[mandalId][0], row);
-      addToBucket(byMandal[mandalId][phase], row);
-    }
-
-    const patchTs = "2026-12-02T10:00:00.000Z";
-    const updated =
-      raw.updated && Date.parse(raw.updated) > Date.parse(patchTs)
-        ? raw.updated
-        : patchTs;
-
-    return {
-      updated,
-      fetchedAt: Date.now(),
-      rows,
-      byDistrict,
-      byMandal,
-      rowsByMandal,
-      statewide,
+  PHASE3_VILLAGES.forEach(([rawDist, rawMandal, villageTe, villageEn, party, winner, st], i) => {
+    const districtSlug = DISTRICT_MAP[rawDist];
+    if (!districtSlug) return;
+    const mandalId = mandalIdFromFeedKey(`${rawDist}/${rawMandal}`) ?? `${districtSlug}-${rawMandal}`;
+    const status: GpVillageRow["status"] = st === "U" ? "unopposed" : st === "W" ? "won" : "awaited";
+    const row: GpVillageRow = {
+      id: `${mandalId}-${i}`,
+      districtSlug,
+      mandalId,
+      mandalSlug: rawMandal,
+      villageTe: villageTe || villageEn,
+      villageEn: villageEn || villageTe,
+      phase: 3,
+      winnerTe: winner,
+      party: status === "awaited" ? null : (party as PartyCode) || null,
+      rawParty: party,
+      status,
+      margin: 0,
     };
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+    rows.push(row);
+    const list = rowsByMandal.get(mandalId);
+    if (list) list.push(row);
+    else rowsByMandal.set(mandalId, [row]);
+    byDistrict[districtSlug] ??= emptyPhases();
+    byMandal[mandalId] ??= emptyPhases();
+    for (const b of [statewide[0], statewide[3], byDistrict[districtSlug][0], byDistrict[districtSlug][3], byMandal[mandalId][0], byMandal[mandalId][3]]) {
+      addToBucket(b, row);
+    }
+  });
+
+  return { updated: PHASE3_VILLAGES_ASOF, fetchedAt: Date.now(), rows, byDistrict, byMandal, rowsByMandal, statewide };
 }
 
 export async function getGpFeed(): Promise<GpFeedCache | null> {
-  const ttl = activeLiveWindow() ? LIVE_CACHE_TTL_MS : IDLE_CACHE_TTL_MS;
-  if (cached && Date.now() - cached.fetchedAt < ttl) {
-    return cached;
-  }
-  if (!inflight) {
-    inflight = fetchAndParseGp()
-      .then((fresh) => {
-        if (fresh) cached = fresh;
-        return cached;
-      })
-      .finally(() => {
-        inflight = null;
-      });
-  }
-  return inflight;
+  cached ??= buildFeed();
+  return cached;
 }
 
 /** Compact per-district summary safe to serialize into the HomePage initial SSR payload (~4 KB). */

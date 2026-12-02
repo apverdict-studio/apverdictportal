@@ -3,8 +3,8 @@
 /**
  * Panchayat · Sarpanch drill-down: District → Constituency → Mandal → Gram Panchayat (village).
  *
- * Uses live media-reported party-backed GP data via `/api/sarpanch` (cached at the edge across all 13,208 GPs,
- * compiled upstream from ETV Bharat via apelectionresults.com) plus any official Counting Room uploads.
+ * Uses village-level GP data via `/api/sarpanch` (empty while no village feed is connected; see
+ * src/lib/unofficial/gp-feed.ts) plus any official Counting Room uploads.
  */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";

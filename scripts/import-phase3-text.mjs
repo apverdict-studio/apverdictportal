@@ -1,8 +1,8 @@
 /**
  * Reusable Phase 3 Sarpanch importer:
- * Reads a pasted Telugu results text file (or transcript) and updates:
- *   1. src/data/panchayat-phase3-patch.ts  (unambiguous village-level Sarpanch winners)
- *   2. src/data/panchayat-2026.reported.ts (exact statewide Phase 3 party totals if present)
+ * Reads a pasted Telugu results text file (or transcript) and updates
+ * src/data/panchayat-2026.reported.ts with the statewide Phase 3 party totals, if the paste has them.
+ * Village rows are parsed and counted only (no village feed is connected to map them to mandals).
  *
  * Usage:
  *   node scripts/import-phase3-text.mjs path/to/paste.txt
@@ -11,7 +11,6 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const PATCH_FILE = path.join(ROOT, "src", "data", "panchayat-phase3-patch.ts");
 const REPORTED_FILE = path.join(ROOT, "src", "data", "panchayat-2026.reported.ts");
 
 const DIST_MAP = {
@@ -28,18 +27,6 @@ const DIST_MAP = {
   "చిత్తూరు": "chittoor",
 };
 
-const GP_DIST = {
-  srikakulam: "srikakulam", "parvathipuram-manyam": "parvathipuram-manyam", vizianagaram: "vizianagaram",
-  visakhapatnam: "visakhapatnam", anakapalli: "anakapalli", "alluri-sitharama-raju": "alluri-sitharama-raju",
-  kakinada: "kakinada", "dr-b-r-ambedkar-konaseema": "konaseema", konaseema: "konaseema",
-  "east-godavari": "east-godavari", "west-godavari": "west-godavari", eluru: "eluru", krishna: "krishna",
-  ntr: "ntr", guntur: "guntur", palnadu: "palnadu", bapatla: "bapatla", prakasam: "prakasam",
-  nellore: "nellore", "spsr-nellore": "nellore", kurnool: "kurnool", nandyal: "nandyal",
-  anantapur: "ananthapuramu", ananthapuramu: "ananthapuramu", "sri-sathya-sai": "sri-sathya-sai",
-  kadapa: "ysr-kadapa", "ysr-kadapa": "ysr-kadapa", annamayya: "annamayya", tirupati: "tirupati",
-  chittoor: "chittoor", markapuram: "prakasam", polavaram: "alluri-sitharama-raju",
-};
-
 function mapParty(line) {
   const s = line.trim();
   if (/రెబల్|REBEL/i.test(s)) return "OTH";
@@ -51,8 +38,6 @@ function mapParty(line) {
   if (/సీపీఎం|CPM/i.test(s)) return "CPM";
   return "OTH";
 }
-
-const normTe = (s) => String(s || "").replace(/[\u200B-\u200D\uFEFF\s.\-()]/g, "").trim();
 
 function parseText(txt) {
   const entries = [];
@@ -129,54 +114,8 @@ if (!inputPath) {
 const txt = fs.readFileSync(inputPath, "utf8");
 const { entries, statewide } = parseText(txt);
 
-// Load existing patch
-const existingSrc = fs.readFileSync(PATCH_FILE, "utf8");
-const mExisting = existingSrc.match(/=\s*(\{[\s\S]*\});/);
-const patchMap = mExisting ? JSON.parse(mExisting[1]) : {};
-const beforeKeys = Object.keys(patchMap).length;
-
-// Fetch gp.json to match unambiguously
-const gp = await fetch(`https://apelectionresults.com/live/gp.json?t=${Date.now()}`).then((r) => r.json());
-const byDistVil = new Map();
-let origDeclared = 0;
-for (const r of gp.gp) {
-  if (r[3] !== 3) continue;
-  const dist = GP_DIST[String(r[0]).toLowerCase()];
-  if (!dist) continue;
-  const status = String(r[7] || "");
-  if (status !== "awaited" && status !== "") origDeclared++;
-  const k = `${dist}|${normTe(r[2])}`;
-  if (!byDistVil.has(k)) byDistVil.set(k, []);
-  byDistVil.get(k).push({ dist, mandalSlug: String(r[1]), villageTe: String(r[2]), status });
-}
-
-let added = 0;
-for (const e of entries) {
-  const k = `${e.districtSlug}|${normTe(e.villageTe)}`;
-  const candidates = byDistVil.get(k);
-  if (!candidates || candidates.length !== 1) continue;
-  const c = candidates[0];
-  if (c.status !== "awaited" && c.status !== "") continue;
-  const exactKey = `${c.dist}|${c.mandalSlug}|${normTe(c.villageTe)}`;
-  if (!patchMap[exactKey]) {
-    patchMap[exactKey] = [e.party, e.winnerTe];
-    added++;
-  }
-}
-
-fs.writeFileSync(
-  PATCH_FILE,
-  `/**
- * Verified Phase 3 (Dec 2, 2026) Sarpanch winners keyed by exact "districtSlug|mandalSlug|normVillageTe"
- * so identically named villages in different mandals never collide.
- * Applied ONLY when upstream gp.json status is still "awaited".
- */
-import type { PartyCode } from "@/types/election";
-
-export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = ${JSON.stringify(patchMap, null, 2)};
-`,
-  "utf8"
-);
+// Village-level matching used apelectionresults.com/live/gp.json to find each village's mandal; that feed was
+// dropped (no coverage), so village entries are parsed and counted but NOT written to panchayat-phase3-patch.ts.
 
 // Update statewide Phase 3 tally in panchayat-2026.reported.ts if parsed & higher
 let updatedStatewide = false;
@@ -197,10 +136,7 @@ console.log(
   JSON.stringify(
     {
       parsedVillages: entries.length,
-      beforePatchKeys: beforeKeys,
-      newlyAddedVillages: added,
-      totalPatchKeys: Object.keys(patchMap).length,
-      totalMappedPhase3Villages: origDeclared + Object.keys(patchMap).length,
+      villagesWritten: 0,
       statewideParsed: statewide,
       updatedStatewide,
     },

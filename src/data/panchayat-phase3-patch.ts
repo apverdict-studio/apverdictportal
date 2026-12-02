@@ -1,11 +1,15 @@
 /**
  * Verified Phase 3 (Dec 2, 2026) Sarpanch winners keyed by exact "districtSlug|mandalSlug|normVillageTe"
  * so identically named villages in different mandals never collide.
- * Applied ONLY when upstream gp.json status is still "awaited".
+ * NOT CURRENTLY DISPLAYED: these were overlaid on the apelectionresults.com gp.json feed, which was dropped
+ * (2026-12-02). Kept as data for whichever village source replaces it.
+ * Optional 3rd element is the status to apply; omitted = "unopposed".
+ * Entries with "won" were added from the ETV Bharat Phase 3 results list (latest list: 1,082 villages, as of 2026-12-02);
+ * those winner names are in English as ETV published them.
  */
 import type { PartyCode } from "@/types/election";
 
-export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
+export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string, ("won" | "unopposed")?]> = {
   "palnadu|macherla|లచ్చమ్మబావి": [
     "TDP",
     "రమావత్ దేవ్లా నాయక్"
@@ -151,7 +155,7 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "గొల్లవిల్లి దివాకర్"
   ],
   "chittoor|vedurukuppam|యనమమలమంద": [
-    "TDP",
+    "OTH",
     "హరీష్"
   ],
   "chittoor|vedurukuppam|పెరుమాళ్లపల్లె": [
@@ -1035,7 +1039,7 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "చెన్ను లక్ష్మి"
   ],
   "krishna|bantumilli|కంచడం": [
-    "TDP",
+    "OTH",
     "నక్క పార్వతి"
   ],
   "ysr-kadapa|kondapuram|ముచుమర్రి": [
@@ -1653,5 +1657,580 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "nandyal|dhone-alias-dronachalam|ఆవులదొడ్డి": [
     "YSRCP",
     "బండికారి లక్మీతులసి"
+  ],
+  "srikakulam|gara|నిజాంబాద్": [
+    "TDP",
+    "SURALA VARAHAL NAIDU",
+    "won"
+  ],
+  "srikakulam|gara|శాలిహుండం": [
+    "TDP",
+    "SHIRLA RAMU",
+    "won"
+  ],
+  "srikakulam|narasannapeta|చెన్నాపురం": [
+    "OTH",
+    "Ravada krishnarao",
+    "won"
+  ],
+  "parvathipuram-manyam|salur|కొడమ": [
+    "YSRCP",
+    "chodipalli bure",
+    "won"
+  ],
+  "parvathipuram-manyam|salur|సరికి": [
+    "TDP",
+    "dippala ramakrishna",
+    "won"
+  ],
+  "vizianagaram|denkada|గొలగాం": [
+    "TDP",
+    "Burle Saraswati",
+    "won"
+  ],
+  "vizianagaram|nellimarla|గొర్లపేట": [
+    "YSRCP",
+    "Nadupuru Parishinaidu",
+    "won"
+  ],
+  "vizianagaram|pusapatirega|వెల్దూరు": [
+    "TDP",
+    "DARAPU RAMAGUNNA",
+    "won"
+  ],
+  "visakhapatnam|padmanabham|విలాసకన్నపాలెం": [
+    "JSP",
+    "Nalli Sanyasappadu",
+    "won"
+  ],
+  "anakapalli|golugonda|రావణపల్లి": [
+    "TDP",
+    "Kolli ramanamm",
+    "won"
+  ],
+  "anakapalli|k-kotapadu|పైడంపేట": [
+    "YSRCP",
+    "Rongali Aruna",
+    "won"
+  ],
+  "anakapalli|narsipatnam|కెలక్ష్మీపురం": [
+    "TDP",
+    "geddam achaiyamma",
+    "won"
+  ],
+  "alluri-sitharama-raju|paderu|దోకులూరు": [
+    "YSRCP",
+    "Gemmeli eswaramma",
+    "won"
+  ],
+  "alluri-sitharama-raju|paderu|గొందిలి": [
+    "YSRCP",
+    "Gemmeli eswaramma",
+    "won"
+  ],
+  "east-godavari|nidadavole|కలవచర్ల": [
+    "TDP",
+    "Bathinda chandrasekhar",
+    "won"
+  ],
+  "west-godavari|akividu|చినమిల్లిపాడు": [
+    "TDP",
+    "gurudasu balaji",
+    "won"
+  ],
+  "west-godavari|akividu|గుమ్ములూరు": [
+    "TDP",
+    "Challapalli Achumma",
+    "won"
+  ],
+  "west-godavari|akividu|రాజులపేట": [
+    "TDP",
+    "ramadevi kaali",
+    "won"
+  ],
+  "west-godavari|kalla|జక్కరం": [
+    "YSRCP",
+    "Ashok Kumar Mosala",
+    "won"
+  ],
+  "eluru|agiripalli|సీతారాంపురం": [
+    "TDP",
+    "Akireddy Kumari",
+    "won"
+  ],
+  "krishna|x-machilipatnamrural|గార్లదిబ్బ": [
+    "TDP",
+    "Boddu jhansilakshmi",
+    "won"
+  ],
+  "krishna|pedana|చోడవరం": [
+    "JSP",
+    "MUKKU VENKATA RAMANA",
+    "won"
+  ],
+  "ntr|tiruvuru|ఎర్రమాడు": [
+    "JSP",
+    "Gopisetti tulasi praasd",
+    "won"
+  ],
+  "palnadu|piduguralla|చెన్నాయపాలెం": [
+    "TDP",
+    "Jangiti Sivayya",
+    "won"
+  ],
+  "bapatla|repalle|పోతుమెరక": [
+    "TDP",
+    "Repalle Ramanjaneyulu",
+    "won"
+  ],
+  "prakasam|chimakurthi|బూసరపల్లి": [
+    "TDP",
+    "Mandalapu Kesavulu",
+    "won"
+  ],
+  "prakasam|naguluppala-padu|కొత్తకోట": [
+    "YSRCP",
+    "Ksukurthi Rani",
+    "won"
+  ],
+  "prakasam|peda-araveedu|రేగుమానిపల్లి": [
+    "TDP",
+    "Duddala ravanamma",
+    "won"
+  ],
+  "prakasam|podili|ఈగలపాడు": [
+    "TDP",
+    "Bandi prabhudaasu",
+    "won"
+  ],
+  "prakasam|podili|మల్లవరం": [
+    "TDP",
+    "Yarramreddy tirupathamma",
+    "won"
+  ],
+  "prakasam|tripuranthakam|గొల్లపల్లి": [
+    "TDP",
+    "Yenibera Ademma",
+    "won"
+  ],
+  "prakasam|tripuranthakam|విశ్వనాథపురం": [
+    "TDP",
+    "Katika Yedukondalu",
+    "won"
+  ],
+  "nellore|sydapuram|గోకులబృందావనం": [
+    "YSRCP",
+    "Avula rajamma",
+    "won"
+  ],
+  "kurnool|c-belagal|బ్రాహ్మణదొడ్డి": [
+    "YSRCP",
+    "Boya padmavati",
+    "won"
+  ],
+  "kurnool|c-belagal|మారందొడ్డి": [
+    "YSRCP",
+    "Dharanipogu yashoda",
+    "won"
+  ],
+  "kurnool|veldurthi|మడారపురం": [
+    "TDP",
+    "Peddanna",
+    "won"
+  ],
+  "nandyal|dhone-alias-dronachalam|మల్యాల": [
+    "YSRCP",
+    "Pedda Maddilety",
+    "won"
+  ],
+  "nandyal|kothapalle|నందికుంట": [
+    "TDP",
+    "shaik shalma",
+    "won"
+  ],
+  "nandyal|nandikotkur|కొల్లాబావపురం": [
+    "TDP",
+    "Baleshwarudu",
+    "won"
+  ],
+  "nandyal|pamulapadu|లింగాల": [
+    "TDP",
+    "Uma Devi",
+    "won"
+  ],
+  "ananthapuramu|beluguppa|నరసాపురం": [
+    "TDP",
+    "Unuguru anantha",
+    "won"
+  ],
+  "ananthapuramu|yadiki|కమలపాడు": [
+    "TDP",
+    "Padamala Harikrishna",
+    "won"
+  ],
+  "ananthapuramu|yadiki|తుట్రాళ్లపల్లి": [
+    "TDP",
+    "K. Jouthi",
+    "won"
+  ],
+  "annamayya|b-kothakota|బండారువారిపల్లె": [
+    "TDP",
+    "m.devamma",
+    "won"
+  ],
+  "annamayya|peddathippasamudram|దేవప్పకోట": [
+    "YSRCP",
+    "Bettakonda aanjineyulu",
+    "won"
+  ],
+  "annamayya|peddathippasamudram|మడుమూరు": [
+    "TDP",
+    "V.raveendra",
+    "won"
+  ],
+  "annamayya|ramasamudram|ఎలకపల్లె": [
+    "YSRCP",
+    "Saki Banda Saraswati",
+    "won"
+  ],
+  "annamayya|ramasamudram|ఎలవనెల్లూరు": [
+    "TDP",
+    "Sujatha",
+    "won"
+  ],
+  "annamayya|ramasamudram|కమ్మవారిపల్లె": [
+    "TDP",
+    "Eswaramma",
+    "won"
+  ],
+  "annamayya|ramasamudram|కురిజాల": [
+    "YSRCP",
+    "Sarojamma",
+    "won"
+  ],
+  "annamayya|ramasamudram|మినికి": [
+    "YSRCP",
+    "Nagaraja",
+    "won"
+  ],
+  "annamayya|ramasamudram|నారిగానిపల్లె": [
+    "TDP",
+    "T nagaraja",
+    "won"
+  ],
+  "sri-sathya-sai|agali|ఇరిగేపల్లి": [
+    "YSRCP",
+    "Kariyamma",
+    "won"
+  ],
+  "sri-sathya-sai|agali|కొమరేపల్లి": [
+    "TDP",
+    "Chikkapayya",
+    "won"
+  ],
+  "sri-sathya-sai|chilamathur|దిగువపల్లితండా": [
+    "TDP",
+    "Chandra naik",
+    "won"
+  ],
+  "sri-sathya-sai|gorantla|వెంకటరమణపల్లి": [
+    "TDP",
+    "Sireesha",
+    "won"
+  ],
+  "ysr-kadapa|duvvur|చింతకుంట": [
+    "TDP",
+    "KOTHAPAKKIRUVANDLA MABU SHARIF",
+    "won"
+  ],
+  "ysr-kadapa|duvvur|నీలాపురం": [
+    "YSRCP",
+    "MUDUMALA LAKSHMI DEVI",
+    "won"
+  ],
+  "ysr-kadapa|duvvur|నెలటూరు": [
+    "YSRCP",
+    "D MANIKUMARI",
+    "won"
+  ],
+  "ysr-kadapa|jammalamadugu|సున్నపురాళ్లపల్లి": [
+    "BJP",
+    "PANDITI RAJAMANI",
+    "won"
+  ],
+  "ysr-kadapa|khajipet|ఏటూరు": [
+    "TDP",
+    "Eturu prabhudas",
+    "won"
+  ],
+  "ysr-kadapa|kondapuram|కోడూరు": [
+    "TDP",
+    "CHINTA KANAKAMMA",
+    "won"
+  ],
+  "ysr-kadapa|kondapuram|ఏటూరు": [
+    "TDP",
+    "BUNGA PEDDA VENKATAIAH",
+    "won"
+  ],
+  "ysr-kadapa|muddanur|చింతకుంట": [
+    "BJP",
+    "Segari kalpana",
+    "won"
+  ],
+  "ysr-kadapa|mydukur|విశ్వనాథపురం": [
+    "TDP",
+    "GUTTI VARALAKSHMI",
+    "won"
+  ],
+  "ysr-kadapa|rajupalem|కొర్రపాడు": [
+    "TDP",
+    "Jelli Sravani",
+    "won"
+  ],
+  "ysr-kadapa|yerraguntla|ఇల్లూరు": [
+    "BJP",
+    "Mopuri venkata sumathi",
+    "won"
+  ],
+  "ysr-kadapa|yerraguntla|కోడూరు": [
+    "TDP",
+    "Kanchigaalla sandya",
+    "won"
+  ],
+  "ysr-kadapa|yerraguntla|సున్నపురాళ్లపల్లి": [
+    "TDP",
+    "Buchupalli sudhakarreddy",
+    "won"
+  ],
+  "chittoor|chittoor|గువ్వకల్లు": [
+    "TDP",
+    "Sasika",
+    "won"
+  ],
+  "chittoor|gangadhara-nellore|గంగాధరనెల్లూరు": [
+    "TDP",
+    "Rooth",
+    "won"
+  ],
+  "chittoor|penumuru|చిన్నంరెడ్డికండ్రిగ": [
+    "YSRCP",
+    "Babu",
+    "won"
+  ],
+  "chittoor|penumuru|చింతపెంట": [
+    "YSRCP",
+    "Subramanyam",
+    "won"
+  ],
+  "chittoor|penumuru|గుత్తవాండ్లవూరు": [
+    "TDP",
+    "Munirathnsm naidu",
+    "won"
+  ],
+  "chittoor|penumuru|తిరివిరెడ్డిపల్లె": [
+    "TDP",
+    "I.Tulasiram",
+    "won"
+  ],
+  "chittoor|penumuru|ఉగ్రనంపల్లి": [
+    "YSRCP",
+    "Indravati",
+    "won"
+  ],
+  "chittoor|srirangarajapuram|ఎగువకమ్మకండ్రిగ": [
+    "TDP",
+    "venkatesh",
+    "won"
+  ],
+  "chittoor|srirangarajapuram|శెట్టివణతం": [
+    "YSRCP",
+    "Soni",
+    "won"
+  ],
+  "chittoor|vedurukuppam|ఇనాంకొత్తూరు": [
+    "OTH",
+    "Savitramma",
+    "won"
+  ],
+  "srikakulam|nandigam|ప్రతాపవిశ్వనాధపురం": [
+    "TDP",
+    "HANUMANTU NEELAVENI",
+    "won"
+  ],
+  "parvathipuram-manyam|salur|జిల్లేడువలస": [
+    "TDP",
+    "gemmala sankararao",
+    "won"
+  ],
+  "parvathipuram-manyam|salur|మావుడి": [
+    "TDP",
+    "CHODIPALLI PRASAD RAO",
+    "won"
+  ],
+  "vizianagaram|garividi|గదబవలస": [
+    "OTH",
+    "Yallanti mahalakshmi",
+    "won"
+  ],
+  "vizianagaram|nellimarla|చంద్రంపేట": [
+    "YSRCP",
+    "Karothu Venkataramana",
+    "won"
+  ],
+  "vizianagaram|nellimarla|కొండవెలగాడ": [
+    "TDP",
+    "Moida Sathyanarayana",
+    "won"
+  ],
+  "vizianagaram|pusapatirega|ఎల్పిపాలెం": [
+    "TDP",
+    "PESALA TATARAO",
+    "won"
+  ],
+  "vizianagaram|pusapatirega|నడిపల్లి": [
+    "TDP",
+    "LANKALAPALLI SRINIVASARAO",
+    "won"
+  ],
+  "vizianagaram|vizianagaram|గొల్లలపేట": [
+    "TDP",
+    "Eagala Satyarao",
+    "won"
+  ],
+  "visakhapatnam|bheemunipatnam|మజ్జివలస": [
+    "TDP",
+    "NEELAPU SURYANARAYANA",
+    "won"
+  ],
+  "anakapalli|anakapalli|పాపయ్యపాలెం": [
+    "YSRCP",
+    "Molli appala narasamma",
+    "won"
+  ],
+  "anakapalli|anakapalli|పిఎస్పాలెం": [
+    "JSP",
+    "Kurru venkata apparao",
+    "won"
+  ],
+  "anakapalli|golugonda|అమ్మపేట": [
+    "YSRCP",
+    "Chava manga",
+    "won"
+  ],
+  "anakapalli|golugonda|కొత్తమల్లెంపేట": [
+    "TDP",
+    "Sinagampalli styvathi",
+    "won"
+  ],
+  "anakapalli|k-kotapadu|మేడిచర్ల": [
+    "TDP",
+    "Pudi Srinivasarao",
+    "won"
+  ],
+  "alluri-sitharama-raju|paderu|మోదపల్లి": [
+    "OTH",
+    "Paliki lakku",
+    "won"
+  ],
+  "kakinada|routhulapudi|మల్లంపేట": [
+    "TDP",
+    "Reddi chinnayyanaidu",
+    "won"
+  ],
+  "west-godavari|bhimavaram|శ్రీరాంపురం": [
+    "YSRCP",
+    "Kalidindi srinivasa paneendraraju",
+    "won"
+  ],
+  "ntr|tiruvuru|చౌటపల్లి": [
+    "YSRCP",
+    "Konduru vinod babu",
+    "won"
+  ],
+  "ntr|tiruvuru|కోకిలంపాడు": [
+    "TDP",
+    "Kumpati radha",
+    "won"
+  ],
+  "guntur|phirangipuram|హౌస్గణేశ్": [
+    "YSRCP",
+    "VELPULA GOPIRAJU",
+    "won"
+  ],
+  "bapatla|karlapalem|పాతనందాయపాలెం": [
+    "OTH",
+    "Kavuri prasad reddy",
+    "won"
+  ],
+  "bapatla|nagaram|కొలగానివారిపాలెం": [
+    "TDP",
+    "Bheema Srilakshmi",
+    "won"
+  ],
+  "bapatla|nizampatnam|గురునాథ్నగర్": [
+    "TDP",
+    "Naligala kantharao",
+    "won"
+  ],
+  "kurnool|c-belagal|పాలకుదొడ్డి": [
+    "YSRCP",
+    "Konagandla yesanna",
+    "won"
+  ],
+  "kurnool|krishnagiri|కృష్ణగిరి": [
+    "TDP",
+    "P.DAMODAR NAYUDU",
+    "won"
+  ],
+  "kurnool|krishnagiri|పోతుగల్": [
+    "TDP",
+    "rajasekhar goud",
+    "won"
+  ],
+  "nandyal|dhone-alias-dronachalam|కమగానికుంటల": [
+    "YSRCP",
+    "Raja thimmayya",
+    "won"
+  ],
+  "nandyal|jupadu-bungalow|పిలింగాపురం": [
+    "TDP",
+    "Seshamma",
+    "won"
+  ],
+  "nandyal|midthur|రోళ్లపాడు": [
+    "TDP",
+    "Mahalakshmi",
+    "won"
+  ],
+  "nandyal|midthur|తలగనూరు": [
+    "TDP",
+    "Sirisha",
+    "won"
+  ],
+  "ananthapuramu|uravakonda|ఇంద్రావతి": [
+    "TDP",
+    "Boya sudakar",
+    "won"
+  ],
+  "ananthapuramu|uravakonda|రాయంపల్లి": [
+    "TDP",
+    "H. vasantha",
+    "won"
+  ],
+  "ananthapuramu|uravakonda|వెలిగొండ": [
+    "TDP",
+    "Y. Lingmma",
+    "won"
+  ],
+  "chittoor|penumuru|నంజరపల్లె": [
+    "TDP",
+    "Lokesh",
+    "won"
+  ],
+  "chittoor|vedurukuppam|గంటావారిపల్లె": [
+    "YSRCP",
+    "Jayamma",
+    "won"
   ]
 };
