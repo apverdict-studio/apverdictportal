@@ -474,22 +474,45 @@ export function HomeClient({
       ? deriveTallyFromSummaries(base, scopeWardSummaries, { useTemplateTotal: activeTab !== "municipal" })
       : deriveTally(base, scopeRaces, "unofficial");
 
-    // For 2026 Panchayat, prefer live 13,208-GP district summaries when available and at least as fresh
-    // as any manual Counting Room (reported_tallies) update for the active phase.
+    // For 2026 Panchayat, merge live 13,208-GP district summaries per phase with any fresher
+    // manual Counting Room (reported_tallies) entry so Phase 3 updates show on both Phase 3 & All Phases.
     if (activeTab === "panchayat" && selectedYear === 2026 && Object.keys(gpDistrictSummaries.byDistrict).length > 0) {
+      const phasesToSum: Array<1 | 2 | 3> = phaseFilter === 0 ? [1, 2, 3] : [phaseFilter];
       let total = 0;
       let declared = 0;
       const partyTotals: Partial<Record<PartyCode, number>> = {};
-      for (const dPhases of Object.values(gpDistrictSummaries.byDistrict)) {
-        const b = dPhases[phaseFilter];
-        if (!b) continue;
-        total += b.total;
-        declared += b.declared;
-        for (const [p, n] of Object.entries(b.byParty) as Array<[PartyCode, number]>) {
-          partyTotals[p] = (partyTotals[p] ?? 0) + n;
+
+      for (const ph of phasesToSum) {
+        let phTotal = 0;
+        let phDeclared = 0;
+        const phParty: Partial<Record<PartyCode, number>> = {};
+        for (const dPhases of Object.values(gpDistrictSummaries.byDistrict)) {
+          const b = dPhases[ph];
+          if (!b) continue;
+          phTotal += b.total;
+          phDeclared += b.declared;
+          for (const [p, n] of Object.entries(b.byParty) as Array<[PartyCode, number]>) {
+            phParty[p] = (phParty[p] ?? 0) + n;
+          }
+        }
+        const manual = wardSummaries.find((w) => w.level === "gp" && w.gpPhase === ph && w.won);
+        const manualDeclared = manual ? manual.wards : 0;
+        if (manual && manual.won && manualDeclared > phDeclared) {
+          total += phTotal || manualDeclared;
+          declared += manualDeclared;
+          for (const [p, n] of Object.entries(manual.won) as Array<[PartyCode, number]>) {
+            if (n > 0) partyTotals[p] = (partyTotals[p] ?? 0) + n;
+          }
+        } else {
+          total += phTotal;
+          declared += phDeclared;
+          for (const [p, n] of Object.entries(phParty) as Array<[PartyCode, number]>) {
+            partyTotals[p] = (partyTotals[p] ?? 0) + n;
+          }
         }
       }
-      if (declared > 0 && declared >= (unofficial.declaredSeats ?? 0)) {
+
+      if (declared > 0) {
         const standings = (Object.entries(partyTotals) as Array<[PartyCode, number]>)
           .filter(([, n]) => n > 0)
           .sort((a, b) => b[1] - a[1])
@@ -514,7 +537,7 @@ export function HomeClient({
     }
 
     return (unofficial.recordedCount ?? 0) > 0 ? unofficial : official;
-  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces, scopeWardSummaries, gpDistrictSummaries]);
+  }, [activeTab, selectedYear, phaseFilter, municipalSubTab, parishadSubTab, tallies, tallyBook, scopeRaces, scopeWardSummaries, gpDistrictSummaries, wardSummaries]);
 
   // Per-district party lead for map / region chart / district grid — with an explicit basis label.
   const { districtLeads, leadBasis } = useMemo((): {
@@ -617,8 +640,15 @@ export function HomeClient({
         }
       }
     }
+    for (const ph of [1, 2, 3] as const) {
+      const manual = wardSummaries.find((w) => w.level === "gp" && w.gpPhase === ph && w.won);
+      if (manual && manual.won && manual.wards > totals[ph].declared) {
+        totals[ph].declared = manual.wards;
+        totals[ph].byParty = { ...manual.won };
+      }
+    }
     return { gpPhaseTotals: totals, gpUnopposedForPhase: unop };
-  }, [gpDistrictSummaries, phaseFilter]);
+  }, [gpDistrictSummaries, phaseFilter, wardSummaries]);
 
   // The 26-district sarpanch grid is only useful when some district actually has results.
   const hasDistrictPanchayatData = useMemo(
