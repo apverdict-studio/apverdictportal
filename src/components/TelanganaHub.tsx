@@ -433,7 +433,7 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
                       ? "మీ గ్రామం, మండలం, జిల్లా, GHMC వార్డు లేదా నియోజకవర్గం టైప్ చేయండి (ఉదా: కొడంగల్, గజ్వేల్)..."
                       : "Search Telangana village, mandal, GHMC ward, or constituency (e.g. Kodangal, Gajwel, Siddipet)..."
                   }
-                  className="w-full bg-transparent py-1 text-sm font-medium text-ink outline-none placeholder:text-ink-muted/70 sm:text-base"
+                  className="w-full bg-transparent py-1 text-base font-medium text-ink outline-none placeholder:text-ink-muted/70"
                   aria-label="Search Telangana village or constituency"
                 />
                 {heroQuery && (
@@ -449,10 +449,11 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
                 <button
                   type="button"
                   onClick={() => openAI(heroQuery.trim() || (isTe ? "తెలంగాణ 2025 పంచాయతీ మరియు 2026 మున్సిపల్ ఫలితాల సారాంశం" : "Summarize Telangana 2025 Panchayat & 2026 Municipal results"))}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] px-3.5 py-2 text-xs font-extrabold text-white shadow-sm shadow-[#5D36FF]/30 transition hover:brightness-110"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] px-3 py-2 text-xs font-extrabold text-white shadow-sm shadow-[#5D36FF]/30 transition hover:brightness-110 sm:px-3.5"
+                  aria-label={isTe ? "AI అడగండి" : "Ask AI"}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>{isTe ? "AI అడగండి" : "Ask AI"}</span>
+                  <span className="hidden sm:inline">{isTe ? "AI అడగండి" : "Ask AI"}</span>
                 </button>
               </div>
 

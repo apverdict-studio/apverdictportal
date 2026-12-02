@@ -1364,18 +1364,18 @@ export function HomeClient({
                     setPhaseFilter(ph.id);
                     setMandalFilter("all");
                   }}
-                  className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
+                  className={`flex flex-col justify-between rounded-2xl border p-3 text-left transition sm:p-3.5 ${
                     active
                       ? "border-[#0070f2] bg-gradient-to-br from-[#0070f2] to-[#4b5ef2] text-white shadow-md shadow-[#0070f2]/20 dark:border-[#4da6ff] dark:from-[#0070f2] dark:to-[#6b3ff0]"
                       : "border-line bg-surface text-ink hover:border-[#0070f2]/50"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
+                  <div className="flex flex-wrap items-start justify-between gap-1.5">
                     <span className="text-xs font-black sm:text-sm">
                       {isTe ? ph.titleTe : ph.titleEn}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         active
                           ? "bg-white/20 text-white"
                           : notPolledYet
@@ -1387,9 +1387,9 @@ export function HomeClient({
                     </span>
                   </div>
                   <div
-                    className={`mt-1 text-[11px] font-semibold ${
+                    className={`mt-1.5 text-[11px] font-semibold ${
                       active
-                        ? "text-slate-300 dark:text-slate-800"
+                        ? "text-white/85"
                         : "text-ink-muted"
                     }`}
                   >

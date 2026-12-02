@@ -385,7 +385,7 @@ export function TelanganaSarpanchExplorer({
               ? "గ్రామం / పంచాయతీ / విజేత పేరు టైప్ చేయండి (12,727 గ్రామాలు)…"
               : "Search any Telangana village, panchayat or winner (12,727 GPs)…"
           }
-          className="w-full rounded-xl border border-line-strong bg-surface py-2.5 pl-9 pr-9 text-sm font-semibold text-ink outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20"
+          className="w-full rounded-xl border border-line-strong bg-surface py-2.5 pl-9 pr-9 text-base font-semibold text-ink outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20 sm:text-sm"
         />
         {villageQuery && (
           <button

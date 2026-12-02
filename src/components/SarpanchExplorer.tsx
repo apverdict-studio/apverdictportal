@@ -372,7 +372,7 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
           value={villageQuery}
           onChange={(e) => setVillageQuery(e.target.value)}
           placeholder={te ? "గ్రామం / పంచాయతీ / విజేత పేరు టైప్ చేయండి (13,208 గ్రామాలు)…" : "Search any village, panchayat or winner (13,208 GPs)…"}
-          className="w-full rounded-xl border border-line-strong bg-surface py-2.5 pl-9 pr-9 text-sm font-semibold text-ink outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20"
+          className="w-full rounded-xl border border-line-strong bg-surface py-2.5 pl-9 pr-9 text-base font-semibold text-ink outline-none focus:border-[#0070f2] focus:ring-2 focus:ring-[#0070f2]/20 sm:text-sm"
         />
         {villageQuery && (
           <button type="button" onClick={() => setVillageQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">

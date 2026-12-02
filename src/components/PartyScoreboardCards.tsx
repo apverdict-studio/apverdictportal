@@ -50,7 +50,7 @@ export function PartyScoreboardCards({
   const denom = Math.max(declaredSeats || totalSeats, 1);
 
   return (
-    <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="mb-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
       {topRows.map((row, idx) => {
         const total = row.won + row.leading;
         const sharePct = Math.round((total / denom) * 1000) / 10;
@@ -66,21 +66,21 @@ export function PartyScoreboardCards({
             {/* Top vibrant party-colored broadcast bar */}
             <div className="h-2 w-full" style={{ backgroundColor: row.color }} />
 
-            <div className="p-4">
-              {/* Party Flag + Election Symbol */}
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <div className="rounded-xl bg-surface-muted p-1 ring-1 ring-line/80">
-                    <PartyFlag party={row.party} size="xl" className="rounded-[5px] shadow-xs" />
+            <div className="p-3 sm:p-4">
+              {/* Party Flag + Election Symbol (never squashed on 320px-430px mobile) */}
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                  <div className="shrink-0 rounded-lg bg-surface-muted p-1 ring-1 ring-line/80 sm:rounded-xl">
+                    <PartyFlag party={row.party} size="lg" className="rounded-[4px] shadow-xs sm:h-10 sm:w-16" />
                   </div>
                   {showSymbol && (
-                    <PartySymbol party={row.party} size="lg" className="rounded-xl p-1 shadow-xs" />
+                    <PartySymbol party={row.party} size="md" className="shrink-0 rounded-lg p-0.5 shadow-xs sm:h-10 sm:w-10 sm:rounded-xl sm:p-1" />
                   )}
                 </div>
 
                 {isLeader && (
                   <span
-                    className="rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider"
+                    className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider"
                     style={{
                       backgroundColor: `${row.color}22`,
                       color: row.party === "TDP" ? "#854d0e" : row.color,
@@ -92,7 +92,7 @@ export function PartyScoreboardCards({
               </div>
 
               {/* Party Name */}
-              <div className="mt-3">
+              <div className="mt-2.5 sm:mt-3">
                 <div className="text-sm font-black tracking-tight text-ink">
                   {isTe ? row.shortTe : row.shortEn}
                 </div>
@@ -101,9 +101,9 @@ export function PartyScoreboardCards({
                 </div>
               </div>
 
-              {/* Giant Broadcast Seat Count + Share % */}
-              <div className="mt-3 flex items-baseline justify-between gap-2">
-                <div className="font-mono-num text-3xl font-black leading-none tracking-tight text-ink">
+              {/* Broadcast Seat Count + Share % */}
+              <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-1 sm:mt-3 sm:gap-2">
+                <div className="font-mono-num text-2xl font-black leading-none tracking-tight text-ink sm:text-3xl">
                   {formatNumber(total)}
                 </div>
                 <div className="text-right">

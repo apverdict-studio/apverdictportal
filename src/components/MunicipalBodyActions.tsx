@@ -132,7 +132,7 @@ export function MunicipalWardTable({
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={isTe ? "వార్డు నం. లేదా విజేత పేరు..." : "Ward no. or candidate name..."}
-              className="min-h-[40px] w-full rounded-xl border border-line bg-surface-muted py-1.5 pl-8 pr-3 text-sm font-semibold text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:min-h-0 sm:text-xs"
+              className="min-h-[40px] w-full rounded-xl border border-line bg-surface-muted py-1.5 pl-8 pr-3 text-base font-semibold text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:min-h-0 sm:text-xs"
             />
           </div>
           <div className="flex flex-wrap items-center gap-1">
