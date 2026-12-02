@@ -66,10 +66,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "మేకల రాంబాబు"
   ],
-  "palnadu|piduguralla|చెన్నాయపాలెం": [
-    "TDP",
-    "జంగిటి శివయ్య"
-  ],
   "palnadu|piduguralla|బ్రాహ్మణపల్లి": [
     "TDP",
     "అనిల్ నాయుడు మామిళ్ళ"
@@ -266,10 +262,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "యజ్ఞం పద్మ"
   ],
-  "ysr-kadapa|khajipet|ఏటూరు": [
-    "TDP",
-    "ఏటూరు ప్రభుదాస్"
-  ],
   "srikakulam|nandigam|రాధజనబొడ్డపాడు": [
     "TDP",
     "అంబల్ రమేష్"
@@ -366,10 +358,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "BJP",
     "చిన్న శేషమ్మ"
   ],
-  "ysr-kadapa|jammalamadugu|సున్నపురాళ్లపల్లి": [
-    "TDP",
-    "సుధాకర్‌రెడ్డి"
-  ],
   "ysr-kadapa|yerraguntla|పివెంకటాపురం": [
     "TDP",
     "బోపెం జయమ్మ"
@@ -413,10 +401,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "west-godavari|kalla|ప్రాతాళ్లమెరక": [
     "TDP",
     "నెలబాలుడు"
-  ],
-  "ysr-kadapa|kondapuram|కోడూరు": [
-    "TDP",
-    "కంచిగాళ్ళ సంధ్య"
   ],
   "west-godavari|kalla|కలవపూడి": [
     "TDP",
@@ -558,10 +542,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "OTH",
     "చౌటురు స్వరూప"
   ],
-  "ysr-kadapa|duvvur|చింతకుంట": [
-    "BJP",
-    "సెగరి కల్పన"
-  ],
   "nellore|indukurpet|సోమరాజుపల్లి": [
     "TDP",
     "మగ్గం శ్రీనివాసులు"
@@ -610,18 +590,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "నడిపి సుబ్బరాయుడు"
   ],
-  "ysr-kadapa|muddanur|కొర్రపాడు": [
-    "TDP",
-    "జెల్లి శ్రావణి"
-  ],
-  "eluru|agiripalli|సీతారాంపురం": [
-    "TDP",
-    "ఆకిరెడ్డి కుమారి"
-  ],
-  "krishna|nagayalanka|చోడవరం": [
-    "JSP",
-    "వెంకట రమణ"
-  ],
   "krishna|pedana|చేవెండ్ర": [
     "JSP",
     "బొప్పన సంధ్య రాణి"
@@ -629,10 +597,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "west-godavari|akividu|దుంపగడప": [
     "TDP",
     "పిన్నమరాజు పద్మ"
-  ],
-  "west-godavari|akividu|గుమ్ములూరు": [
-    "TDP",
-    "చల్లపల్లి అచ్చుమ్మ"
   ],
   "west-godavari|akividu|చెరుకుమిల్లి": [
     "TDP",
@@ -894,10 +858,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "మాదినేని లోకేశ్వరనాయుడు"
   ],
-  "ysr-kadapa|mydukur|విశ్వనాథపురం": [
-    "TDP",
-    "గుత్తి వరలక్ష్మి"
-  ],
   "ananthapuramu|tadipatri|కోమలి": [
     "TDP",
     "సుంకర నాగేంద్ర"
@@ -921,10 +881,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "ysr-kadapa|mydukur|మిట్టమనిపల్లి": [
     "TDP",
     "అరికోటం పెద్ద ఓబులేసు"
-  ],
-  "vizianagaram|denkada|గొలగాం": [
-    "TDP",
-    "బూర్లే సరస్వతి"
   ],
   "ysr-kadapa|mydukur|దయన్ఖాన్పల్లి": [
     "TDP",
@@ -962,14 +918,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "తిప్పయ్య"
   ],
-  "ananthapuramu|beluguppa|నరసాపురం": [
-    "TDP",
-    "ఉనుగురు అనంత"
-  ],
-  "prakasam|linga-samudram|విశ్వనాథపురం": [
-    "TDP",
-    "కటిక ఏడుకొండలు"
-  ],
   "ananthapuramu|beluguppa|నక్కలపల్లి": [
     "TDP",
     "అఖిల"
@@ -1006,10 +954,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "YSRCP",
     "నందిగం లక్ష్మి"
   ],
-  "prakasam|tarlupadu|గొల్లపల్లి": [
-    "TDP",
-    "ఎనిబెర ఆదెమ్మ"
-  ],
   "prakasam|tripuranthakam|ఎండూరివారిపాలెం": [
     "TDP",
     "ఎస్. వెంకటేశ్వర్లు"
@@ -1025,10 +969,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "ysr-kadapa|kondapuram|చామలూరు": [
     "BJP",
     "పెద్ద ఓబన్న"
-  ],
-  "ysr-kadapa|kondapuram|ఏటూరు": [
-    "TDP",
-    "పెద్దవెంకటయ్య"
   ],
   "krishna|challapalli|ఆముదాలలంక": [
     "OTH",
@@ -1122,10 +1062,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "వెంకటకృష్ణారెడ్డి"
   ],
-  "ysr-kadapa|yerraguntla|కోడూరు": [
-    "TDP",
-    "చింతా కనకమ్మ"
-  ],
   "ysr-kadapa|kondapuram|దొబ్బుడుపల్లి": [
     "TDP",
     "పోతూరు వనజ"
@@ -1149,10 +1085,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "ysr-kadapa|kondapuram|అనంతపురం": [
     "TDP",
     "వెంకటరామచంద్రారెడ్డి"
-  ],
-  "ysr-kadapa|yerraguntla|సున్నపురాళ్లపల్లి": [
-    "BJP",
-    "పందిటి రాజమణి"
   ],
   "ysr-kadapa|jammalamadugu|పెద్దదండ్లూరు": [
     "BJP",
@@ -1338,10 +1270,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "శెట్టి సావిత్రి"
   ],
-  "ysr-kadapa|muddanur|చింతకుంట": [
-    "TDP",
-    "మాబుషరీఫ్"
-  ],
   "ysr-kadapa|duvvur|బుక్కాయపల్లి": [
     "TDP",
     "తెరాని ఓబులమ్మ"
@@ -1390,10 +1318,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "సాయి చంద్రిక"
   ],
-  "prakasam|peda-araveedu|రేగుమానిపల్లి": [
-    "TDP",
-    "డి. రవణమ్మ"
-  ],
   "prakasam|peda-araveedu|ఎస్కొత్తపల్లి": [
     "TDP",
     "చంద్రశేఖర్ రెడ్డి"
@@ -1438,33 +1362,9 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "విజయభాస్కర్‌రెడ్డి"
   ],
-  "ysr-kadapa|peddamudium|ఉప్పలూరు": [
-    "TDP",
-    "లింగందిన్నె లక్ష్మీదేవి"
-  ],
-  "east-godavari|korukonda|కాపవరం": [
-    "OTH",
-    "కమలా లక్ష్మి"
-  ],
-  "eluru|denduluru|కొత్తగూడెం": [
-    "TDP",
-    "గొడవర్తి దేవమాత"
-  ],
-  "srikakulam|saravakota|వెంకటాపురం": [
-    "TDP",
-    "సుజనకుమారి"
-  ],
-  "nellore|rapur|పెనుబర్తి": [
-    "TDP",
-    "విజయభాస్కర్ రెడ్డి"
-  ],
   "srikakulam|narasannapeta|కొబగాం": [
     "YSRCP",
     "బగ్గు తవిటమ్మ"
-  ],
-  "srikakulam|srikakulam|గూడెం": [
-    "TDP",
-    "బొంగు రాజేశ్వరరావు"
   ],
   "srikakulam|tekkali|కొనుసులకొత్తూరు": [
     "TDP",
@@ -1474,10 +1374,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "జన్ని కృష్ణారావు"
   ],
-  "vizianagaram|gurla|గొలగాం": [
-    "TDP",
-    "బూర్లే సరస్వతి"
-  ],
   "vizianagaram|nellimarla|మధుపాడ": [
     "TDP",
     "నల్లం శ్రీదేవి"
@@ -1485,10 +1381,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "alluri-sitharama-raju|paderu|బరిసింగి": [
     "TDP",
     "బోయిని చిలకమ్మా"
-  ],
-  "west-godavari|poduru|గుమ్ములూరు": [
-    "TDP",
-    "చల్లపల్లి అచ్చుమ్మ"
   ],
   "west-godavari|kalla|మాలవానితిప్ప": [
     "TDP",
@@ -1514,10 +1406,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "YSRCP",
     "మిద్దె శివరామకృష్ణ"
   ],
-  "krishna|pedana|చోడవరం": [
-    "JSP",
-    "వెంకట రమణ"
-  ],
   "palnadu|chilakaluripet|మానుకొండవారిపాలెం": [
     "TDP",
     "కల్లి వీరారెడ్డి"
@@ -1526,29 +1414,13 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
     "TDP",
     "బత్తుల ఈశ్వరరావు"
   ],
-  "bapatla|pittalavanipalem|కొత్తపాలెం": [
-    "TDP",
-    "డి.నాంచారమ్మ"
-  ],
   "prakasam|kandukur|జిల్లెళ్లమూడి": [
     "TDP",
     "రావెళ్ల వెంకటేశ్వర్లు"
   ],
-  "prakasam|naguluppala-padu|మాచవరం": [
-    "OTH",
-    "చిన్న బాబూరావు"
-  ],
   "prakasam|kandukur|విక్కిరాలపేట": [
     "TDP",
     "దానం కోటేశ్వరరావు"
-  ],
-  "prakasam|chimakurthi|ఆర్ఎల్పురం": [
-    "TDP",
-    "కల్లూరి అమృత"
-  ],
-  "prakasam|maddipadu|మల్లవరం": [
-    "TDP",
-    "యర్రంరెడ్డి తిరుపతమ్మ"
   ],
   "prakasam|podili|తలమల్ల": [
     "YSRCP",
@@ -1557,26 +1429,6 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "prakasam|podili|తుమ్మగుంట": [
     "TDP",
     "గుడిపాటి సలోమి"
-  ],
-  "prakasam|gudluru|నాయుడుపాలెం": [
-    "TDP",
-    "పల్లె కృపమ్మ"
-  ],
-  "prakasam|tripuranthakam|గొల్లపల్లి": [
-    "TDP",
-    "ఎనిబెర ఆదెమ్మ"
-  ],
-  "prakasam|tripuranthakam|విశ్వనాథపురం": [
-    "TDP",
-    "కటిక ఏడుకొండలు"
-  ],
-  "nellore|vidavaluru|ఊటుకూరు": [
-    "TDP",
-    "తక్కెళ్లపాటి రమాదేవి"
-  ],
-  "nandyal|midthur|తిమ్మాపురం": [
-    "TDP",
-    "వట్టివాళ్ల లక్మీదేవి"
   ],
   "srikakulam|gara|కొర్లాం": [
     "TDP",
