@@ -3,7 +3,7 @@
  * https://apelectionresults.com/live/gp.json (public static file; robots.txt allows `User-agent: * Allow: /`).
  * Upstream compiles party-backed Sarpanch winners from ETV Bharat news reports.
  *
- * Kept strictly in server memory (60 s TTL while counting, 30 min otherwise) and served on-demand via `/api/sarpanch`
+ * Kept strictly in server memory (3 min TTL while counting, 30 min otherwise) and served on-demand via `/api/sarpanch`
  * so the home page stays tiny (< 50 KB) even across all 13,208 Gram Panchayats.
  */
 import type { PartyCode } from "@/types/election";
@@ -14,7 +14,7 @@ const GP_URL = "https://apelectionresults.com/live/gp.json";
 const UA = "ManaElectionResults/1.0 (+https://manaelectionresults.com; civic election results portal)";
 const FETCH_TIMEOUT_MS = 12_000;
 const IDLE_CACHE_TTL_MS = 30 * 60 * 1000; // 30 min between counting windows (upstream doesn't change then)
-const LIVE_CACHE_TTL_MS = 60 * 1000; // 60 s during active counting windows (e.g. Dec 2 Phase 3)
+const LIVE_CACHE_TTL_MS = 3 * 60 * 1000; // 3 min during active counting windows (e.g. Dec 2 Phase 3)
 
 /** Raw tuple in gp.json: [district, mandal, villageTe, phase, bloc, winnerTe, margin, status, ts, extra, party, villageEn] */
 type RawGpTuple = [
@@ -154,7 +154,7 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
     const res = await fetch(GP_URL, {
       headers: { "User-Agent": UA },
       signal: ctrl.signal,
-      next: { revalidate: liveNow ? 60 : 1800 },
+      next: { revalidate: liveNow ? 180 : 1800 },
     });
     if (!res.ok) return null;
     const raw = (await res.json()) as RawGpFeed;
