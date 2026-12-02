@@ -1,7 +1,7 @@
 /**
  * 2026 AP Gram Panchayat Phase 3 (polled 2026-12-02) — every notified village, with the declared winners.
  * UNOFFICIAL. Village roster: apelectionresults.com gp.json snapshot (phase 3 rows).
- * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-02 23:59 IST.
+ * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-03 00:25 IST.
  * Status: "U" unopposed, "W" won in poll, "" awaited. Winner names are Telugu where known (Telugu ETV page), else English as ETV published.
  * Regenerate by hand after each ETV update; keep in step with REPORTED_PANCHAYAT_2026 phase 3.
  */
@@ -15,7 +15,7 @@ export type Phase3VillageTuple = [
   status: "" | "U" | "W",
 ];
 
-export const PHASE3_VILLAGES_ASOF = "2026-12-02 23:59 IST";
+export const PHASE3_VILLAGES_ASOF = "2026-12-03 00:25 IST";
 
 export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["srikakulam","palasa","లొద్దభద్ర","Loddabadhra","YSRCP","కుప్పిలి వైకుంఠరావు","W"],
@@ -986,11 +986,11 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["alluri-sitharama-raju","dumbriguda","కించుమండ","Kinchumanda","TDP","బి.శాంతికుమారి","W"],
   ["alluri-sitharama-raju","dumbriguda","కితలంగి","Kithalangi","YSRCP","వి.మాలతి","W"],
   ["alluri-sitharama-raju","dumbriguda","కొల్లపుట్టు","Kollaputtu","YSRCP","మజ్జి మీనా దేవి","W"],
-  ["alluri-sitharama-raju","dumbriguda","కొర్రా","Korra","","",""],
+  ["alluri-sitharama-raju","dumbriguda","కొర్రా","Korra","YSRCP","అగతంబిడి దివ్య","W"],
   ["alluri-sitharama-raju","dumbriguda","కొర్రాయి","Korrai","YSRCP","పాంగి జానకి","W"],
   ["alluri-sitharama-raju","dumbriguda","కురిడి","Kuridi","OTH","లబుడుబారికి రాణి","W"],
   ["alluri-sitharama-raju","dumbriguda","లైగొండ","Lygonda","OTH","కిల్లో రాంబాబు","W"],
-  ["alluri-sitharama-raju","dumbriguda","పోతంగి","Pothangi","","",""],
+  ["alluri-sitharama-raju","dumbriguda","పోతంగి","Pothangi","TDP","కొర్ర గున్నమ్మ","W"],
   ["alluri-sitharama-raju","dumbriguda","రంగిలిసింగి","Rangilisingi","OTH","పాంగి డంబు","W"],
   ["alluri-sitharama-raju","dumbriguda","సాగర","Sagara","YSRCP","బురిడి మోహనరావు","W"],
   ["alluri-sitharama-raju","dumbriguda","సొవ్వ","Sovva","OTH","బాకా తిరుమలరావు","W"],
@@ -1392,7 +1392,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["west-godavari","elamanchili","వై.వి.లంక","Y.V.Lanka","TDP","పి.వెంకటరమణ రాజు","W"],
   ["west-godavari","kalla","ఆనందపురం","Anandpuram","TDP","బర్రె విమలా రాణి","W"],
   ["west-godavari","kalla","బొండాడ","Bondada","TDP","మందపాటి కృష్ణమూర్తి","W"],
-  ["west-godavari","kalla","బొండాడపేట","Bondadapeta","","",""],
+  ["west-godavari","kalla","బొండాడపేట","Bondadapeta","TDP","గుడ్ల స్వాతి","W"],
   ["west-godavari","kalla","దొడ్డనపూడి","Doddanapudi","OTH","కొల్లి దేవి పద్మజ","W"],
   ["west-godavari","kalla","ఏలూరుపాడు","Elurupadu","OTH","దాట్ల శృతిమ సాయి","W"],
   ["west-godavari","kalla","జక్కరం","Jakkaram","YSRCP","ఎం.అశోక్ కుమార్","W"],
@@ -1651,7 +1651,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["eluru","pedapadu","తోటగూడెం","Thotagudem","TDP","పెద్దిరెడ్డి విజయలక్ష్మి","U"],
   ["eluru","pedapadu","వడ్డిగూడెం","Vaddigudem","TDP","ఘంటసాల నిర్మల","W"],
   ["eluru","pedapadu","వసంతవాడ","Vasanthawada","TDP","గుండిమెడ మారుతి ప్రసాద్","U"],
-  ["eluru","pedapadu","వట్లూరు","Vatluru","","",""],
+  ["eluru","pedapadu","వట్లూరు","Vatluru","YSRCP","ఆళ్ల శివరామకృష్ణ","W"],
   ["eluru","pedapadu","వీరమ్మకుంట","Veerammakunta","TDP","మరడాని నాగమణి","W"],
   ["eluru","pedavegi","అమ్మపాలెం","Ammapalem","TDP","పామర్తి వెంకట సత్యనారాయణ","U"],
   ["eluru","pedavegi","అంకన్నగూడెం","Ankannagudem","TDP","మామిళ్ళపల్లి పూజిత","U"],
@@ -1682,7 +1682,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["eluru","pedavegi","టి.గోకవరం","T.Gokavaram","YSRCP","యర్రా ధనలక్ష్మి","W"],
   ["eluru","pedavegi","వంగూరు","Vanguru","TDP","అనగాని రాఘవేంద్ర రావు","W"],
   ["eluru","pedavegi","వేగివాడ","Vegiwada","TDP","నున్నా జానకి రామ్","W"],
-  ["eluru","pedavegi","విజయరాయి","Vijayarai","","",""],
+  ["eluru","pedavegi","విజయరాయి","Vijayarai","YSRCP","పి.బి.శ్రీనివాసరావు","W"],
   ["krishna","avanigadda","అశ్వారావుపాలెం","Aswaraopalem","YSRCP","దాసినేని వనజాక్షి","W"],
   ["krishna","avanigadda","అవనిగడ్డ","Avanigadda","JSP","గోళ్ళ కిషోర్","W"],
   ["krishna","avanigadda","చిరువోలులంక","Chiruvolulanka","YSRCP","సనకా అనిత","W"],
@@ -1781,10 +1781,10 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["krishna","koduru","మాచవరం","Machavaram","JSP","రెడ్రౌతు కమల ప్రత్యూష","W"],
   ["krishna","koduru","మందపాకల","Mandapakala","YSRCP","అద్దంకి రాణి","W"],
   ["krishna","koduru","పిట్టలలంక","Pittlalanka","YSRCP","గురజా నిరూప","W"],
-  ["krishna","koduru","పోటుమీద","Potumeedha","","",""],
+  ["krishna","koduru","పోటుమీద","Potumeedha","YSRCP","ఉప్పాల వెంకటేశ్వరరావు","W"],
   ["krishna","koduru","రామకృష్ణాపురం","Ramakrishnapuram","TDP","అద్దంకి పాండురంగారావు","W"],
   ["krishna","koduru","సాలెంపాలెం","Salempalem","YSRCP","విశ్వనాథపల్లి మల్లికార్జునరావు","W"],
-  ["krishna","koduru","ఉల్లిపాలెం","Ullipalem","","",""],
+  ["krishna","koduru","ఉల్లిపాలెం","Ullipalem","JSP","పోలాబత్తిన మోహనరావు","W"],
   ["krishna","koduru","విశ్వనాథపల్లి","Viswanathapalli","JSP","తోట రూపవతి","W"],
   ["krishna","koduru","వి.కొత్తపాలెం","V.Kothapalem","YSRCP","యలవర్తి వీర కుమారి","U"],
   ["krishna","kruttivennu","చెరుకుమిల్లి","Cherukumilli","JSP","కెల్లా దుర్గమ్మ","W"],
@@ -3084,7 +3084,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["kurnool","gudur","బుడిదపాడు","Budidapadu","TDP","కె. మాధమ్మ","U"],
   ["kurnool","gudur","చనుగొండ్ల","Chanugondla","OTH","కె తిరుమలరెడ్డి","W"],
   ["kurnool","gudur","గుడిపాడు","Gudipadu","YSRCP","బి. లత","W"],
-  ["kurnool","gudur","జూలకల్లు","Julakallu","","",""],
+  ["kurnool","gudur","జూలకల్లు","Julakallu","YSRCP","జె. పెద్ద అయ్యన్న","W"],
   ["kurnool","gudur","కే.నాగలాపురం","K.Nagalapuram","TDP","ఏ. గోపాల్ రెడ్డి","U"],
   ["kurnool","gudur","మల్లాపురం","Mallapuram","TDP","సుల్తాన్ బాషా","U"],
   ["kurnool","gudur","మునగల","Munagala","TDP","సువి శేష లక్ష్మీదేవి","W"],
@@ -3159,10 +3159,10 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["kurnool","pattikonda","హోసూరు","Hosur","YSRCP","బనగాని అరుణ","W"],
   ["kurnool","pattikonda","జూటూరు","Jutur","TDP","లింగం విజయమోహన్ రెడ్డి","U"],
   ["kurnool","pattikonda","కొత్తిరాళ్ల","Kothiralla","YSRCP","ఎన్. జీవనకుమారి","W"],
-  ["kurnool","pattikonda","మందగిరి","Mandagiri","","",""],
+  ["kurnool","pattikonda","మందగిరి","Mandagiri","TDP","తలారి కేశమ్మ","W"],
   ["kurnool","pattikonda","నాలకదొడ్డి","Nalakadoddi","YSRCP","యం . ఇందిర","U"],
   ["kurnool","pattikonda","పందికోన","Pandikona","OTH","పి. జటంగి రాజు","W"],
-  ["kurnool","pattikonda","పత్తికొండ","Pattikonda","","",""],
+  ["kurnool","pattikonda","పత్తికొండ","Pattikonda","TDP","ఏ నాగేశ్వరరావు","W"],
   ["kurnool","pattikonda","పెద్ద హుల్తి","Pedda Hulthi","TDP","జె. హనుమంతమ్మ","W"],
   ["kurnool","pattikonda","పెండ్లిమన్ తండా","Pendiliman Thanda","TDP","శంకరమ్మ","U"],
   ["kurnool","pattikonda","పులికొండ","Pulikonda","TDP","దేవర తిప్పలక్ష్మి","W"],
