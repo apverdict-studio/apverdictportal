@@ -1,5 +1,5 @@
 /**
- * Verified Phase 3 (Dec 2, 2026) unanimous Sarpanch winners applied ONLY to Phase 3 rows
+ * Verified Phase 3 (Dec 2, 2026) Sarpanch winners applied ONLY to Phase 3 rows
  * whose upstream gp.json status is still "awaited". Once upstream gp.json publishes a row's
  * result ("won" / "unopposed"), the live upstream feed automatically takes precedence.
  */
@@ -1441,5 +1441,105 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "nellore|పెనుబర్తి": [
     "TDP",
     "విజయభాస్కర్ రెడ్డి"
+  ],
+  "srikakulam|కొబగాం": [
+    "YSRCP",
+    "బగ్గు తవిటమ్మ"
+  ],
+  "srikakulam|గూడెం": [
+    "TDP",
+    "బొంగు రాజేశ్వరరావు"
+  ],
+  "srikakulam|కొనుసులకొత్తూరు": [
+    "TDP",
+    "ధర్మాన రాములమ్మ"
+  ],
+  "srikakulam|ముఖలింగాపురం": [
+    "TDP",
+    "జన్ని కృష్ణారావు"
+  ],
+  "vizianagaram|మధుపాడ": [
+    "TDP",
+    "నల్లం శ్రీదేవి"
+  ],
+  "alluri-sitharama-raju|బరిసింగి": [
+    "TDP",
+    "బోయిని చిలకమ్మా"
+  ],
+  "west-godavari|మాలవానితిప్ప": [
+    "TDP",
+    "రేవు సత్యవతి"
+  ],
+  "west-godavari|అగర్రు": [
+    "TDP",
+    "పెన్మెత్స సూర్యనారాయణ రాజు"
+  ],
+  "west-godavari|దగ్గులూరు": [
+    "TDP",
+    "సామంతపూడి అవతారరాజు"
+  ],
+  "west-godavari|కాపవరం": [
+    "TDP",
+    "అంగర వరప్రసాద్"
+  ],
+  "west-godavari|వడ్లవానిపాలెం": [
+    "TDP",
+    "జోగి బాలయ్య"
+  ],
+  "eluru|పర్వతాపురం": [
+    "YSRCP",
+    "మిద్దె శివరామకృష్ణ"
+  ],
+  "palnadu|మానుకొండవారిపాలెం": [
+    "TDP",
+    "కల్లి వీరారెడ్డి"
+  ],
+  "palnadu|తేలుకుట్ల": [
+    "TDP",
+    "బత్తుల ఈశ్వరరావు"
+  ],
+  "bapatla|కొత్తపాలెం": [
+    "TDP",
+    "డి.నాంచారమ్మ"
+  ],
+  "prakasam|జిల్లెళ్లమూడి": [
+    "TDP",
+    "రావెళ్ల వెంకటేశ్వర్లు"
+  ],
+  "prakasam|మాచవరం": [
+    "OTH",
+    "చిన్న బాబూరావు"
+  ],
+  "prakasam|విక్కిరాలపేట": [
+    "TDP",
+    "దానం కోటేశ్వరరావు"
+  ],
+  "prakasam|ఆర్ఎల్పురం": [
+    "TDP",
+    "కల్లూరి అమృత"
+  ],
+  "prakasam|మల్లవరం": [
+    "TDP",
+    "యర్రంరెడ్డి తిరుపతమ్మ"
+  ],
+  "prakasam|తలమల్ల": [
+    "YSRCP",
+    "పాతూరి వెంకట సుశీల"
+  ],
+  "prakasam|తుమ్మగుంట": [
+    "TDP",
+    "గుడిపాటి సలోమి"
+  ],
+  "prakasam|నాయుడుపాలెం": [
+    "TDP",
+    "పల్లె కృపమ్మ"
+  ],
+  "nellore|ఊటుకూరు": [
+    "TDP",
+    "తక్కెళ్లపాటి రమాదేవి"
+  ],
+  "nandyal|తిమ్మాపురం": [
+    "TDP",
+    "వట్టివాళ్ల లక్మీదేవి"
   ]
 };
