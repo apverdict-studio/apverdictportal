@@ -253,8 +253,10 @@ function PartyDonut({ all, mode, te, onShare }: { all: GpTallyBucket; mode: Mode
   const b = MODE_VIEW[mode](all);
   const rows = BAR_ORDER.map((p) => ({ p, n: b.byParty[p] ?? 0 })).filter((r) => r.n > 0);
   const tableRows = BAR_ORDER.filter((p) => (all.byParty[p] ?? 0) > 0);
-  const colOn = "font-black text-ink";
-  const colOff = "font-semibold text-ink-muted";
+  const colOn = "rounded-md bg-fuchsia-100 px-2 font-black text-fuchsia-900 dark:bg-fuchsia-900/40 dark:text-fuchsia-100";
+  const colOff = "px-2 font-semibold text-ink-muted";
+  const thOn = "rounded-md bg-fuchsia-100 px-2 text-fuchsia-800 dark:bg-fuchsia-900/40 dark:text-fuchsia-200";
+  const thOff = "px-2";
   const R = 62;
   const SW = 26;
   const C = 2 * Math.PI * R;
@@ -315,9 +317,9 @@ function PartyDonut({ all, mode, te, onShare }: { all: GpTallyBucket; mode: Mode
             <tr className="text-[10px] font-bold uppercase tracking-wide text-ink-muted">
               <th className="pb-1.5 text-left">{te ? "పార్టీ" : "Party"}</th>
               <th className="pb-1.5 text-right">{te ? "గెలుపు" : "Won"}</th>
-              <th className={`pb-1.5 text-right ${mode === "with" ? "text-ink" : ""}`}>{te ? "అన్నీ" : "All"}</th>
-              <th className={`pb-1.5 text-right ${mode === "without" ? "text-ink" : ""}`}>{te ? "పోలింగ్" : "Polled"}</th>
-              <th className={`pb-1.5 text-right ${mode === "only" ? "text-ink" : ""}`}>{te ? "ఏకగ్రీవం" : "Unanimous"}</th>
+              <th className={`pb-1.5 text-right ${mode === "with" ? thOn : thOff}`}>{te ? "అన్నీ" : "All"}</th>
+              <th className={`pb-1.5 text-right ${mode === "without" ? thOn : thOff}`}>{te ? "పోలింగ్" : "Polled"}</th>
+              <th className={`pb-1.5 text-right ${mode === "only" ? thOn : thOff}`}>{te ? "ఏకగ్రీవం" : "Unanimous"}</th>
             </tr>
           </thead>
           <tbody>
@@ -575,7 +577,12 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
   const vConstituencies = view(constituencies);
   const vMandals = view(mandals);
   const stateV = v(state);
-  const statePolled = polledOnly(state);
+  const baseLabel =
+    mode === "with"
+      ? te ? `${formatNumber(stateV.declared)} వెల్లడైన వాటిలో` : `of ${formatNumber(stateV.declared)} declared`
+      : mode === "without"
+        ? te ? `${formatNumber(stateV.declared)} పోలింగ్ ఫలితాల్లో` : `of ${formatNumber(stateV.declared)} polled`
+        : te ? `${formatNumber(stateV.declared)} ఏకగ్రీవాల్లో` : `of ${formatNumber(stateV.declared)} unanimous`;
   const modeNote =
     mode === "without"
       ? te ? " · ఏకగ్రీవాలు లేకుండా" : " · without unanimous"
@@ -745,22 +752,14 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             icon={<Handshake className="h-3.5 w-3.5" />}
             label={te ? "కూటమి" : "Kutami"}
             value={formatNumber(ndaN)}
-            detail={
-              te
-                ? `ఏకగ్రీవాలతో ${pct(nda(state), state.declared)} · లేకుండా ${pct(nda(statePolled), statePolled.declared)}`
-                : `${pct(nda(state), state.declared)} with unanimous · ${pct(nda(statePolled), statePolled.declared)} without`
-            }
+            detail={te ? `${baseLabel} ${pct(ndaN, stateV.declared)} (TDP+JSP+BJP)` : `${pct(ndaN, stateV.declared)} ${baseLabel} (TDP+JSP+BJP)`}
           />
           <StatTile
             gradient="bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700"
             icon={<Trophy className="h-3.5 w-3.5" />}
             label={te ? "వైసీపీ" : "YSRCP"}
             value={formatNumber(ysrN)}
-            detail={
-              te
-                ? `ఏకగ్రీవాలతో ${pct(state.byParty.YSRCP ?? 0, state.declared)} · లేకుండా ${pct(statePolled.byParty.YSRCP ?? 0, statePolled.declared)}`
-                : `${pct(state.byParty.YSRCP ?? 0, state.declared)} with unanimous · ${pct(statePolled.byParty.YSRCP ?? 0, statePolled.declared)} without`
-            }
+            detail={te ? `${baseLabel} ${pct(ysrN, stateV.declared)}` : `${pct(ysrN, stateV.declared)} ${baseLabel}`}
           />
           <StatTile
             gradient="bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700"
