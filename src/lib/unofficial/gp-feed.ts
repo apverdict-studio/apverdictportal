@@ -191,7 +191,10 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
       let finalRawParty = String(rawParty || "");
 
       if (phase === 3 && status === "awaited") {
-        const patch = PHASE3_UNANIMOUS_PATCH[`${districtSlug}|${normTeKey(String(villageTe || ""))}`];
+        const patch =
+          PHASE3_UNANIMOUS_PATCH[
+            `${districtSlug}|${String(rawMandal)}|${normTeKey(String(villageTe || ""))}`
+          ];
         if (patch) {
           status = "unopposed";
           party = patch[0];

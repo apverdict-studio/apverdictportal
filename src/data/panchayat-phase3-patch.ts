@@ -1,1545 +1,1585 @@
 /**
- * Verified Phase 3 (Dec 2, 2026) Sarpanch winners applied ONLY to Phase 3 rows
- * whose upstream gp.json status is still "awaited". Once upstream gp.json publishes a row's
- * result ("won" / "unopposed"), the live upstream feed automatically takes precedence.
+ * Verified Phase 3 (Dec 2, 2026) Sarpanch winners keyed by exact "districtSlug|mandalSlug|normVillageTe"
+ * so identically named villages in different mandals never collide.
+ * Applied ONLY when upstream gp.json status is still "awaited".
  */
 import type { PartyCode } from "@/types/election";
 
 export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
-  "palnadu|లచ్చమ్మబావి": [
+  "palnadu|macherla|లచ్చమ్మబావి": [
     "TDP",
     "రమావత్ దేవ్లా నాయక్"
   ],
-  "palnadu|ముటుకూరు": [
+  "palnadu|durgi|ముటుకూరు": [
     "TDP",
     "లింగ సాంబశివరావు"
   ],
-  "palnadu|వీరాపురం": [
+  "palnadu|piduguralla|వీరాపురం": [
     "TDP",
     "పర్వతనేని శ్రీలక్ష్మి"
   ],
-  "palnadu|తుమ్మలచెరువు": [
+  "palnadu|piduguralla|తుమ్మలచెరువు": [
     "TDP",
     "షేక్ ఇమాంబీ"
   ],
-  "palnadu|పెదఅగ్రహారం": [
+  "palnadu|piduguralla|పెదఅగ్రహారం": [
     "TDP",
     "బచ్చనబోయిన ఏడుకొండలు"
   ],
-  "palnadu|పాతగనేశునిపాడు": [
+  "palnadu|piduguralla|పాతగనేశునిపాడు": [
     "TDP",
     "ముద్దా అశోక్"
   ],
-  "palnadu|పందిటివారిపాలెం": [
+  "palnadu|piduguralla|పందిటివారిపాలెం": [
     "TDP",
     "ముత్యం మంగమ్మ"
   ],
-  "palnadu|కొత్తవెల్లంపల్లి": [
+  "palnadu|piduguralla|కొత్తవెల్లంపల్లి": [
     "TDP",
     "యర్రమాల మరియమ్మ"
   ],
-  "palnadu|కోణంకి": [
+  "palnadu|piduguralla|కోణంకి": [
     "TDP",
     "బాణావత్ సంధ్యా భాయ్"
   ],
-  "palnadu|కరాలపాడు": [
+  "palnadu|piduguralla|కరాలపాడు": [
     "TDP",
     "మద్దసాని కోటేశ్వరి"
   ],
-  "palnadu|కామేపల్లి": [
+  "palnadu|piduguralla|కామేపల్లి": [
     "TDP",
     "కొరముట్ల ఆంజనేయులు"
   ],
-  "palnadu|జూలకల్లు": [
+  "palnadu|piduguralla|జూలకల్లు": [
     "TDP",
     "నంద్యాల వెంకటేశ్వర రెడ్డి"
   ],
-  "palnadu|జానపాడు": [
+  "palnadu|piduguralla|జానపాడు": [
     "TDP",
     "ఉన్నం అపర్ణ"
   ],
-  "palnadu|గుత్తికొండ": [
+  "palnadu|piduguralla|గుత్తికొండ": [
     "TDP",
     "ఒర్సు శివ తులసి"
   ],
-  "palnadu|చినఅగ్రహారం": [
+  "palnadu|piduguralla|చినఅగ్రహారం": [
     "TDP",
     "మేకల రాంబాబు"
   ],
-  "palnadu|చెన్నాయపాలెం": [
+  "palnadu|piduguralla|చెన్నాయపాలెం": [
     "TDP",
     "జంగిటి శివయ్య"
   ],
-  "palnadu|బ్రాహ్మణపల్లి": [
+  "palnadu|piduguralla|బ్రాహ్మణపల్లి": [
     "TDP",
     "అనిల్ నాయుడు మామిళ్ళ"
   ],
-  "palnadu|అయ్యప్పనగర్": [
+  "palnadu|piduguralla|అయ్యప్పనగర్": [
     "TDP",
     "వంగా నరసింహారెడ్డి"
   ],
-  "anakapalli|భీమబోయినపాలెం": [
+  "anakapalli|makavarapalem|భీమబోయినపాలెం": [
     "TDP",
     "రుత్తల వీరరత్నం"
   ],
-  "anakapalli|శెట్టిపాలెం": [
+  "anakapalli|makavarapalem|శెట్టిపాలెం": [
     "TDP",
     "అల్లు వెంకటవేణి"
   ],
-  "nellore|గోనుపల్లి": [
+  "nellore|rapur|గోనుపల్లి": [
     "TDP",
     "అశోక్ నాయుడు"
   ],
-  "anakapalli|గాదిరాయి": [
+  "anakapalli|madugula|గాదిరాయి": [
     "TDP",
     "పెంటకోట భవాని"
   ],
-  "bapatla|కోడూరు": [
+  "bapatla|pittalavanipalem|కోడూరు": [
     "TDP",
     "షేక్ గౌసేయా కరీం"
   ],
-  "bapatla|దామన్నవారిపాలెం": [
+  "bapatla|karlapalem|దామన్నవారిపాలెం": [
     "TDP",
     "మన్నెం పోతురాజు"
   ],
-  "anakapalli|వేములపూడి": [
+  "anakapalli|narsipatnam|వేములపూడి": [
     "TDP",
     "బోళెం గోపాత్రుడు"
   ],
-  "vizianagaram|తెట్టంగి": [
+  "vizianagaram|gurla|తెట్టంగి": [
     "TDP",
     "లక్ష్మునాయుడు"
   ],
-  "anakapalli|గుర్మడోరపాలెం": [
+  "anakapalli|narsipatnam|గుర్మడోరపాలెం": [
     "TDP",
     "శివ లక్ష్మి కుమారి"
   ],
-  "anakapalli|దుగ్గాడ": [
+  "anakapalli|narsipatnam|దుగ్గాడ": [
     "TDP",
     "నల్లబెల్లి చిట్టెమ్మ"
   ],
-  "krishna|మోపిదేవిలంక": [
+  "krishna|mopidevi|మోపిదేవిలంక": [
     "TDP",
     "బి. ముని కుమారి"
   ],
-  "chittoor|టీకేఎంపురం": [
+  "chittoor|vedurukuppam|టీకేఎంపురం": [
     "TDP",
     "విజయలక్ష్మి"
   ],
-  "visakhapatnam|లక్ష్మీపురం": [
+  "visakhapatnam|bheemunipatnam|లక్ష్మీపురం": [
     "TDP",
     "బోని పైడిరాజు"
   ],
-  "annamayya|మందలవాండ్లపల్లె": [
+  "annamayya|peddamandyam|మందలవాండ్లపల్లె": [
     "BJP",
     "మల్లయ్య"
   ],
-  "annamayya|కలిచెర్ల": [
+  "annamayya|peddamandyam|కలిచెర్ల": [
     "YSRCP",
     "రాధమ్మ"
   ],
-  "prakasam|వోలేటివారిపాలెం": [
+  "prakasam|voletivari-palem|వోలేటివారిపాలెం": [
     "TDP",
     "బత్తుల నాగేంద్రమ్మ"
   ],
-  "krishna|తారకటూరు": [
+  "krishna|guduru|తారకటూరు": [
     "JSP",
     "వెంకట నరసింహారావు"
   ],
-  "krishna|లేళ్లగరువు": [
+  "krishna|guduru|లేళ్లగరువు": [
     "JSP",
     "కుంభం నాగబాబు"
   ],
-  "visakhapatnam|సౌభాగ్యరాయపురం": [
+  "visakhapatnam|pendurthi|సౌభాగ్యరాయపురం": [
     "JSP",
     "గొల్లవిల్లి దివాకర్"
   ],
-  "chittoor|యనమమలమంద": [
+  "chittoor|vedurukuppam|యనమమలమంద": [
     "TDP",
     "హరీష్"
   ],
-  "chittoor|పెరుమాళ్లపల్లె": [
+  "chittoor|vedurukuppam|పెరుమాళ్లపల్లె": [
     "TDP",
     "జ్యోతమ్మ"
   ],
-  "chittoor|సంతబయలు": [
+  "chittoor|vedurukuppam|సంతబయలు": [
     "TDP",
     "అమల"
   ],
-  "chittoor|రామకృష్ణాపురం": [
+  "chittoor|penumuru|రామకృష్ణాపురం": [
     "YSRCP",
     "మౌనిక"
   ],
-  "chittoor|మోపిరెడ్డిపల్లె": [
+  "chittoor|penumuru|మోపిరెడ్డిపల్లె": [
     "YSRCP",
     "నారాయణమ్మ"
   ],
-  "chittoor|కత్తిరెడ్డిపల్లె": [
+  "chittoor|penumuru|కత్తిరెడ్డిపల్లె": [
     "TDP",
     "సుబ్రహ్మణ్యంనాయుడు"
   ],
-  "chittoor|గుంటిపల్లె": [
+  "chittoor|penumuru|గుంటిపల్లె": [
     "TDP",
     "శ్రీదేవి"
   ],
-  "chittoor|గుడుయానంపల్లె": [
+  "chittoor|penumuru|గుడుయానంపల్లె": [
     "TDP",
     "సురేంద్ర రెడ్డి"
   ],
-  "nellore|బొడ్డువారిపాలెం": [
+  "nellore|kodavalur|బొడ్డువారిపాలెం": [
     "TDP",
     "పి.మల్లికార్జున"
   ],
-  "west-godavari|గొల్లవానితిప్ప": [
+  "west-godavari|bhimavaram|గొల్లవానితిప్ప": [
     "JSP",
     "కొప్పర్తి రామలక్ష్మి"
   ],
-  "west-godavari|గుట్లపాడు": [
+  "west-godavari|bhimavaram|గుట్లపాడు": [
     "TDP",
     "జవ్వాది గణేష్"
   ],
-  "east-godavari|మిర్తిపాడు": [
+  "east-godavari|seethanagaram|మిర్తిపాడు": [
     "TDP",
     "వేంకటేశ్వరరావు"
   ],
-  "east-godavari|హండేశ్వపురం": [
+  "east-godavari|seethanagaram|హండేశ్వపురం": [
     "TDP",
     "సూర్య ప్రభావతి"
   ],
-  "krishna|వికొత్తపాలెం": [
+  "krishna|koduru|వికొత్తపాలెం": [
     "YSRCP",
     "యలవర్తి వీర కుమారి"
   ],
-  "eluru|మొండికోడు": [
+  "eluru|eluru|మొండికోడు": [
     "TDP",
     "కలిదిండి రాజేశ్వరి"
   ],
-  "ysr-kadapa|తుడుమాలదిన్నె": [
+  "ysr-kadapa|khajipet|తుడుమాలదిన్నె": [
     "TDP",
     "సుబ్బరత్నమ్మ"
   ],
-  "ysr-kadapa|త్రిపురవరం": [
+  "ysr-kadapa|khajipet|త్రిపురవరం": [
     "TDP",
     "పాశం లక్ష్మీదేవి"
   ],
-  "ysr-kadapa|తవ్వారిపల్లి": [
+  "ysr-kadapa|khajipet|తవ్వారిపల్లి": [
     "TDP",
     "తిప్పిరెడ్డి సావిత్రమ్మ"
   ],
-  "ysr-kadapa|సన్నుపల్లి": [
+  "ysr-kadapa|khajipet|సన్నుపల్లి": [
     "TDP",
     "సుబ్బారెడ్డి"
   ],
-  "ysr-kadapa|రావులపల్లి": [
+  "ysr-kadapa|khajipet|రావులపల్లి": [
     "TDP",
     "దాసరి లక్ష్మీప్రసన్న"
   ],
-  "ysr-kadapa|పుల్లూరు": [
+  "ysr-kadapa|khajipet|పుల్లూరు": [
     "TDP",
     "విజయలక్ష్మి"
   ],
-  "ysr-kadapa|పాతుర్": [
+  "ysr-kadapa|khajipet|పాతుర్": [
     "TDP",
     "జరుగు కృష్ణయ్య"
   ],
-  "ysr-kadapa|నాగసానిపల్లి": [
+  "ysr-kadapa|khajipet|నాగసానిపల్లి": [
     "TDP",
     "వెంకటసుబ్బయ్య"
   ],
-  "ysr-kadapa|మిడుతూరు": [
+  "ysr-kadapa|khajipet|మిడుతూరు": [
     "TDP",
     "చిత్రాల ఏసుపాదం"
   ],
-  "ysr-kadapa|కూనవారిపల్లి": [
+  "ysr-kadapa|khajipet|కూనవారిపల్లి": [
     "TDP",
     "మొయిలకల్వ లక్ష్మీదేవి"
   ],
-  "ysr-kadapa|కొత్తపేట": [
+  "ysr-kadapa|khajipet|కొత్తపేట": [
     "TDP",
     "పోకల శ్రీనివాసులరెడ్డి"
   ],
-  "ysr-kadapa|కొమ్మలూరు": [
+  "ysr-kadapa|khajipet|కొమ్మలూరు": [
     "TDP",
     "రావులపల్లె శ్రీనివాసులు"
   ],
-  "ysr-kadapa|ఖాజీపేట": [
+  "ysr-kadapa|khajipet|ఖాజీపేట": [
     "TDP",
     "యజ్ఞం పద్మ"
   ],
-  "ysr-kadapa|ఏటూరు": [
+  "ysr-kadapa|khajipet|ఏటూరు": [
     "TDP",
-    "పెద్దవెంకటయ్య"
+    "ఏటూరు ప్రభుదాస్"
   ],
-  "srikakulam|రాధజనబొడ్డపాడు": [
+  "srikakulam|nandigam|రాధజనబొడ్డపాడు": [
     "TDP",
     "అంబల్ రమేష్"
   ],
-  "srikakulam|తెంబూరు": [
+  "srikakulam|nandigam|తెంబూరు": [
     "TDP",
     "కొల్లి వినీల"
   ],
-  "srikakulam|ఖల్లాడ": [
+  "srikakulam|nandigam|ఖల్లాడ": [
     "TDP",
     "నందిగాం సుజాత"
   ],
-  "srikakulam|సుభద్రపురం": [
+  "srikakulam|nandigam|సుభద్రపురం": [
     "TDP",
     "చంద్రశేఖరరావు"
   ],
-  "srikakulam|పెద్దతామరాపల్లి": [
+  "srikakulam|nandigam|పెద్దతామరాపల్లి": [
     "TDP",
     "పోలాకి ఢిల్లేశ్వరరావు"
   ],
-  "srikakulam|బెజ్జిపల్లి": [
+  "srikakulam|nandigam|బెజ్జిపల్లి": [
     "TDP",
     "తమిరె శ్రీలత"
   ],
-  "srikakulam|మొండ్రాయివలస": [
+  "srikakulam|nandigam|మొండ్రాయివలస": [
     "TDP",
     "పి.ఉమాపతి"
   ],
-  "srikakulam|పెద్దలవునిపల్లి": [
+  "srikakulam|nandigam|పెద్దలవునిపల్లి": [
     "TDP",
     "పిలక విజయకుమారి"
   ],
-  "srikakulam|మర్లపాడు": [
+  "srikakulam|nandigam|మర్లపాడు": [
     "TDP",
     "మద్దిలి కాంతమ్మ"
   ],
-  "srikakulam|రాంపురం": [
+  "srikakulam|nandigam|రాంపురం": [
     "TDP",
     "పినకాన లలిత"
   ],
-  "visakhapatnam|శిర్లపాలెం": [
+  "visakhapatnam|anandapuram|శిర్లపాలెం": [
     "TDP",
     "కోరాడ చిలకమ్మ"
   ],
-  "srikakulam|దేవాలభద్ర": [
+  "srikakulam|nandigam|దేవాలభద్ర": [
     "TDP",
     "పొందల ప్రసాద్"
   ],
-  "palnadu|తుమ్రుకోట": [
+  "palnadu|rentachintala|తుమ్రుకోట": [
     "TDP",
     "సభగాని కోటమ్మ"
   ],
-  "palnadu|రెంటాల": [
+  "palnadu|rentachintala|రెంటాల": [
     "TDP",
     "చేరెడ్డి రామ లక్ష్మమ్మ"
   ],
-  "palnadu|రెంటచింతల": [
+  "palnadu|rentachintala|రెంటచింతల": [
     "TDP",
     "సుమంత్ కుమార్ రెడ్డి"
   ],
-  "palnadu|పసర్లపాడు": [
+  "palnadu|rentachintala|పసర్లపాడు": [
     "TDP",
     "నల్ల బిరుదు లక్ష్మి"
   ],
-  "palnadu|పాలవాయిగేట్": [
+  "palnadu|rentachintala|పాలవాయిగేట్": [
     "TDP",
     "కత్తి మరియమ్మ"
   ],
-  "ysr-kadapa|వలసపల్లి": [
+  "ysr-kadapa|yerraguntla|వలసపల్లి": [
     "TDP",
     "గరిశపాటి రాధ"
   ],
-  "palnadu|మిట్టగుడిపాడు": [
+  "palnadu|rentachintala|మిట్టగుడిపాడు": [
     "TDP",
     "మాచవరపు సంసోన్"
   ],
-  "palnadu|మంచికల్లు": [
+  "palnadu|rentachintala|మంచికల్లు": [
     "TDP",
     "తిరుపతమ్మ"
   ],
-  "ysr-kadapa|తుమ్మలపల్లి": [
+  "ysr-kadapa|yerraguntla|తుమ్మలపల్లి": [
     "BJP",
     "బూచుపల్లి రాజేశ్వరి"
   ],
-  "palnadu|జెట్టిపాలెం": [
+  "palnadu|rentachintala|జెట్టిపాలెం": [
     "TDP",
     "మున్నా లింగయ్య"
   ],
-  "palnadu|గోలి": [
+  "palnadu|rentachintala|గోలి": [
     "TDP",
     "కోరే నాగేశ్వరరావు"
   ],
-  "ysr-kadapa|తిప్పలూరు": [
+  "ysr-kadapa|yerraguntla|తిప్పలూరు": [
     "BJP",
     "చిన్న శేషమ్మ"
   ],
-  "ysr-kadapa|సున్నపురాళ్లపల్లి": [
-    "BJP",
-    "పందిటి రాజమణి"
+  "ysr-kadapa|jammalamadugu|సున్నపురాళ్లపల్లి": [
+    "TDP",
+    "సుధాకర్‌రెడ్డి"
   ],
-  "ysr-kadapa|పివెంకటాపురం": [
+  "ysr-kadapa|yerraguntla|పివెంకటాపురం": [
     "TDP",
     "బోపెం జయమ్మ"
   ],
-  "ysr-kadapa|పొట్లదుర్తి": [
+  "ysr-kadapa|yerraguntla|పొట్లదుర్తి": [
     "TDP",
     "యాతం మల్లికార్జున"
   ],
-  "ysr-kadapa|పెద్దన్నపాడు": [
+  "ysr-kadapa|yerraguntla|పెద్దన్నపాడు": [
     "TDP",
     "వెంకటశివారెడ్డి"
   ],
-  "ysr-kadapa|నిడుజువ్వి": [
+  "ysr-kadapa|yerraguntla|నిడుజువ్వి": [
     "YSRCP",
     "జయారెడ్డి మూలె"
   ],
-  "west-godavari|కాళ్లకూరి": [
+  "west-godavari|kalla|కాళ్లకూరి": [
     "TDP",
     "వెంకట రామరాజు"
   ],
-  "west-godavari|పెదఅమిరం": [
+  "west-godavari|kalla|పెదఅమిరం": [
     "TDP",
     "వేగేశ్న శ్రీలక్ష్మి"
   ],
-  "west-godavari|కోమటిిగుంట": [
+  "west-godavari|kalla|కోమటిిగుంట": [
     "TDP",
     "యేసు రాజు"
   ],
-  "west-godavari|కోపల్లె": [
+  "west-godavari|kalla|కోపల్లె": [
     "TDP",
     "పి.విశ్వనాథరాజు"
   ],
-  "west-godavari|జువ్వలపాలెం": [
+  "west-godavari|kalla|జువ్వలపాలెం": [
     "TDP",
     "గోకరాజు శివ బాబు"
   ],
-  "ysr-kadapa|మలేపాడు": [
+  "ysr-kadapa|yerraguntla|మలేపాడు": [
     "TDP",
     "చంద్రమోహన్"
   ],
-  "west-godavari|ప్రాతాళ్లమెరక": [
+  "west-godavari|kalla|ప్రాతాళ్లమెరక": [
     "TDP",
     "నెలబాలుడు"
   ],
-  "ysr-kadapa|కోడూరు": [
+  "ysr-kadapa|kondapuram|కోడూరు": [
     "TDP",
-    "చింతా కనకమ్మ"
+    "కంచిగాళ్ళ సంధ్య"
   ],
-  "west-godavari|కలవపూడి": [
+  "west-godavari|kalla|కలవపూడి": [
     "TDP",
     "మంతెన సత్యవతి"
   ],
-  "visakhapatnam|పందలపాక": [
+  "visakhapatnam|anandapuram|పందలపాక": [
     "TDP",
     "కనక మహాలక్ష్మి"
   ],
-  "ysr-kadapa|కలమళ్ల": [
+  "ysr-kadapa|yerraguntla|కలమళ్ల": [
     "TDP",
     "దంతం అరుణ"
   ],
-  "ysr-kadapa|కదిరివారిపల్లి": [
+  "ysr-kadapa|yerraguntla|కదిరివారిపల్లి": [
     "BJP",
     "కదిరి జయచంద్రారెడ్డి"
   ],
-  "ysr-kadapa|హనుమానగుట్టి": [
+  "ysr-kadapa|yerraguntla|హనుమానగుట్టి": [
     "TDP",
     "వెంకట చంద్రమోహన్‌రెడ్డి"
   ],
-  "ysr-kadapa|చిన్నదండ్లూరు": [
+  "ysr-kadapa|yerraguntla|చిన్నదండ్లూరు": [
     "BJP",
     "ఎద్దుల రమాదేవి"
   ],
-  "ysr-kadapa|చిర్రరాజుపల్లి": [
+  "ysr-kadapa|yerraguntla|చిర్రరాజుపల్లి": [
     "BJP",
     "కేతు సరస్వతి"
   ],
-  "sri-sathya-sai|కరికేర": [
+  "sri-sathya-sai|gudibanda|కరికేర": [
     "TDP",
     "చిత్తయ్య"
   ],
-  "nandyal|జలకనూరు": [
+  "nandyal|midthur|జలకనూరు": [
     "TDP",
     "జి. శివరామిరెడ్డి"
   ],
-  "nandyal|మిడుతూరు": [
+  "nandyal|midthur|మిడుతూరు": [
     "TDP",
     "షేక్షావలి"
   ],
-  "nandyal|బైరాపురం": [
+  "nandyal|midthur|బైరాపురం": [
     "YSRCP",
     "ముర్తుజా వలి"
   ],
-  "visakhapatnam|ముకుందపురం": [
+  "visakhapatnam|anandapuram|ముకుందపురం": [
     "TDP",
     "దొంతల సన్యాసమ్మ"
   ],
-  "visakhapatnam|కుసులువాడ": [
+  "visakhapatnam|anandapuram|కుసులువాడ": [
     "YSRCP",
     "దామోదరరావు"
   ],
-  "kurnool|శివరామపురం": [
+  "kurnool|kurnool|శివరామపురం": [
     "TDP",
     "భాస్కర్"
   ],
-  "kurnool|సుంకేసుల": [
+  "kurnool|kurnool|సుంకేసుల": [
     "TDP",
     "శ్రీదేవి"
   ],
-  "kurnool|ఆర్కొంతలపాడు": [
+  "kurnool|kurnool|ఆర్కొంతలపాడు": [
     "TDP",
     "మహేశ్వరి"
   ],
-  "kurnool|నిడ్జూరు": [
+  "kurnool|kurnool|నిడ్జూరు": [
     "TDP",
     "సుధాకర్ రెడ్డి"
   ],
-  "kurnool|ఎడురుర్": [
+  "kurnool|kurnool|ఎడురుర్": [
     "TDP",
     "శివకుమార్"
   ],
-  "visakhapatnam|గొట్టిపల్లి": [
+  "visakhapatnam|anandapuram|గొట్టిపల్లి": [
     "JSP",
     "తాడివాడ రమాదేవి"
   ],
-  "kurnool|బసవాపురం": [
+  "kurnool|kurnool|బసవాపురం": [
     "TDP",
     "రాములమ్మ"
   ],
-  "kurnool|సింగవరం": [
+  "kurnool|c-belagal|సింగవరం": [
     "TDP",
     "చిట్టెమ్మ"
   ],
-  "kurnool|గొల్లలదొడ్డి": [
+  "kurnool|c-belagal|గొల్లలదొడ్డి": [
     "TDP",
     "సుశీలమ్మ"
   ],
-  "nandyal|వీరాపురం": [
+  "nandyal|kothapalle|వీరాపురం": [
     "YSRCP",
     "కదిరి భాగ్యమ్మ"
   ],
-  "visakhapatnam|గంభీరం": [
+  "visakhapatnam|anandapuram|గంభీరం": [
     "TDP",
     "వానపల్లి ముత్యాలరావు"
   ],
-  "visakhapatnam|బోని": [
+  "visakhapatnam|anandapuram|బోని": [
     "TDP",
     "సురాల సత్య వరప్రసాద్"
   ],
-  "vizianagaram|పూసపాటిపాలెం": [
+  "vizianagaram|pusapatirega|పూసపాటిపాలెం": [
     "TDP",
     "రౌతు సరస్వతి"
   ],
-  "nellore|రాముడుపాలెం": [
+  "nellore|indukurpet|రాముడుపాలెం": [
     "YSRCP",
     "ఈగ కృష్ణవేణి"
   ],
-  "nellore|దేవిపేట": [
+  "nellore|indukurpet|దేవిపేట": [
     "TDP",
     "తన్నీరు సరోజనమ్మ"
   ],
-  "ysr-kadapa|ముదుమాల": [
+  "ysr-kadapa|brahmamgarimatham|ముదుమాల": [
     "TDP",
     "వెంకటరమణయ్య"
   ],
-  "ysr-kadapa|నాగిశెట్టిపల్లి": [
+  "ysr-kadapa|brahmamgarimatham|నాగిశెట్టిపల్లి": [
     "TDP",
     "స్వామిదాసు"
   ],
-  "nellore|నరసాపురం": [
+  "nellore|indukurpet|నరసాపురం": [
     "TDP",
     "అమరావతి"
   ],
-  "ysr-kadapa|రేకలకుంట": [
+  "ysr-kadapa|brahmamgarimatham|రేకలకుంట": [
     "TDP",
     "పెరుగు నాగేంద్ర"
   ],
-  "ysr-kadapa|తొట్లపల్లి": [
+  "ysr-kadapa|brahmamgarimatham|తొట్లపల్లి": [
     "TDP",
     "కొడవకంటి ప్రవీణ్"
   ],
-  "ysr-kadapa|సోమిరెడ్డిపల్లి": [
+  "ysr-kadapa|brahmamgarimatham|సోమిరెడ్డిపల్లి": [
     "TDP",
     "ఇటుకల ప్రశాంతి"
   ],
-  "nellore|పున్నూర్": [
+  "nellore|indukurpet|పున్నూర్": [
     "OTH",
     "చౌటురు స్వరూప"
   ],
-  "ysr-kadapa|చింతకుంట": [
-    "TDP",
-    "మాబుషరీఫ్"
+  "ysr-kadapa|duvvur|చింతకుంట": [
+    "BJP",
+    "సెగరి కల్పన"
   ],
-  "nellore|సోమరాజుపల్లి": [
+  "nellore|indukurpet|సోమరాజుపల్లి": [
     "TDP",
     "మగ్గం శ్రీనివాసులు"
   ],
-  "nellore|మైపాడు": [
+  "nellore|indukurpet|మైపాడు": [
     "TDP",
     "పి.శ్రీనివాసులు"
   ],
-  "ananthapuramu|అరవకూరు": [
+  "ananthapuramu|kudair|అరవకూరు": [
     "TDP",
     "బంది నరసింహులు"
   ],
-  "ysr-kadapa|వాసుదేవాపురం": [
+  "ysr-kadapa|rajupalem|వాసుదేవాపురం": [
     "TDP",
     "మల్లారం చెన్నకేశవులు"
   ],
-  "ysr-kadapa|ఏరువలపాలెం": [
+  "ysr-kadapa|rajupalem|ఏరువలపాలెం": [
     "TDP",
     "మహబూబ్ షరీఫ్"
   ],
-  "ysr-kadapa|పర్లపాడు": [
+  "ysr-kadapa|rajupalem|పర్లపాడు": [
     "TDP",
     "తోట సాహితి"
   ],
-  "ysr-kadapa|అర్కటవేముల": [
+  "ysr-kadapa|rajupalem|అర్కటవేముల": [
     "TDP",
     "కందుకూరి శివజ్యోతి"
   ],
-  "ysr-kadapa|సిహెచ్కల్లియూరు": [
+  "ysr-kadapa|rajupalem|సిహెచ్కల్లియూరు": [
     "TDP",
     "గుడిసెలపల్లి పెద్దక్క"
   ],
-  "west-godavari|రావిపాడు": [
+  "west-godavari|poduru|రావిపాడు": [
     "TDP",
     "రాపాక సత్తిపండు"
   ],
-  "ysr-kadapa|గాడేగూడూరు": [
+  "ysr-kadapa|rajupalem|గాడేగూడూరు": [
     "TDP",
     "ఉమాకాంతరెడ్డి"
   ],
-  "ysr-kadapa|వెంగళాయపల్లి": [
+  "ysr-kadapa|rajupalem|వెంగళాయపల్లి": [
     "TDP",
     "పూడూరు విజయశ్రీ"
   ],
-  "ysr-kadapa|తంగుటూరు": [
+  "ysr-kadapa|rajupalem|తంగుటూరు": [
     "TDP",
     "నడిపి సుబ్బరాయుడు"
   ],
-  "ysr-kadapa|కొర్రపాడు": [
+  "ysr-kadapa|muddanur|కొర్రపాడు": [
     "TDP",
     "జెల్లి శ్రావణి"
   ],
-  "eluru|సీతారాంపురం": [
+  "eluru|agiripalli|సీతారాంపురం": [
     "TDP",
-    "ఎం.రమాదేవి"
+    "ఆకిరెడ్డి కుమారి"
   ],
-  "krishna|చోడవరం": [
+  "krishna|nagayalanka|చోడవరం": [
     "JSP",
     "వెంకట రమణ"
   ],
-  "krishna|చేవెండ్ర": [
+  "krishna|pedana|చేవెండ్ర": [
     "JSP",
     "బొప్పన సంధ్య రాణి"
   ],
-  "west-godavari|దుంపగడప": [
+  "west-godavari|akividu|దుంపగడప": [
     "TDP",
     "పిన్నమరాజు పద్మ"
   ],
-  "west-godavari|గుమ్ములూరు": [
+  "west-godavari|akividu|గుమ్ములూరు": [
     "TDP",
     "చల్లపల్లి అచ్చుమ్మ"
   ],
-  "west-godavari|చెరుకుమిల్లి": [
+  "west-godavari|akividu|చెరుకుమిల్లి": [
     "TDP",
     "మంతెన సత్యవతి"
   ],
-  "west-godavari|మట్టపర్రు": [
+  "west-godavari|poduru|మట్టపర్రు": [
     "TDP",
     "ఉమా సురేశ్వరి"
   ],
-  "west-godavari|తరటావ": [
+  "west-godavari|akividu|తరటావ": [
     "TDP",
     "గంగుల విజయలక్ష్మి"
   ],
-  "west-godavari|మందపాడు": [
+  "west-godavari|akividu|మందపాడు": [
     "TDP",
     "కట్ట శివగంగ"
   ],
-  "prakasam|తుమ్మలచెరువు": [
+  "prakasam|tarlupadu|తుమ్మలచెరువు": [
     "TDP",
     "మద్దిగుంట్ల కాశయ్య"
   ],
-  "palnadu|నెహ్రూనగర్తండా": [
+  "palnadu|durgi|నెహ్రూనగర్తండా": [
     "TDP",
     "నాగరాజు నాయక్"
   ],
-  "palnadu|ఓబులేశునిపల్లి": [
+  "palnadu|durgi|ఓబులేశునిపల్లి": [
     "TDP",
     "రావిపాటి పుల్లయ్య"
   ],
-  "palnadu|పోలిపల్లి": [
+  "palnadu|durgi|పోలిపల్లి": [
     "TDP",
     "ముత్తినేని ధనలక్ష్మి"
   ],
-  "palnadu|రాజానగర్": [
+  "palnadu|durgi|రాజానగర్": [
     "TDP",
     "భూక్యా నాగమణి"
   ],
-  "palnadu|శ్యామరాజుపురం": [
+  "palnadu|durgi|శ్యామరాజుపురం": [
     "TDP",
     "బట్టు శ్రీను"
   ],
-  "palnadu|తెరాల": [
+  "palnadu|durgi|తెరాల": [
     "TDP",
     "అంకిపల్లి ఎలీషా బాబు"
   ],
-  "palnadu|కంచరగుంట": [
+  "palnadu|durgi|కంచరగుంట": [
     "TDP",
     "వంకమల్ల వెంకట్రావమ్మ"
   ],
-  "palnadu|కాకిరాల": [
+  "palnadu|durgi|కాకిరాల": [
     "TDP",
     "పోలేపల్లి అచ్చయ్య"
   ],
-  "palnadu|జంగమహేశ్వరపాడు": [
+  "palnadu|durgi|జంగమహేశ్వరపాడు": [
     "TDP",
     "కంచెర్ల నాగలక్ష్మి"
   ],
-  "palnadu|దుర్గి": [
+  "palnadu|durgi|దుర్గి": [
     "TDP",
     "శెట్టిపల్లి సీతమ్మ"
   ],
-  "palnadu|ధర్మవరం": [
+  "palnadu|durgi|ధర్మవరం": [
     "TDP",
     "నాగెండ్ల మేరమ్మ"
   ],
-  "palnadu|ఆత్మకూరు": [
+  "palnadu|durgi|ఆత్మకూరు": [
     "TDP",
     "బృంగ ఆదెమ్మ"
   ],
-  "eluru|కొత్తఈదర": [
+  "eluru|agiripalli|కొత్తఈదర": [
     "TDP",
     "బెక్కం సుహాసిని"
   ],
-  "palnadu|అడిగొప్పుల": [
+  "palnadu|durgi|అడిగొప్పుల": [
     "TDP",
     "నలబోతు పద్మావతి"
   ],
-  "srikakulam|పల్లిపేట": [
+  "srikakulam|polaki|పల్లిపేట": [
     "TDP",
     "టి.రామకృష్ణ"
   ],
-  "chittoor|వేపంజరి": [
+  "chittoor|gangadhara-nellore|వేపంజరి": [
     "TDP",
     "రేణుక"
   ],
-  "chittoor|పచ్చిగుంట": [
+  "chittoor|gangadhara-nellore|పచ్చిగుంట": [
     "TDP",
     "మారకొండయ్య"
   ],
-  "chittoor|బంగారెడ్డిపల్లె": [
+  "chittoor|gangadhara-nellore|బంగారెడ్డిపల్లె": [
     "OTH",
     "మునసామిరెడ్డి"
   ],
-  "chittoor|నందనూరు": [
+  "chittoor|gangadhara-nellore|నందనూరు": [
     "TDP",
     "రామ్మూర్తి నాయుడు"
   ],
-  "chittoor|కటికపల్లె": [
+  "chittoor|srirangarajapuram|కటికపల్లె": [
     "TDP",
     "కుమారి"
   ],
-  "chittoor|చిల్లమాకులపల్లె": [
+  "chittoor|srirangarajapuram|చిల్లమాకులపల్లె": [
     "YSRCP",
     "మునిరత్నంరెడ్డి"
   ],
-  "vizianagaram|గాదెలమర్రివలస": [
+  "vizianagaram|merakamudidam|గాదెలమర్రివలస": [
     "TDP",
     "బి.శ్రీనివాస దొర"
   ],
-  "eluru|మాదేపల్లి": [
+  "eluru|eluru|మాదేపల్లి": [
     "TDP",
     "పైడిపాటి జ్యోతి"
   ],
-  "vizianagaram|చినబంటుపల్లి": [
+  "vizianagaram|merakamudidam|చినబంటుపల్లి": [
     "TDP",
     "కోట్ల అరుణకుమారి"
   ],
-  "vizianagaram|సోమలింగాపురం": [
+  "vizianagaram|merakamudidam|సోమలింగాపురం": [
     "TDP",
     "సూర్యనారాయణమ్మ"
   ],
-  "kurnool|పుల్లగుమ్మి": [
+  "kurnool|veldurthi|పుల్లగుమ్మి": [
     "TDP",
     "మూరసాని లక్ష్మమ్మ"
   ],
-  "kurnool|చెరుకులపాడు": [
+  "kurnool|veldurthi|చెరుకులపాడు": [
     "YSRCP",
     "శకుంతలమ్మ"
   ],
-  "kurnool|బొమ్మిరెడ్డిపల్లి": [
+  "kurnool|veldurthi|బొమ్మిరెడ్డిపల్లి": [
     "TDP",
     "ఈగల శ్రీనివాసులు"
   ],
-  "ananthapuramu|అమిడాల": [
+  "ananthapuramu|uravakonda|అమిడాల": [
     "TDP",
     "టి.శారదమ్మ"
   ],
-  "kurnool|అల్లుగుండు": [
+  "kurnool|veldurthi|అల్లుగుండు": [
     "TDP",
     "బాల మద్దయ్య"
   ],
-  "ananthapuramu|రాకెట్ల": [
+  "ananthapuramu|uravakonda|రాకెట్ల": [
     "YSRCP",
     "కే రాజప్ప"
   ],
-  "prakasam|పెదనాగులవరం": [
+  "prakasam|markapur|పెదనాగులవరం": [
     "TDP",
     "తురక రమణ"
   ],
-  "ananthapuramu|పెద్దకౌకుంట్ల": [
+  "ananthapuramu|uravakonda|పెద్దకౌకుంట్ల": [
     "TDP",
     "బి సంజీవ రాయుడు"
   ],
-  "ananthapuramu|నెరిమెట్ల": [
+  "ananthapuramu|uravakonda|నెరిమెట్ల": [
     "TDP",
     "ఆర్.ప్రమీలమ్మ"
   ],
-  "prakasam|నికరంపల్లి": [
+  "prakasam|markapur|నికరంపల్లి": [
     "TDP",
     "వెంకట రామిరెడ్డి"
   ],
-  "prakasam|ఎర్రరెడ్డిపాలెం": [
+  "prakasam|linga-samudram|ఎర్రరెడ్డిపాలెం": [
     "TDP",
     "లక్ష్మీరాజ్యం"
   ],
-  "krishna|తాడేపల్లి": [
+  "krishna|ghantasala|తాడేపల్లి": [
     "TDP",
     "కొండేటి శేఖర్‌బాబు"
   ],
-  "prakasam|వీరరాఘవునికోట": [
+  "prakasam|linga-samudram|వీరరాఘవునికోట": [
     "TDP",
     "కొండపనాయుడు"
   ],
-  "prakasam|పెంట్రాల": [
+  "prakasam|linga-samudram|పెంట్రాల": [
     "TDP",
     "కిలారి జయమ్మ"
   ],
-  "prakasam|చినపవని": [
+  "prakasam|linga-samudram|చినపవని": [
     "TDP",
     "సోంపల్లి శిరీష"
   ],
-  "krishna|కొత్తపల్లి": [
+  "krishna|ghantasala|కొత్తపల్లి": [
     "TDP",
     "బి.వాణి"
   ],
-  "krishna|దేవరకోట": [
+  "krishna|ghantasala|దేవరకోట": [
     "TDP",
     "పి.నాగలక్ష్మి"
   ],
-  "prakasam|గోగులదిన్నె": [
+  "prakasam|markapur|గోగులదిన్నె": [
     "TDP",
     "వెంకట లక్ష్మమ్మ"
   ],
-  "sri-sathya-sai|కెగుండమాల": [
+  "sri-sathya-sai|madakasira|కెగుండమాల": [
     "TDP",
     "తిమ్మరాజునాయక్"
   ],
-  "vizianagaram|పినతాడివాడ": [
+  "vizianagaram|denkada|పినతాడివాడ": [
     "TDP",
     "పల్లె సుజాత"
   ],
-  "prakasam|బొందలపాడు": [
+  "prakasam|markapur|బొందలపాడు": [
     "TDP",
     "ఎ.ఎస్‌.కోనమ్మ"
   ],
-  "prakasam|బోడపాడు": [
+  "prakasam|markapur|బోడపాడు": [
     "TDP",
     "రాగోల మల్లేశ్వరి"
   ],
-  "ananthapuramu|గన్నెవారిపల్లి": [
+  "ananthapuramu|tadipatri|గన్నెవారిపల్లి": [
     "TDP",
     "సుష్మ శ్రీ"
   ],
-  "ananthapuramu|ఎర్రగుంటపల్లి": [
+  "ananthapuramu|tadipatri|ఎర్రగుంటపల్లి": [
     "TDP",
     "ప్రమీలమ్మ"
   ],
-  "ananthapuramu|వెంకటరెడ్డిపల్లి": [
+  "ananthapuramu|tadipatri|వెంకటరెడ్డిపల్లి": [
     "TDP",
     "పుంజు అరుణ"
   ],
-  "vizianagaram|మోపాడ": [
+  "vizianagaram|denkada|మోపాడ": [
     "TDP",
     "విజయ్ కుమార్"
   ],
-  "ananthapuramu|వెలమకూరు": [
+  "ananthapuramu|tadipatri|వెలమకూరు": [
     "TDP",
     "తలారి ఓబయ్య"
   ],
-  "ananthapuramu|వీరాపురం": [
+  "ananthapuramu|tadipatri|వీరాపురం": [
     "TDP",
     "సువర్ణ"
   ],
-  "ananthapuramu|వంగనూరు": [
+  "ananthapuramu|tadipatri|వంగనూరు": [
     "TDP",
     "మాండ్ల అనిల్"
   ],
-  "ananthapuramu|ఊరిచింతల": [
+  "ananthapuramu|tadipatri|ఊరిచింతల": [
     "TDP",
     "హేమంత్ కుమార్ రెడ్డి"
   ],
-  "ananthapuramu|తేరన్నపల్లి": [
+  "ananthapuramu|tadipatri|తేరన్నపల్లి": [
     "TDP",
     "కూరపాటి లక్ష్మీదేవి"
   ],
-  "ananthapuramu|సజ్జలదిన్నె": [
+  "ananthapuramu|tadipatri|సజ్జలదిన్నె": [
     "TDP",
     "మల్లేశ్వరి"
   ],
-  "ananthapuramu|రావివెంకటంపల్లి": [
+  "ananthapuramu|tadipatri|రావివెంకటంపల్లి": [
     "TDP",
     "విజయ్ కుమార్"
   ],
-  "ananthapuramu|పెద్దపొలమాడ": [
+  "ananthapuramu|tadipatri|పెద్దపొలమాడ": [
     "TDP",
     "సౌజన్య"
   ],
-  "ananthapuramu|కొండెపల్లి": [
+  "ananthapuramu|tadipatri|కొండెపల్లి": [
     "TDP",
     "మాదినేని లోకేశ్వరనాయుడు"
   ],
-  "ysr-kadapa|విశ్వనాథపురం": [
+  "ysr-kadapa|mydukur|విశ్వనాథపురం": [
     "TDP",
     "గుత్తి వరలక్ష్మి"
   ],
-  "ananthapuramu|కోమలి": [
+  "ananthapuramu|tadipatri|కోమలి": [
     "TDP",
     "సుంకర నాగేంద్ర"
   ],
-  "ysr-kadapa|తిప్పిరెడ్డిపల్లి": [
+  "ysr-kadapa|mydukur|తిప్పిరెడ్డిపల్లి": [
     "TDP",
     "పోతురాజు సుబ్బమ్మ"
   ],
-  "ananthapuramu|రామనెపల్లి": [
+  "ananthapuramu|beluguppa|రామనెపల్లి": [
     "TDP",
     "వరలక్ష్మి"
   ],
-  "ysr-kadapa|శివపురం": [
+  "ysr-kadapa|mydukur|శివపురం": [
     "TDP",
     "గరెళ్ల విజయలక్ష్మి"
   ],
-  "ananthapuramu|కావేటిసముద్రం": [
+  "ananthapuramu|tadipatri|కావేటిసముద్రం": [
     "TDP",
     "మిద్దె అనురాధ"
   ],
-  "ysr-kadapa|మిట్టమనిపల్లి": [
+  "ysr-kadapa|mydukur|మిట్టమనిపల్లి": [
     "TDP",
     "అరికోటం పెద్ద ఓబులేసు"
   ],
-  "vizianagaram|గొలగాం": [
+  "vizianagaram|denkada|గొలగాం": [
     "TDP",
     "బూర్లే సరస్వతి"
   ],
-  "ysr-kadapa|దయన్ఖాన్పల్లి": [
+  "ysr-kadapa|mydukur|దయన్ఖాన్పల్లి": [
     "TDP",
     "పుల్లూరు నాగరాజు"
   ],
-  "ysr-kadapa|అదిరెడ్డిపల్లి": [
+  "ysr-kadapa|mydukur|అదిరెడ్డిపల్లి": [
     "TDP",
     "కాలవ చిన్నగురప్ప"
   ],
-  "vizianagaram|గంట్లాం": [
+  "vizianagaram|denkada|గంట్లాం": [
     "JSP",
     "యాగాటి సునీత"
   ],
-  "ysr-kadapa|పాప్పనపల్లి": [
+  "ysr-kadapa|mydukur|పాప్పనపల్లి": [
     "TDP",
     "నేరెళ్ల చిన్నరాముుడు"
   ],
-  "vizianagaram|డితాళ్లవలస": [
+  "vizianagaram|denkada|డితాళ్లవలస": [
     "TDP",
     "అట్టాడ గీత"
   ],
-  "ysr-kadapa|తువ్వపల్లి": [
+  "ysr-kadapa|mydukur|తువ్వపల్లి": [
     "TDP",
     "చెడమల రవణయ్య"
   ],
-  "ysr-kadapa|వొనిపెంట": [
+  "ysr-kadapa|mydukur|వొనిపెంట": [
     "TDP",
     "షాహిదాభాను"
   ],
-  "prakasam|డివిఎన్కాలనీ": [
+  "prakasam|tripuranthakam|డివిఎన్కాలనీ": [
     "TDP",
     "బాల చెన్నయ్య"
   ],
-  "ananthapuramu|బెలుగుప్ప": [
+  "ananthapuramu|beluguppa|బెలుగుప్ప": [
     "TDP",
     "తిప్పయ్య"
   ],
-  "ananthapuramu|నరసాపురం": [
+  "ananthapuramu|beluguppa|నరసాపురం": [
     "TDP",
     "ఉనుగురు అనంత"
   ],
-  "prakasam|విశ్వనాథపురం": [
+  "prakasam|linga-samudram|విశ్వనాథపురం": [
     "TDP",
     "కటిక ఏడుకొండలు"
   ],
-  "ananthapuramu|నక్కలపల్లి": [
+  "ananthapuramu|beluguppa|నక్కలపల్లి": [
     "TDP",
     "అఖిల"
   ],
-  "prakasam|సోమేపల్లి": [
+  "prakasam|tripuranthakam|సోమేపల్లి": [
     "JSP",
     "గుండారపు శ్రీను"
   ],
-  "ntr|ముష్టికుంట్ల": [
+  "ntr|tiruvuru|ముష్టికుంట్ల": [
     "TDP",
     "గద్దె సంధ్య"
   ],
-  "prakasam|మేడపి": [
+  "prakasam|tripuranthakam|మేడపి": [
     "TDP",
     "గుర్రం సునీల్"
   ],
-  "prakasam|లేళ్లపల్లి": [
+  "prakasam|tripuranthakam|లేళ్లపల్లి": [
     "TDP",
     "దార్ల పెద్ద శ్యాంబాబు"
   ],
-  "ntr|కొత్తూరు": [
+  "ntr|tiruvuru|కొత్తూరు": [
     "TDP",
     "శీలం మల్లారెడ్డి"
   ],
-  "prakasam|కెఅన్నసముద్రం": [
+  "prakasam|tripuranthakam|కెఅన్నసముద్రం": [
     "TDP",
     "అంకారావు"
   ],
-  "prakasam|కంకణాలపల్లి": [
+  "prakasam|tripuranthakam|కంకణాలపల్లి": [
     "TDP",
     "బైలడుగు కోటమ్మ"
   ],
-  "krishna|తలగడదీవి": [
+  "krishna|nagayalanka|తలగడదీవి": [
     "YSRCP",
     "నందిగం లక్ష్మి"
   ],
-  "prakasam|గొల్లపల్లి": [
+  "prakasam|tarlupadu|గొల్లపల్లి": [
     "TDP",
     "ఎనిబెర ఆదెమ్మ"
   ],
-  "prakasam|ఎండూరివారిపాలెం": [
+  "prakasam|tripuranthakam|ఎండూరివారిపాలెం": [
     "TDP",
     "ఎస్. వెంకటేశ్వర్లు"
   ],
-  "krishna|కమ్మనమోలు": [
+  "krishna|nagayalanka|కమ్మనమోలు": [
     "TDP",
     "కోనేటి స్వాములు"
   ],
-  "krishna|గుల్లలమోద": [
+  "krishna|nagayalanka|గుల్లలమోద": [
     "TDP",
     "కొక్కిలిగడ్డ నాగరాజు"
   ],
-  "ysr-kadapa|చామలూరు": [
+  "ysr-kadapa|kondapuram|చామలూరు": [
     "BJP",
     "పెద్ద ఓబన్న"
   ],
-  "krishna|ఆముదాలలంక": [
+  "ysr-kadapa|kondapuram|ఏటూరు": [
+    "TDP",
+    "పెద్దవెంకటయ్య"
+  ],
+  "krishna|challapalli|ఆముదాలలంక": [
     "OTH",
     "పొన్నమల రత్నకుమారి"
   ],
-  "ysr-kadapa|ఎర్రగుడి": [
+  "ysr-kadapa|kondapuram|ఎర్రగుడి": [
     "TDP",
     "ఎర్రగుడి నీలావతి"
   ],
-  "ysr-kadapa|యనమలచింతల": [
+  "ysr-kadapa|kondapuram|యనమలచింతల": [
     "TDP",
     "రాజేశ్వరి తొడిమల"
   ],
-  "ysr-kadapa|వెంకయ్యకాల్వ": [
+  "ysr-kadapa|kondapuram|వెంకయ్యకాల్వ": [
     "TDP",
     "రమేష్ నాయుడు"
   ],
-  "ysr-kadapa|తాళ్లప్రొద్దుటూరు": [
+  "ysr-kadapa|kondapuram|తాళ్లప్రొద్దుటూరు": [
     "TDP",
     "విష్ణుప్రసాద్ దేవరింటి"
   ],
-  "ysr-kadapa|ఎస్తిమ్మాపురం": [
+  "ysr-kadapa|kondapuram|ఎస్తిమ్మాపురం": [
     "TDP",
     "చీమల బాలనర్సమ్మ"
   ],
-  "ysr-kadapa|సంకేపల్లి": [
+  "ysr-kadapa|kondapuram|సంకేపల్లి": [
     "TDP",
     "సుదర్శన్ నాయుడు"
   ],
-  "visakhapatnam|రెడ్డిపల్లిఅగ్రహారం": [
+  "visakhapatnam|padmanabham|రెడ్డిపల్లిఅగ్రహారం": [
     "TDP",
     "అప్పలరాజు"
   ],
-  "ysr-kadapa|రేగడిపల్లి": [
+  "ysr-kadapa|kondapuram|రేగడిపల్లి": [
     "TDP",
     "రఘువీరానాయుడు"
   ],
-  "krishna|నాలి": [
+  "krishna|nagayalanka|నాలి": [
     "TDP",
     "చింతా లక్ష్మీ దేవి"
   ],
-  "ysr-kadapa|పొట్టిపాడు": [
+  "ysr-kadapa|kondapuram|పొట్టిపాడు": [
     "TDP",
     "రవణమ్మ చింతా"
   ],
-  "krishna|రామవరపుమోడి": [
+  "krishna|bantumilli|రామవరపుమోడి": [
     "TDP",
     "లేళ్ళ రమ్య"
   ],
-  "ysr-kadapa|ఓబన్నపేట": [
+  "ysr-kadapa|kondapuram|ఓబన్నపేట": [
     "TDP",
     "రామాంజనమ్మ"
   ],
-  "krishna|నాగేశ్వరరావుపేట": [
+  "krishna|bantumilli|నాగేశ్వరరావుపేట": [
     "TDP",
     "కాగిత కుమార స్వామి"
   ],
-  "ysr-kadapa|నేదరపేట": [
+  "ysr-kadapa|kondapuram|నేదరపేట": [
     "TDP",
     "సావిత్రి అమ్మేపల్లి"
   ],
-  "krishna|మల్లేశ్వరం": [
+  "krishna|bantumilli|మల్లేశ్వరం": [
     "TDP",
     "చెన్ను లక్ష్మి"
   ],
-  "krishna|కంచడం": [
+  "krishna|bantumilli|కంచడం": [
     "TDP",
     "నక్క పార్వతి"
   ],
-  "ysr-kadapa|ముచుమర్రి": [
+  "ysr-kadapa|kondapuram|ముచుమర్రి": [
     "TDP",
     "ఆదినారాయణ"
   ],
-  "ysr-kadapa|లావనూరు": [
+  "ysr-kadapa|kondapuram|లావనూరు": [
     "TDP",
     "రామాంజులమ్మ"
   ],
-  "visakhapatnam|పాండ్రంగి": [
+  "visakhapatnam|padmanabham|పాండ్రంగి": [
     "TDP",
     "కె.రామరాజు"
   ],
-  "ysr-kadapa|కెరామిరెడ్డిపల్లి": [
+  "ysr-kadapa|kondapuram|కెరామిరెడ్డిపల్లి": [
     "BJP",
     "వేల్పుల లత"
   ],
-  "ysr-kadapa|కొండాపురం": [
+  "ysr-kadapa|kondapuram|కొండాపురం": [
     "TDP",
     "చౌడం సునీల్"
   ],
-  "ysr-kadapa|కోనవారిపల్లి": [
+  "ysr-kadapa|kondapuram|కోనవారిపల్లి": [
     "TDP",
     "వెంకటకృష్ణారెడ్డి"
   ],
-  "ysr-kadapa|దొబ్బుడుపల్లి": [
+  "ysr-kadapa|yerraguntla|కోడూరు": [
+    "TDP",
+    "చింతా కనకమ్మ"
+  ],
+  "ysr-kadapa|kondapuram|దొబ్బుడుపల్లి": [
     "TDP",
     "పోతూరు వనజ"
   ],
-  "ysr-kadapa|బురుజుపల్లి": [
+  "ysr-kadapa|kondapuram|బురుజుపల్లి": [
     "BJP",
     "పీట్ల గంగాదేవి"
   ],
-  "ysr-kadapa|గొరిగనూరు": [
+  "ysr-kadapa|jammalamadugu|గొరిగనూరు": [
     "TDP",
     "కుళ్లు భవాని"
   ],
-  "ysr-kadapa|బికొట్టలపల్లి": [
+  "ysr-kadapa|kondapuram|బికొట్టలపల్లి": [
     "TDP",
     "బేబీరాణి ఆదిరెడ్డి"
   ],
-  "ysr-kadapa|బెడుదూరు": [
+  "ysr-kadapa|kondapuram|బెడుదూరు": [
     "TDP",
     "రామాంజనేయులు"
   ],
-  "ysr-kadapa|అనంతపురం": [
+  "ysr-kadapa|kondapuram|అనంతపురం": [
     "TDP",
     "వెంకటరామచంద్రారెడ్డి"
   ],
-  "ysr-kadapa|పెద్దదండ్లూరు": [
+  "ysr-kadapa|yerraguntla|సున్నపురాళ్లపల్లి": [
+    "BJP",
+    "పందిటి రాజమణి"
+  ],
+  "ysr-kadapa|jammalamadugu|పెద్దదండ్లూరు": [
     "BJP",
     "రాగి ఈశ్వరయ్య"
   ],
-  "ysr-kadapa|దుంపలగట్టు": [
+  "ysr-kadapa|khajipet|దుంపలగట్టు": [
     "TDP",
     "పసల పెద్దసుబ్బమ్మ"
   ],
-  "ysr-kadapa|ధర్మాపురం": [
+  "ysr-kadapa|jammalamadugu|ధర్మాపురం": [
     "BJP",
     "వెంకటరమణ"
   ],
-  "ysr-kadapa|గూడెంచెరువు": [
+  "ysr-kadapa|jammalamadugu|గూడెంచెరువు": [
     "BJP",
     "వెంకట సురేష్‌కుమార్"
   ],
-  "ysr-kadapa|చెన్నముక్కపల్లి": [
+  "ysr-kadapa|khajipet|చెన్నముక్కపల్లి": [
     "TDP",
     "తవ్వా సౌజన్య"
   ],
-  "ysr-kadapa|పిబొమ్మేపల్లి": [
+  "ysr-kadapa|jammalamadugu|పిబొమ్మేపల్లి": [
     "BJP",
     "ఉమాదేవి"
   ],
-  "ysr-kadapa|చెమ్ముల్లపల్లి": [
+  "ysr-kadapa|khajipet|చెమ్ముల్లపల్లి": [
     "TDP",
     "బుక్కన సుబ్బరాయుడు"
   ],
-  "ysr-kadapa|గండికొోట": [
+  "ysr-kadapa|jammalamadugu|గండికొోట": [
     "BJP",
     "నీలి శివమౌనిక"
   ],
-  "ysr-kadapa|దేవగుడి": [
+  "ysr-kadapa|jammalamadugu|దేవగుడి": [
     "BJP",
     "రాజేష్ కుమార్"
   ],
-  "ysr-kadapa|భూమాయపల్లి": [
+  "ysr-kadapa|khajipet|భూమాయపల్లి": [
     "TDP",
     "జి.అనురాధ"
   ],
-  "ysr-kadapa|అప్పనపల్లి": [
+  "ysr-kadapa|khajipet|అప్పనపల్లి": [
     "TDP",
     "రమణమ్మ కొరముట్ల"
   ],
-  "ysr-kadapa|శేషారెడ్డిపల్లి": [
+  "ysr-kadapa|jammalamadugu|శేషారెడ్డిపల్లి": [
     "TDP",
     "భూమిరెడ్డి ప్రసాద్‌రెడ్డి"
   ],
-  "ysr-kadapa|పిసుగుమంచిపల్లి": [
+  "ysr-kadapa|jammalamadugu|పిసుగుమంచిపల్లి": [
     "TDP",
     "భీమచర్ల వినోద"
   ],
-  "ysr-kadapa|ఆంజనేయకొట్టాలు": [
+  "ysr-kadapa|khajipet|ఆంజనేయకొట్టాలు": [
     "TDP",
     "బిజ్జం నాగస్వర్ణలత"
   ],
-  "ysr-kadapa|ఎస్ఉప్పలపాడు": [
+  "ysr-kadapa|jammalamadugu|ఎస్ఉప్పలపాడు": [
     "TDP",
     "జీవమణి వెంకటయ్య"
   ],
-  "ysr-kadapa|మొరగుడి": [
+  "ysr-kadapa|jammalamadugu|మొరగుడి": [
     "TDP",
     "చౌడం వెంకటలక్ష్మి"
   ],
-  "ysr-kadapa|పొన్నతోట": [
+  "ysr-kadapa|jammalamadugu|పొన్నతోట": [
     "TDP",
     "వెంకటలక్ష్మమ్మ"
   ],
-  "ysr-kadapa|అంబావరం": [
+  "ysr-kadapa|jammalamadugu|అంబావరం": [
     "TDP",
     "వెంకటగోపాల్"
   ],
-  "ysr-kadapa|జిల్లేళ్ల": [
+  "ysr-kadapa|duvvur|జిల్లేళ్ల": [
     "TDP",
     "గంగుల కళావతి"
   ],
-  "ysr-kadapa|వెంకుపల్లి": [
+  "ysr-kadapa|duvvur|వెంకుపల్లి": [
     "TDP",
     "సుబ్బారాయుడు"
   ],
-  "ysr-kadapa|టిసల్లబసయపల్లి": [
+  "ysr-kadapa|duvvur|టిసల్లబసయపల్లి": [
     "YSRCP",
     "కె. నాగయ్య"
   ],
-  "visakhapatnam|చెరికండం": [
+  "visakhapatnam|padmanabham|చెరికండం": [
     "TDP",
     "వాడపల్లి రేణుక"
   ],
-  "visakhapatnam|బీఆర్తాళ్లవలస": [
+  "visakhapatnam|padmanabham|బీఆర్తాళ్లవలస": [
     "TDP",
     "చందక గౌతమి"
   ],
-  "ysr-kadapa|సంజీవరెడ్డిపల్లి": [
+  "ysr-kadapa|duvvur|సంజీవరెడ్డిపల్లి": [
     "YSRCP",
     "వీరభద్రారెడ్డి"
   ],
-  "ysr-kadapa|పెద్దజొన్నవరం": [
+  "ysr-kadapa|duvvur|పెద్దజొన్నవరం": [
     "TDP",
     "వెంకటేశ్వరరెడ్డి"
   ],
-  "guntur|గోగులమూడి": [
+  "guntur|pedanandipadu|గోగులమూడి": [
     "TDP",
     "వేజెండ్ల లక్ష్మి"
   ],
-  "ysr-kadapa|నారాయణపల్లి": [
+  "ysr-kadapa|duvvur|నారాయణపల్లి": [
     "TDP",
     "ఏరువ లక్ష్మీదేవి"
   ],
-  "guntur|పుసులూరు": [
+  "guntur|pedanandipadu|పుసులూరు": [
     "TDP",
     "రాపూరి చెంచులక్ష్మి"
   ],
-  "ananthapuramu|ఇగుడూరు": [
+  "ananthapuramu|tadipatri|ఇగుడూరు": [
     "TDP",
     "నారాయణస్వామి"
   ],
-  "kurnool|బోయబొంతిరాళ్ల": [
+  "kurnool|krishnagiri|బోయబొంతిరాళ్ల": [
     "TDP",
     "రంగన్న"
   ],
-  "guntur|అన్నపర్రు": [
+  "guntur|pedanandipadu|అన్నపర్రు": [
     "TDP",
     "పుల్లగూర సామ్యేలు"
   ],
-  "ysr-kadapa|ఎంయెర్రబల్లి": [
+  "ysr-kadapa|duvvur|ఎంయెర్రబల్లి": [
     "TDP",
     "వెంకటసుబ్బారెడ్డి"
   ],
-  "kurnool|లక్కసాగరం": [
+  "kurnool|krishnagiri|లక్కసాగరం": [
     "TDP",
     "కురవ సుంకన్న"
   ],
-  "ananthapuramu|హుస్సేనాపురం": [
+  "ananthapuramu|tadipatri|హుస్సేనాపురం": [
     "TDP",
     "గురు లక్ష్మి"
   ],
-  "ysr-kadapa|మూడిండ్లపల్లి": [
+  "ysr-kadapa|duvvur|మూడిండ్లపల్లి": [
     "TDP",
     "పంగా సంజమ్మ"
   ],
-  "ysr-kadapa|మదిరేపల్లి": [
+  "ysr-kadapa|duvvur|మదిరేపల్లి": [
     "TDP",
     "వెంకటసుబ్బయ్య"
   ],
-  "kurnool|షోయర్రగుడి": [
+  "kurnool|krishnagiri|షోయర్రగుడి": [
     "TDP",
     "సీతామహాలక్ష్మి"
   ],
-  "ysr-kadapa|మాచనపల్లి": [
+  "ysr-kadapa|duvvur|మాచనపల్లి": [
     "TDP",
     "మోటకట్ల రాజేష్"
   ],
-  "kurnool|తొగర్చోడు": [
+  "kurnool|krishnagiri|తొగర్చోడు": [
     "TDP",
     "రామాంజినేయులు"
   ],
-  "kurnool|కంబాలపాడు": [
+  "kurnool|krishnagiri|కంబాలపాడు": [
     "TDP",
     "కేఈ రమాదేవి"
   ],
-  "ysr-kadapa|కృష్ణంపల్లి": [
+  "ysr-kadapa|duvvur|కృష్ణంపల్లి": [
     "TDP",
     "వెంకటసుబ్బయ్య"
   ],
-  "ananthapuramu|గంగదేవిపల్లి": [
+  "ananthapuramu|tadipatri|గంగదేవిపల్లి": [
     "TDP",
     "గోవిందమ్మ"
   ],
-  "ysr-kadapa|కనగూడూరు": [
+  "ysr-kadapa|duvvur|కనగూడూరు": [
     "TDP",
     "బోదనపు శివశంకర్"
   ],
-  "ysr-kadapa|గుడిపాడు": [
+  "ysr-kadapa|duvvur|గుడిపాడు": [
     "TDP",
     "బొరెడ్డి రాజేశ్వరి"
   ],
-  "ananthapuramu|దిగువపల్లి": [
+  "ananthapuramu|tadipatri|దిగువపల్లి": [
     "TDP",
     "గంగరత్నమ్మ"
   ],
-  "ysr-kadapa|దువ్వూర్": [
+  "ysr-kadapa|duvvur|దువ్వూర్": [
     "TDP",
     "శెట్టి సావిత్రి"
   ],
-  "ysr-kadapa|బుక్కాయపల్లి": [
+  "ysr-kadapa|muddanur|చింతకుంట": [
+    "TDP",
+    "మాబుషరీఫ్"
+  ],
+  "ysr-kadapa|duvvur|బుక్కాయపల్లి": [
     "TDP",
     "తెరాని ఓబులమ్మ"
   ],
-  "ysr-kadapa|బయనపల్లి": [
+  "ysr-kadapa|duvvur|బయనపల్లి": [
     "TDP",
     "వెంకట పవన్‌కుమార్"
   ],
-  "srikakulam|గొట్టిపల్లి": [
+  "srikakulam|narasannapeta|గొట్టిపల్లి": [
     "TDP",
     "అవ్వ తేజేశ్వరి"
   ],
-  "ysr-kadapa|అన్నపుశాస్త్రులపల్లి": [
+  "ysr-kadapa|duvvur|అన్నపుశాస్త్రులపల్లి": [
     "TDP",
     "సావిత్రీదేవి"
   ],
-  "ysr-kadapa|కెకొత్తపల్లి": [
+  "ysr-kadapa|muddanur|కెకొత్తపల్లి": [
     "BJP",
     "సోమా శాంతయ్య"
   ],
-  "chittoor|పాతపాలెం": [
+  "chittoor|gangadhara-nellore|పాతపాలెం": [
     "TDP",
     "అమ్ములు"
   ],
-  "chittoor|కొత్తవెంకటాపురం": [
+  "chittoor|gangadhara-nellore|కొత్తవెంకటాపురం": [
     "TDP",
     "జితేంద్ర నాయుడు"
   ],
-  "chittoor|కోదండరామాపురం": [
+  "chittoor|palasamudram|కోదండరామాపురం": [
     "TDP",
     "దొరస్వామి"
   ],
-  "chittoor|బాలకృష్ణాపురం": [
+  "chittoor|palasamudram|బాలకృష్ణాపురం": [
     "TDP",
     "కరుణ"
   ],
-  "chittoor|ఎస్బీఆర్కండ్రిగ": [
+  "chittoor|palasamudram|ఎస్బీఆర్కండ్రిగ": [
     "TDP",
     "ప్రేమ"
   ],
-  "kurnool|రాంపల్లి": [
+  "kurnool|tuggali|రాంపల్లి": [
     "TDP",
     "జానకమ్మ"
   ],
-  "kurnool|తుగ్గలి": [
+  "kurnool|tuggali|తుగ్గలి": [
     "TDP",
     "సాయి చంద్రిక"
   ],
-  "prakasam|రేగుమానిపల్లి": [
+  "prakasam|peda-araveedu|రేగుమానిపల్లి": [
     "TDP",
     "డి. రవణమ్మ"
   ],
-  "prakasam|ఎస్కొత్తపల్లి": [
+  "prakasam|peda-araveedu|ఎస్కొత్తపల్లి": [
     "TDP",
     "చంద్రశేఖర్ రెడ్డి"
   ],
-  "prakasam|పుచ్చకాయలపల్లి": [
+  "prakasam|peda-araveedu|పుచ్చకాయలపల్లి": [
     "YSRCP",
     "మారంరెడ్డి కృష్ణారెడ్డి"
   ],
-  "prakasam|తోకపల్లి": [
+  "prakasam|peda-araveedu|తోకపల్లి": [
     "TDP",
     "నరాల కళావతి"
   ],
-  "guntur|కారెంపూడిపాడు": [
+  "guntur|vatticherukuru|కారెంపూడిపాడు": [
     "TDP",
     "కోటేశ్వరమ్మ"
   ],
-  "guntur|లేమల్లెపాడు": [
+  "guntur|vatticherukuru|లేమల్లెపాడు": [
     "TDP",
     "నరసింహారావు"
   ],
-  "guntur|వింజనంపాడు": [
+  "guntur|vatticherukuru|వింజనంపాడు": [
     "TDP",
     "గట్టినేని శ్రీనివాసరావు"
   ],
-  "guntur|పుల్లడిగుంట": [
+  "guntur|vatticherukuru|పుల్లడిగుంట": [
     "TDP",
     "వెంకటేశ్వరనాయక్"
   ],
-  "guntur|సౌపాడు": [
+  "guntur|vatticherukuru|సౌపాడు": [
     "TDP",
     "వీరనారాయణ"
   ],
-  "ysr-kadapa|నల్లబల్లి": [
+  "ysr-kadapa|muddanur|నల్లబల్లి": [
     "TDP",
     "గుగ్గుళ్ల బాబురెడ్డి"
   ],
-  "ysr-kadapa|ఓబులాపురం": [
+  "ysr-kadapa|muddanur|ఓబులాపురం": [
     "TDP",
     "పూటకాల కల్పన"
   ],
-  "ysr-kadapa|రాజులగురువాయపల్లి": [
+  "ysr-kadapa|muddanur|రాజులగురువాయపల్లి": [
     "TDP",
     "విజయభాస్కర్‌రెడ్డి"
   ],
-  "ysr-kadapa|ఉప్పలూరు": [
+  "ysr-kadapa|peddamudium|ఉప్పలూరు": [
     "TDP",
     "లింగందిన్నె లక్ష్మీదేవి"
   ],
-  "east-godavari|కాపవరం": [
+  "east-godavari|korukonda|కాపవరం": [
     "OTH",
     "కమలా లక్ష్మి"
   ],
-  "eluru|కొత్తగూడెం": [
+  "eluru|denduluru|కొత్తగూడెం": [
     "TDP",
     "గొడవర్తి దేవమాత"
   ],
-  "srikakulam|వెంకటాపురం": [
+  "srikakulam|saravakota|వెంకటాపురం": [
     "TDP",
     "సుజనకుమారి"
   ],
-  "nellore|పెనుబర్తి": [
+  "nellore|rapur|పెనుబర్తి": [
     "TDP",
     "విజయభాస్కర్ రెడ్డి"
   ],
-  "srikakulam|కొబగాం": [
+  "srikakulam|narasannapeta|కొబగాం": [
     "YSRCP",
     "బగ్గు తవిటమ్మ"
   ],
-  "srikakulam|గూడెం": [
+  "srikakulam|srikakulam|గూడెం": [
     "TDP",
     "బొంగు రాజేశ్వరరావు"
   ],
-  "srikakulam|కొనుసులకొత్తూరు": [
+  "srikakulam|tekkali|కొనుసులకొత్తూరు": [
     "TDP",
     "ధర్మాన రాములమ్మ"
   ],
-  "srikakulam|ముఖలింగాపురం": [
+  "srikakulam|tekkali|ముఖలింగాపురం": [
     "TDP",
     "జన్ని కృష్ణారావు"
   ],
-  "vizianagaram|మధుపాడ": [
+  "vizianagaram|gurla|గొలగాం": [
+    "TDP",
+    "బూర్లే సరస్వతి"
+  ],
+  "vizianagaram|nellimarla|మధుపాడ": [
     "TDP",
     "నల్లం శ్రీదేవి"
   ],
-  "alluri-sitharama-raju|బరిసింగి": [
+  "alluri-sitharama-raju|paderu|బరిసింగి": [
     "TDP",
     "బోయిని చిలకమ్మా"
   ],
-  "west-godavari|మాలవానితిప్ప": [
+  "west-godavari|poduru|గుమ్ములూరు": [
+    "TDP",
+    "చల్లపల్లి అచ్చుమ్మ"
+  ],
+  "west-godavari|kalla|మాలవానితిప్ప": [
     "TDP",
     "రేవు సత్యవతి"
   ],
-  "west-godavari|అగర్రు": [
+  "west-godavari|palacole|అగర్రు": [
     "TDP",
     "పెన్మెత్స సూర్యనారాయణ రాజు"
   ],
-  "west-godavari|దగ్గులూరు": [
+  "west-godavari|palacole|దగ్గులూరు": [
     "TDP",
     "సామంతపూడి అవతారరాజు"
   ],
-  "west-godavari|కాపవరం": [
+  "west-godavari|palacole|కాపవరం": [
     "TDP",
     "అంగర వరప్రసాద్"
   ],
-  "west-godavari|వడ్లవానిపాలెం": [
+  "west-godavari|palacole|వడ్లవానిపాలెం": [
     "TDP",
     "జోగి బాలయ్య"
   ],
-  "eluru|పర్వతాపురం": [
+  "eluru|chatrai|పర్వతాపురం": [
     "YSRCP",
     "మిద్దె శివరామకృష్ణ"
   ],
-  "palnadu|మానుకొండవారిపాలెం": [
+  "krishna|pedana|చోడవరం": [
+    "JSP",
+    "వెంకట రమణ"
+  ],
+  "palnadu|chilakaluripet|మానుకొండవారిపాలెం": [
     "TDP",
     "కల్లి వీరారెడ్డి"
   ],
-  "palnadu|తేలుకుట్ల": [
+  "palnadu|gurazala|తేలుకుట్ల": [
     "TDP",
     "బత్తుల ఈశ్వరరావు"
   ],
-  "bapatla|కొత్తపాలెం": [
+  "bapatla|pittalavanipalem|కొత్తపాలెం": [
     "TDP",
     "డి.నాంచారమ్మ"
   ],
-  "prakasam|జిల్లెళ్లమూడి": [
+  "prakasam|kandukur|జిల్లెళ్లమూడి": [
     "TDP",
     "రావెళ్ల వెంకటేశ్వర్లు"
   ],
-  "prakasam|మాచవరం": [
+  "prakasam|naguluppala-padu|మాచవరం": [
     "OTH",
     "చిన్న బాబూరావు"
   ],
-  "prakasam|విక్కిరాలపేట": [
+  "prakasam|kandukur|విక్కిరాలపేట": [
     "TDP",
     "దానం కోటేశ్వరరావు"
   ],
-  "prakasam|ఆర్ఎల్పురం": [
+  "prakasam|chimakurthi|ఆర్ఎల్పురం": [
     "TDP",
     "కల్లూరి అమృత"
   ],
-  "prakasam|మల్లవరం": [
+  "prakasam|maddipadu|మల్లవరం": [
     "TDP",
     "యర్రంరెడ్డి తిరుపతమ్మ"
   ],
-  "prakasam|తలమల్ల": [
+  "prakasam|podili|తలమల్ల": [
     "YSRCP",
     "పాతూరి వెంకట సుశీల"
   ],
-  "prakasam|తుమ్మగుంట": [
+  "prakasam|podili|తుమ్మగుంట": [
     "TDP",
     "గుడిపాటి సలోమి"
   ],
-  "prakasam|నాయుడుపాలెం": [
+  "prakasam|gudluru|నాయుడుపాలెం": [
     "TDP",
     "పల్లె కృపమ్మ"
   ],
-  "nellore|ఊటుకూరు": [
+  "prakasam|tripuranthakam|గొల్లపల్లి": [
+    "TDP",
+    "ఎనిబెర ఆదెమ్మ"
+  ],
+  "prakasam|tripuranthakam|విశ్వనాథపురం": [
+    "TDP",
+    "కటిక ఏడుకొండలు"
+  ],
+  "nellore|vidavaluru|ఊటుకూరు": [
     "TDP",
     "తక్కెళ్లపాటి రమాదేవి"
   ],
-  "nandyal|తిమ్మాపురం": [
+  "nandyal|midthur|తిమ్మాపురం": [
     "TDP",
     "వట్టివాళ్ల లక్మీదేవి"
+  ],
+  "srikakulam|gara|కొర్లాం": [
+    "TDP",
+    "కొర్లం లక్ష్మి"
   ]
 };
