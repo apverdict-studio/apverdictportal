@@ -51,6 +51,8 @@ interface Unit {
 }
 
 interface ShareState {
+  /** DOM id of the shared card; the share link scrolls to and highlights it. */
+  anchor: string;
   spec: InsightShareSpec;
   text: string;
   file: string;
@@ -202,6 +204,7 @@ function InsightCard({
   onShare,
   phaseEn,
   phaseTe,
+  level,
 }: {
   tone: Tone;
   icon: ReactNode;
@@ -213,8 +216,10 @@ function InsightCard({
   onShare: (s: ShareState) => void;
   phaseEn: string;
   phaseTe: string;
+  level: "district" | "constituency" | "mandal";
 }) {
   const t = TONES[tone];
+  const anchorId = `insight-${level}-${tone}`;
   const name = te ? unit.nameTe : unit.nameEn;
   const sub = te ? unit.subTe : unit.subEn;
   const handleShare = () =>
@@ -224,9 +229,10 @@ function InsightCard({
         ? `🗳️ సర్పంచ్ ఇన్‌సైట్ (${phaseTe}): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`
         : `🗳️ Sarpanch Insight (${phaseEn}): ${label} – ${name}${sub ? ` (${sub})` : ""}: ${value}, ${detail}.`,
       file: `manaelectionresults-sarpanch-${tone}-${slug(unit.nameEn)}`,
+      anchor: anchorId,
     });
   return (
-    <div className={`flex flex-col rounded-2xl border-2 p-4 shadow-xs transition ${t.card}`}>
+    <div id={anchorId} className={`flex scroll-mt-24 flex-col rounded-2xl border-2 p-4 shadow-xs transition ${t.card}`}>
       <div className={`flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wide ${t.label}`}>
         <span className="inline-flex min-w-0 items-center gap-1.5">
           {icon}
@@ -439,7 +445,7 @@ function DistrictBars({
   if (rows.length === 0) return null;
   const legend: PartyCode[] = BAR_ORDER.filter((p) => rows.some((r) => (r.b.byParty[p] ?? 0) > 0));
   return (
-    <div className="mt-6 rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50/70 via-surface to-surface p-5 shadow-xs dark:border-amber-500/30 dark:from-amber-950/30">
+    <div id="insight-districts" className="mt-6 scroll-mt-24 rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50/70 via-surface to-surface p-5 shadow-xs dark:border-amber-500/30 dark:from-amber-950/30">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="inline-flex items-center gap-1.5 text-sm font-black text-ink">
@@ -529,6 +535,30 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
   const [shareState, setShareState] = useState<ShareState | null>(null);
   const [mode, setMode] = useState<Mode>("with");
 
+  // Shared links: ?view=with|without|only selects the tab; ?card=<id> scrolls to that card and highlights it.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const view = q.get("view");
+    if (view === "with" || view === "without" || view === "only") setMode(view);
+    const card = q.get("card");
+    if (!card || !/^insight-[a-z-]+$/.test(card)) return;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ring = ["ring-4", "ring-fuchsia-500", "ring-offset-2", "ring-offset-surface"];
+    const find = () => {
+      const el = document.getElementById(card);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add(...ring);
+        timer = setTimeout(() => el.classList.remove(...ring), 4000);
+        return;
+      }
+      if (++tries < 25) timer = setTimeout(find, 300); // mandal/constituency cards load a moment later
+    };
+    timer = setTimeout(find, 300);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/sarpanch?scope=mandals&phase=${phase}`)
@@ -612,7 +642,8 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         ? te ? " · ఏకగ్రీవాలు మాత్రమే" : " · unanimous only"
         : "";
   // "Most results in" means nothing when only unanimous wins are counted (always 100%).
-  const progressOrNull = (units: Unit[], minTotal: number) => (mode === "only" ? null : progressCard(units, minTotal));
+  const progressOrNull = (units: Unit[], minTotal: number, level: "district" | "constituency" | "mandal") =>
+    mode === "only" ? null : progressCard(units, minTotal, level);
 
   const ndaN = nda(stateV);
   const ysrN = stateV.byParty.YSRCP ?? 0;
@@ -653,6 +684,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         ? `🗳️ ఏపీ సర్పంచ్ ఫలితాలు (${phaseTe})${modeNote}: ${formatNumber(stateV.declared)} – కూటమి ${formatNumber(ndaN)} (${pct(ndaN, stateV.declared)}), వైసీపీ ${formatNumber(ysrN)} (${pct(ysrN, stateV.declared)}).`
         : `🗳️ AP Sarpanch results (${phaseEn})${modeNote}: ${formatNumber(stateV.declared)} – Kutami ${formatNumber(ndaN)} (${pct(ndaN, stateV.declared)}), YSRCP ${formatNumber(ysrN)} (${pct(ysrN, stateV.declared)}).`,
       file: `manaelectionresults-sarpanch-${phase === 0 ? "all-phases" : `phase${phase}`}-${mode}-summary`,
+      anchor: "insight-summary",
     });
 
   // All-district chart image (tall 4:5), same sort and tab as the on-page chart.
@@ -672,10 +704,11 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         ? `🗳️ జిల్లాల వారీగా సర్పంచ్ ఫలితాలు (${phaseTe})${modeNote}: కూటమి ${ndaLed} జిల్లాల్లో, వైసీపీ ${ysrLed} జిల్లాల్లో ఆధిక్యం.${top ? ` అత్యధిక కూటమి వాటా: ${top.nameTe} ${pct(nda(top.b), top.b.declared)}.` : ""}`
         : `🗳️ District-wise Sarpanch results (${phaseEn})${modeNote}: Kutami leads ${ndaLed} districts, YSRCP ${ysrLed}.${top ? ` Highest Kutami share: ${top.nameEn} ${pct(nda(top.b), top.b.declared)}.` : ""}`,
       file: `manaelectionresults-sarpanch-${phase === 0 ? "all-phases" : `phase${phase}`}-${mode}-districts`,
+      anchor: "insight-districts",
     });
   };
 
-  const standardCards = (units: Unit[], rawUnits: Unit[], minDeclared: number, fourth: ReactNode) => {
+  const standardCards = (level: "district" | "constituency" | "mandal", units: Unit[], rawUnits: Unit[], minDeclared: number, fourth: ReactNode) => {
     const eligible = units.filter((u) => u.b.declared >= minDeclared);
     const ndaTop = maxBy(eligible, (u) => share(nda(u.b), u.b.declared), (u) => u.b.declared);
     const ysrTop = maxBy(eligible.filter((u) => (u.b.byParty.YSRCP ?? 0) > 0), (u) => share(u.b.byParty.YSRCP ?? 0, u.b.declared), (u) => u.b.declared);
@@ -684,6 +717,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
       <>
         {ndaTop && (
           <InsightCard
+            level={level}
             tone="nda"
             icon={<Handshake className="h-4 w-4" />}
             label={te ? "కూటమి కంచుకోట" : "Kutami stronghold"}
@@ -698,6 +732,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         )}
         {ysrTop && (
           <InsightCard
+            level={level}
             tone="ysrcp"
             icon={<Trophy className="h-4 w-4" />}
             label={te ? "వైసీపీ బలమైన చోటు" : "YSRCP's best"}
@@ -712,6 +747,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         )}
         {unTop && (
           <InsightCard
+            level={level}
             tone="unanimous"
             icon={<CheckCheck className="h-4 w-4" />}
             label={te ? "అత్యధిక ఏకగ్రీవాలు" : "Most unanimous"}
@@ -729,10 +765,11 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
     );
   };
 
-  const progressCard = (units: Unit[], minTotal: number) => {
+  const progressCard = (units: Unit[], minTotal: number, level: "district" | "constituency" | "mandal") => {
     const top = maxBy(units.filter((u) => u.b.total >= minTotal), (u) => share(u.b.declared, u.b.total), (u) => u.b.declared);
     return top ? (
       <InsightCard
+        level={level}
         tone="progress"
         icon={<Gauge className="h-4 w-4" />}
         label={te ? "ఎక్కువ ఫలితాలు వెల్లడి" : "Most results in"}
@@ -753,6 +790,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
   const sweepCard =
     bigSweep && sweepParty ? (
       <InsightCard
+        level="mandal"
         tone="sweep"
         icon={<Sparkles className="h-4 w-4" />}
         label={te ? "క్లీన్ స్వీప్ మండలాలు" : "Clean-sweep mandals"}
@@ -769,7 +807,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
             phaseTe={phaseTe}
       />
     ) : (
-      progressOrNull(vMandals, 5)
+      progressOrNull(vMandals, 5, "mandal")
     );
 
   return (
@@ -807,7 +845,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
       </div>
 
       {/* Statewide overview: party pie + four colour stat tiles */}
-      <div className="mt-5 grid gap-4 lg:grid-cols-5">
+      <div id="insight-summary" className="mt-5 grid scroll-mt-24 gap-4 rounded-2xl lg:grid-cols-5">
         <div className="lg:col-span-3">
           <PartyDonut all={state} mode={mode} te={te} onShare={shareOverview} />
         </div>
@@ -857,7 +895,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
           title={te ? "జిల్లాల వారీగా" : "District-wise"}
           subtitle={te ? "కనీసం 20 ఫలితాలు వెల్లడైన జిల్లాలు" : "Districts with at least 20 results declared"}
         >
-          {standardCards(vDistricts, districts, 20, progressOrNull(vDistricts, 20))}
+          {standardCards("district", vDistricts, districts, 20, progressOrNull(vDistricts, 20, "district"))}
         </Section>
 
         {constituencies.length > 0 && (
@@ -867,7 +905,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
             title={te ? "నియోజకవర్గాల వారీగా" : "Constituency-wise"}
             subtitle={te ? "కనీసం 10 ఫలితాలు వెల్లడైన అసెంబ్లీ నియోజకవర్గాలు (గ్రామీణ మండలాలు)" : "Assembly constituencies with at least 10 results declared (rural mandals)"}
           >
-            {standardCards(vConstituencies, constituencies, 10, progressOrNull(vConstituencies, 10))}
+            {standardCards("constituency", vConstituencies, constituencies, 10, progressOrNull(vConstituencies, 10, "constituency"))}
           </Section>
         )}
 
@@ -878,7 +916,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
             title={te ? "మండలాల వారీగా" : "Mandal-wise"}
             subtitle={te ? "కనీసం 5 ఫలితాలు వెల్లడైన మండలాలు" : "Mandals with at least 5 results declared"}
           >
-            {standardCards(vMandals, mandals, 5, sweepCard)}
+            {standardCards("mandal", vMandals, mandals, 5, sweepCard)}
           </Section>
         )}
       </div>
@@ -894,6 +932,11 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
           spec={shareState.spec}
           te={te}
           shareText={shareState.text}
+          shareUrl={
+            typeof window !== "undefined"
+              ? `${window.location.origin}/?phase=${phase}&view=${mode}&card=${shareState.anchor}`
+              : "https://manaelectionresults.com/"
+          }
           fileName={shareState.file}
           onClose={() => setShareState(null)}
           subtitle={te ? `సర్పంచ్ ఇన్‌సైట్స్ · ${phaseTe} · ఆంధ్రప్రదేశ్ 2026` : `Sarpanch Insights · ${phaseEn} · Andhra Pradesh 2026`}

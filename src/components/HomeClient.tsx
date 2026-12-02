@@ -191,6 +191,11 @@ export function HomeClient({
   const [mandalFilter, setMandalFilter] = useState<string>("all");
   const [partyFilter, setPartyFilter] = useState<PartyCode | "all">("all");
   const [phaseFilter, setPhaseFilter] = useState<0 | 1 | 2 | 3>(0);
+  // Shared Sarpanch Insight links carry ?phase=0..3
+  useEffect(() => {
+    const ph = new URLSearchParams(window.location.search).get("phase");
+    if (ph === "0" || ph === "1" || ph === "2" || ph === "3") setPhaseFilter(Number(ph) as 0 | 1 | 2 | 3);
+  }, []);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [showAllRaces, setShowAllRaces] = useState(false);
   const [combineAlliance, setCombineAlliance] = useState(false);

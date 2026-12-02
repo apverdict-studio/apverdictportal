@@ -54,6 +54,8 @@ interface Props {
   spec: InsightShareSpec;
   te: boolean;
   shareText: string;
+  /** Card-specific link (opens the page on this card with the same phase and tab). */
+  shareUrl: string;
   fileName: string;
   onClose: () => void;
   /** Header line on the image, e.g. "Sarpanch Insights · Phase 3 · Andhra Pradesh 2026" */
@@ -329,10 +331,12 @@ function drawDistricts(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpe
   });
 }
 
-export function InsightShareModal({ spec, te, shareText, fileName, onClose, subtitle }: Props) {
+export function InsightShareModal({ spec, te, shareText, shareUrl, fileName, onClose, subtitle }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [copied, setCopied] = useState(false);
-  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#sarpanch-insights` : "https://manaelectionresults.com/";
+  // Phones: "Save" opens the share sheet (Save Image → Photos/Gallery) instead of a browser download.
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia?.("(pointer: coarse)").matches ?? false), []);
   const tall = spec.kind === "districts";
 
   useEffect(() => {
@@ -355,13 +359,26 @@ export function InsightShareModal({ spec, te, shareText, fileName, onClose, subt
   const toBlob = () =>
     new Promise<Blob | null>((resolve) => canvasRef.current?.toBlob((b) => resolve(b), "image/png") ?? resolve(null));
 
-  const handleDownload = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  const handleDownload = async () => {
+    const blob = await toBlob();
+    if (!blob) return;
+    const file = new File([blob], `${fileName}.png`, { type: "image/png" });
+    if (touch && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return; // user closed the share sheet
+      }
+    }
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.download = `${fileName}.png`;
-    a.href = canvas.toDataURL("image/png");
+    a.href = url;
+    document.body.appendChild(a);
     a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
 
   const handleWhatsApp = async () => {
@@ -433,7 +450,7 @@ export function InsightShareModal({ spec, te, shareText, fileName, onClose, subt
             className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-xs font-bold text-accent-fg transition hover:bg-accent-hover"
           >
             <Download className="h-4 w-4" />
-            <span>{te ? "డౌన్‌లోడ్" : "Save PNG"}</span>
+            <span>{touch ? (te ? "ఫోటో సేవ్" : "Save image") : te ? "డౌన్‌లోడ్" : "Save PNG"}</span>
           </button>
           <button
             type="button"
