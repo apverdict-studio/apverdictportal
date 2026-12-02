@@ -333,6 +333,7 @@ function drawDistricts(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpe
 
 export function InsightShareModal({ spec, te, shareText, shareUrl, fileName, onClose, subtitle }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fileRef = useRef<File | null>(null);
   const [copied, setCopied] = useState(false);
   // Phones: "Save" opens the share sheet (Save Image → Photos/Gallery) instead of a browser download.
   const [touch, setTouch] = useState(false);
@@ -348,7 +349,13 @@ export function InsightShareModal({ spec, te, shareText, shareUrl, fileName, onC
     if (spec.kind === "insight") drawInsight(ctx, spec, te, subtitle);
     else if (spec.kind === "summary") drawSummary(ctx, spec, te, subtitle);
     else drawDistricts(ctx, spec, te, subtitle);
-  }, [spec, te, subtitle]);
+    // Prepare the PNG file now: phones only allow share/download straight from a tap, so the
+    // click handlers below must not wait for canvas.toBlob().
+    fileRef.current = null;
+    canvas.toBlob((b) => {
+      if (b) fileRef.current = new File([b], `${fileName}.png`, { type: "image/png" });
+    }, "image/png");
+  }, [spec, te, subtitle, fileName]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -356,46 +363,53 @@ export function InsightShareModal({ spec, te, shareText, shareUrl, fileName, onC
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const toBlob = () =>
-    new Promise<Blob | null>((resolve) => canvasRef.current?.toBlob((b) => resolve(b), "image/png") ?? resolve(null));
-
-  const handleDownload = async () => {
-    const blob = await toBlob();
-    if (!blob) return;
-    const file = new File([blob], `${fileName}.png`, { type: "image/png" });
-    if (touch && navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        return;
-      } catch (err) {
-        if ((err as Error)?.name === "AbortError") return; // user closed the share sheet
-      }
+  const canShareFile = (file: File | null): file is File => {
+    try {
+      return Boolean(file && navigator.canShare?.({ files: [file] }));
+    } catch {
+      return false;
     }
-    const url = URL.createObjectURL(blob);
+  };
+
+  /** Plain browser download, started synchronously inside the tap. */
+  const downloadFile = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const file = fileRef.current;
+    const url = file ? URL.createObjectURL(file) : canvas.toDataURL("image/png");
     const a = document.createElement("a");
     a.download = `${fileName}.png`;
     a.href = url;
+    a.rel = "noopener";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (file) setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
-  const handleWhatsApp = async () => {
-    const text = `${shareText} ${shareUrl}`;
-    try {
-      const blob = await toBlob();
-      if (blob) {
-        const file = new File([blob], `${fileName}.png`, { type: "image/png" });
-        if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], text });
-          return;
-        }
-      }
-    } catch (err) {
-      if ((err as Error)?.name === "AbortError") return; // user closed the share sheet
+  // No await before navigator.share(): it must run in the same tap.
+  const handleDownload = () => {
+    const file = fileRef.current;
+    if (touch && canShareFile(file)) {
+      navigator.share({ files: [file] }).catch((err: Error) => {
+        if (err?.name !== "AbortError") downloadFile(); // share sheet unavailable: fall back to a download
+      });
+      return;
     }
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    downloadFile();
+  };
+
+  const handleWhatsApp = () => {
+    const text = `${shareText} ${shareUrl}`;
+    const openWa = () => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    const file = fileRef.current;
+    if (canShareFile(file)) {
+      navigator.share({ files: [file], text }).catch((err: Error) => {
+        if (err?.name !== "AbortError") openWa();
+      });
+      return;
+    }
+    openWa();
   };
 
   const handleCopy = async () => {
