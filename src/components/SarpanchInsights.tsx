@@ -512,6 +512,61 @@ function DistrictBars({
   );
 }
 
+/**
+ * Slicer: two True/False switches (Polled results, Unanimous) that map onto the three views.
+ * Both on = all results; Polled only = without unanimous; Unanimous only = only unanimous.
+ * The last switch that is on cannot be turned off (both off would show nothing).
+ */
+function SlicerSwitches({ mode, onChange, te }: { mode: Mode; onChange: (m: Mode) => void; te: boolean }) {
+  const polled = mode !== "only";
+  const unan = mode !== "without";
+  const set = (p: boolean, u: boolean) => onChange(p && u ? "with" : p ? "without" : "only");
+  const items = [
+    { key: "polled", on: polled, en: "Polled results", te: "పోలింగ్ ఫలితాలు", toggle: () => set(!polled, unan) },
+    { key: "unan", on: unan, en: "Unanimous", te: "ఏకగ్రీవాలు", toggle: () => set(polled, !unan) },
+  ];
+  return (
+    <div
+      className="inline-flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface-muted px-3 py-2 text-[11px] font-extrabold"
+      role="group"
+      aria-label={te ? "ఏకగ్రీవాల ఎంపిక" : "Unanimous filter"}
+    >
+      <span className="text-[10px] uppercase tracking-wider text-ink-muted">{te ? "చూపించు" : "Include"}</span>
+      {items.map((it) => {
+        const locked = it.on && items.filter((x) => x.on).length === 1;
+        return (
+          <button
+            key={it.key}
+            type="button"
+            role="switch"
+            aria-checked={it.on}
+            aria-disabled={locked}
+            onClick={() => !locked && it.toggle()}
+            title={locked ? (te ? "కనీసం ఒకటి ఆన్‌లో ఉండాలి" : "At least one must stay on") : undefined}
+            className={`inline-flex items-center gap-2 ${locked ? "cursor-not-allowed" : "cursor-pointer"}`}
+          >
+            <span
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition ${
+                it.on ? "bg-gradient-to-r from-fuchsia-600 to-violet-600" : "bg-slate-300 dark:bg-slate-600"
+              } ${locked ? "opacity-70" : ""}`}
+            >
+              <span className={`absolute h-4 w-4 rounded-full bg-white shadow transition-all ${it.on ? "left-[18px]" : "left-0.5"}`} />
+            </span>
+            <span className={it.on ? "text-ink" : "text-ink-muted"}>{te ? it.te : it.en}</span>
+            <span
+              className={`rounded px-1 py-px text-[9px] font-black uppercase ${
+                it.on ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" : "bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+              }`}
+            >
+              {it.on ? "True" : "False"}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Section({ icon, accent, title, subtitle, children }: { icon: ReactNode; accent: string; title: string; subtitle: string; children: ReactNode }) {
   return (
     <div>
@@ -823,23 +878,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-line bg-surface-muted p-1 text-[11px] font-extrabold" role="group" aria-label={te ? "ఏకగ్రీవాల ఎంపిక" : "Unanimous filter"}>
-          {([
-            { id: "with" as const, en: "All results", te: "అన్ని ఫలితాలు" },
-            { id: "without" as const, en: "Without unanimous", te: "ఏకగ్రీవాలు లేకుండా" },
-            { id: "only" as const, en: "Only unanimous", te: "ఏకగ్రీవాలు మాత్రమే" },
-          ]).map((o) => (
-            <button
-              key={o.id}
-              type="button"
-              aria-pressed={mode === o.id}
-              onClick={() => setMode(o.id)}
-              className={`rounded-lg px-3 py-1.5 transition ${mode === o.id ? "bg-gradient-to-r from-fuchsia-600 to-violet-600 text-white shadow-xs" : "text-ink-muted hover:text-ink"}`}
-            >
-              {te ? o.te : o.en}
-            </button>
-          ))}
-          </div>
+          <SlicerSwitches mode={mode} onChange={setMode} te={te} />
           <ShareButton onClick={shareOverview} te={te} />
         </div>
       </div>
