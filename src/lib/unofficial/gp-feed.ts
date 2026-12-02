@@ -9,6 +9,9 @@
 import type { PartyCode } from "@/types/election";
 import { mandalIdFromFeedKey } from "@/lib/unofficial/sources";
 import { activeLiveWindow } from "@/lib/live-schedule";
+import { PHASE3_UNANIMOUS_PATCH } from "@/data/panchayat-phase3-patch";
+
+const normTeKey = (s: string) => s.replace(/[\u200B-\u200D\uFEFF\s.\-()]/g, "").trim();
 
 const GP_URL = "https://apelectionresults.com/live/gp.json";
 const UA = "ManaElectionResults/1.0 (+https://manaelectionresults.com; civic election results portal)";
@@ -175,7 +178,7 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
       if (!districtSlug || !rawMandal) continue;
       const mandalId = mandalIdFromFeedKey(`${rawDist}/${rawMandal}`) ?? `${districtSlug}-${rawMandal}`;
       const phase: 1 | 2 | 3 = rawPhase === 1 ? 1 : rawPhase === 2 ? 2 : 3;
-      const status: GpVillageRow["status"] =
+      let status: GpVillageRow["status"] =
         rawStatus === "won"
           ? "won"
           : rawStatus === "unopposed"
@@ -183,7 +186,19 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
             : rawStatus === "reported"
               ? "reported"
               : "awaited";
-      const party = status === "awaited" ? null : mapGpParty(rawParty);
+      let party = status === "awaited" ? null : mapGpParty(rawParty);
+      let finalWinnerTe = String(winnerTe || "");
+      let finalRawParty = String(rawParty || "");
+
+      if (phase === 3 && status === "awaited") {
+        const patch = PHASE3_UNANIMOUS_PATCH[`${districtSlug}|${normTeKey(String(villageTe || ""))}`];
+        if (patch) {
+          status = "unopposed";
+          party = patch[0];
+          finalWinnerTe = patch[1];
+          finalRawParty = patch[0];
+        }
+      }
 
       const row: GpVillageRow = {
         id: `${mandalId}-${i}`,
@@ -193,9 +208,9 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
         villageTe: String(villageTe || villageEn || ""),
         villageEn: String(villageEn || villageTe || ""),
         phase,
-        winnerTe: String(winnerTe || ""),
+        winnerTe: finalWinnerTe,
         party,
-        rawParty: String(rawParty || ""),
+        rawParty: finalRawParty,
         status,
         margin: typeof rawMargin === "number" && rawMargin > 0 ? rawMargin : 0,
       };
@@ -216,8 +231,14 @@ async function fetchAndParseGp(): Promise<GpFeedCache | null> {
       addToBucket(byMandal[mandalId][phase], row);
     }
 
+    const patchTs = "2026-12-02T10:00:00.000Z";
+    const updated =
+      raw.updated && Date.parse(raw.updated) > Date.parse(patchTs)
+        ? raw.updated
+        : patchTs;
+
     return {
-      updated: raw.updated ?? null,
+      updated,
       fetchedAt: Date.now(),
       rows,
       byDistrict,
