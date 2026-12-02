@@ -661,7 +661,7 @@ export function HomeClient({
   const panchayatStatewideOnly =
     activeTab === "panchayat" && selectedYear === 2026 && !hasDistrictPanchayatData && scopeRaces.length === 0;
 
-  // Declared / in-progress counts per panchayat phase, from recorded races.
+  // Declared / in-progress counts per panchayat phase, from recorded races + live GP phase totals.
   const phaseProgress = useMemo(() => {
     const out: Record<0 | 1 | 2 | 3, { declared: number; counting: number; reported?: boolean }> = {
       0: { declared: 0, counting: 0 },
@@ -678,17 +678,31 @@ export function HomeClient({
       }
     }
     if (out[0].declared === 0 && out[0].counting === 0) {
-      for (const w of wardSummaries) {
-        if (w.level !== "gp" || !w.gpPhase || !w.won) continue;
-        const n = Object.values(w.won).reduce((a, b) => a + (b ?? 0), 0);
-        out[w.gpPhase].declared += n;
-        out[0].declared += n;
-        out[w.gpPhase].reported = true;
+      let sumDeclared = 0;
+      for (const ph of [1, 2, 3] as const) {
+        const gpDec = gpPhaseTotals[ph]?.declared ?? 0;
+        if (gpDec > 0) {
+          out[ph].declared = gpDec;
+          out[ph].reported = true;
+          sumDeclared += gpDec;
+        }
+      }
+      if (sumDeclared > 0) {
+        out[0].declared = sumDeclared;
         out[0].reported = true;
+      } else {
+        for (const w of wardSummaries) {
+          if (w.level !== "gp" || !w.gpPhase || !w.won) continue;
+          const n = Object.values(w.won).reduce((a, b) => a + (b ?? 0), 0);
+          out[w.gpPhase].declared += n;
+          out[0].declared += n;
+          out[w.gpPhase].reported = true;
+          out[0].reported = true;
+        }
       }
     }
     return out;
-  }, [races, wardSummaries]);
+  }, [races, wardSummaries, gpPhaseTotals]);
 
   // All Mandals available inside the currently selected district (for selected phase)
   const districtMandals = useMemo(() => {
