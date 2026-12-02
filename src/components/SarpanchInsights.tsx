@@ -36,6 +36,8 @@ interface Props {
   byDistrict: Record<string, Record<0 | 1 | 2 | 3, GpTallyBucket>>;
   phase: Phase;
   lang: "te" | "en";
+  /** Opens a district in the Sarpanch explorer (District → Constituency → Mandal → Panchayat) below. */
+  onOpenDistrict: (slug: string) => void;
 }
 
 interface Unit {
@@ -421,7 +423,17 @@ function sortDistrictRows(units: Unit[]) {
     .sort((a, b) => share(nda(b.b), b.b.declared) - share(nda(a.b), a.b.declared) || b.b.declared - a.b.declared);
 }
 
-function DistrictBars({ units, te, onShare }: { units: Unit[]; te: boolean; onShare: () => void }) {
+function DistrictBars({
+  units,
+  te,
+  onShare,
+  onOpenDistrict,
+}: {
+  units: Unit[];
+  te: boolean;
+  onShare: () => void;
+  onOpenDistrict: (slug: string) => void;
+}) {
   const [hover, setHover] = useState<string | null>(null);
   const rows = sortDistrictRows(units);
   if (rows.length === 0) return null;
@@ -453,10 +465,12 @@ function DistrictBars({ units, te, onShare }: { units: Unit[]; te: boolean; onSh
           const k = nda(u.b);
           const y = u.b.byParty.YSRCP ?? 0;
           return (
-            <Link
+            <button
               key={u.id}
-              href={u.href}
-              className={`grid grid-cols-[6.5rem_1fr_7.5rem] items-center gap-2 rounded-lg px-1.5 py-1 text-xs transition sm:grid-cols-[9rem_1fr_9rem] ${hover === u.id ? "bg-surface-strong" : ""}`}
+              type="button"
+              onClick={() => onOpenDistrict(u.id)}
+              title={te ? `${u.nameTe}: మండలాలు & పంచాయతీల వారీగా చూడండి` : `${u.nameEn}: see mandals & panchayats`}
+              className={`grid w-full cursor-pointer grid-cols-[6.5rem_1fr_7.5rem] items-center gap-2 rounded-lg px-1.5 py-1 text-left text-xs transition sm:grid-cols-[9rem_1fr_9rem] ${hover === u.id ? "bg-surface-strong" : ""}`}
               onMouseEnter={() => setHover(u.id)}
               onMouseLeave={() => setHover(null)}
             >
@@ -479,12 +493,14 @@ function DistrictBars({ units, te, onShare }: { units: Unit[]; te: boolean; onSh
                 {pct(y, u.b.declared)}
                 <span className="hidden sm:inline"> · n={formatNumber(u.b.declared)}</span>
               </span>
-            </Link>
+            </button>
           );
         })}
       </div>
       <p className="mt-2 text-[10px] font-semibold text-ink-muted">
-        {te ? "కుడివైపు: కూటమి % · వైసీపీ % · వెల్లడైన సంఖ్య (n)" : "Right: Kutami % · YSRCP % · declared count (n)"}
+        {te
+          ? "కుడివైపు: కూటమి % · వైసీపీ % · వెల్లడైన సంఖ్య (n) · ఏదైనా జిల్లాను నొక్కితే దాని మండలాలు & పంచాయతీలు కింద తెరుచుకుంటాయి"
+          : "Right: Kutami % · YSRCP % · declared count (n) · tap a district to open its mandals & panchayats below"}
       </p>
     </div>
   );
@@ -505,7 +521,7 @@ function Section({ icon, accent, title, subtitle, children }: { icon: ReactNode;
   );
 }
 
-export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
+export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict }: Props) {
   const te = lang === "te";
   const phaseEn = phase === 0 ? "All phases" : `Phase ${phase}`;
   const phaseTe = phase === 0 ? "అన్ని దశలు" : `${phase}వ దశ`;
@@ -832,7 +848,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
           : `Districts led: Kutami ${ndaLed} · YSRCP ${ysrLed}`}
       </p>
 
-      <DistrictBars units={vDistricts} te={te} onShare={shareDistricts} />
+      <DistrictBars units={vDistricts} te={te} onShare={shareDistricts} onOpenDistrict={onOpenDistrict} />
 
       <div className="mt-6 space-y-6">
         <Section

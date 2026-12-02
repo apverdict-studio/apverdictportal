@@ -187,6 +187,7 @@ export function HomeClient({
   const [urbanQuery, setUrbanQuery] = useState("");
   const [parishadSubTab, setParishadSubTab] = useState<"all" | ParishadSubType>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
+  const [districtOpenNonce, setDistrictOpenNonce] = useState(0);
   const [mandalFilter, setMandalFilter] = useState<string>("all");
   const [partyFilter, setPartyFilter] = useState<PartyCode | "all">("all");
   const [phaseFilter, setPhaseFilter] = useState<0 | 1 | 2 | 3>(0);
@@ -1998,6 +1999,13 @@ export function HomeClient({
             byDistrict={gpDistrictSummaries.byDistrict}
             phase={phaseFilter}
             lang={lang}
+            onOpenDistrict={(slug) => {
+              setDistrictFilter(slug);
+              setDistrictOpenNonce((n) => n + 1);
+              setMandalFilter("all");
+              setPartyFilter("all");
+              document.getElementById("sarpanch-explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
           />
         )}
 
@@ -2011,6 +2019,7 @@ export function HomeClient({
             phase={phaseFilter}
             onPhaseChange={setPhaseFilter}
             externalDistrict={districtFilter}
+            externalDistrictNonce={districtOpenNonce}
             externalJump={heroGpJump}
           />
         )}
