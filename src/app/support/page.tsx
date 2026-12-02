@@ -37,7 +37,7 @@ export default async function SupportPage() {
   const qrSvg = validUpi
     ? await QRCode.toString(upiLink, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0f172a", light: "#ffffff" } })
     : null;
-  const shareText = `ఆంధ్రప్రదేశ్ & తెలంగాణ ఎన్నికల ఫలితాలు — ఒకే చోట, తెలుగులో · Mana Election Results: ${SITE}`;
+  const shareText = `ManaElectionResults · మన ఎన్నికల ఫలితాలు · ప్రజల తీర్పు, ప్రజల కోసం. — ఆంధ్రప్రదేశ్ & తెలంగాణ ఎన్నికల ఫలితాలు ఒకే చోట: ${SITE}`;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">

@@ -45,7 +45,7 @@ export function Navbar() {
                 </span>
               </div>
               <div className="truncate font-telugu text-[10px] font-semibold text-ink-muted sm:text-[11px]">
-                మన ఎన్నికల ఫలితాలు · {isTe ? "ఏపీ & తెలంగాణ" : "AP & Telangana"}
+                మన ఎన్నికల ఫలితాలు · ప్రజల తీర్పు, ప్రజల కోసం.
               </div>
             </div>
           </Link>
@@ -95,7 +95,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleLang}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-surface-strong dark:text-slate-100"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-surface-muted px-3 py-1.5 text-xs font-bold text-slate-800 transition hover:border-slate-300 hover:bg-surface-strong dark:text-slate-100"
               aria-label="Toggle Telugu and English"
             >
               <Languages className="h-3.5 w-3.5 text-[#0070f2] dark:text-[#4da6ff]" />
@@ -106,7 +106,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-muted text-slate-700 transition hover:bg-surface-strong dark:text-slate-200"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-muted text-slate-700 transition hover:bg-surface-strong dark:text-slate-200"
               aria-label="Toggle dark mode"
             >
               {theme === "dark" ? (

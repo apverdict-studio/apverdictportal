@@ -46,14 +46,14 @@ export async function GET(req: NextRequest) {
                 fontSize: 26,
               }}
             >
-              TE
+              ME
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>
                 ManaElectionResults.com
               </span>
               <span style={{ fontSize: 18, color: "#94a3b8" }}>
-                Independent Andhra Pradesh &amp; Telangana Election Results Portal
+                మన ఎన్నికల ఫలితాలు · ప్రజల తీర్పు, ప్రజల కోసం.
               </span>
             </div>
           </div>
@@ -130,7 +130,7 @@ export async function GET(req: NextRequest) {
                 fontSize: 20,
               }}
             >
-              TE
+              ME
             </div>
             <span style={{ fontSize: 26, fontWeight: 800 }}>ManaElectionResults.com</span>
           </div>

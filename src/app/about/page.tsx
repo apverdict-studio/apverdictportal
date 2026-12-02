@@ -49,7 +49,7 @@ export default function AboutPage() {
       <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
         ManaElectionResults.com · <span className="text-[#0070f2] dark:text-[#4da6ff]">మన ఎన్నికల ఫలితాలు</span>
       </h1>
-      <p className="font-telugu mt-1 text-lg font-bold text-accent-text">ప్రజల తీర్పు, ప్రజల కోసం</p>
+      <p className="font-telugu mt-1 text-lg font-bold text-accent-text">ప్రజల తీర్పు, ప్రజల కోసం.</p>
 
       <section className="mt-5 space-y-3 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
         <p>

@@ -136,3 +136,21 @@ body {
 .live-dot {
   animation: pulse-live 1.6s ease-in-out infinite;
 }
+
+/* Mobile ergonomics & iOS Safari compatibility:
+   - Prevent iOS Safari auto-zoom on inputs/selects (< 16px)
+   - Remove 300ms double-tap delay on interactive controls */
+button,
+a,
+select,
+input {
+  touch-action: manipulation;
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

@@ -123,7 +123,7 @@ export function SiteFooter() {
                   </span>
                 </div>
                 <div className="font-telugu text-xs font-semibold text-[#6b7489] dark:text-[#7f8ba3]">
-                  మన ఎన్నికల ఫలితాలు · ప్రజల తీర్పు, ప్రజల కోసం
+                  మన ఎన్నికల ఫలితాలు · ప్రజల తీర్పు, ప్రజల కోసం.
                 </div>
               </div>
             </Link>

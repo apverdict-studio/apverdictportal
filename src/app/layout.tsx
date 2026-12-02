@@ -53,19 +53,19 @@ export const metadata: Metadata = {
     "తెలుగు ఎన్నికల ఫలితాలు",
     "ఏపీ ఎన్నికల ఫలితాలు",
     "తెలంగాణ ఎన్నికల ఫలితాలు",
-    "ప్రజాతీర్పు",
+    "ప్రజల తీర్పు, ప్రజల కోసం.",
   ],
   openGraph: {
     type: "website",
-    siteName: "ManaElectionResults.com · మన ఎన్నికల ఫలితాలు",
-    title: "ManaElectionResults.com – AP & Telangana Election Results",
+    siteName: "ManaElectionResults · మన ఎన్నికల ఫలితాలు",
+    title: "ManaElectionResults – మన ఎన్నికల ఫలితాలు | ప్రజల తీర్పు, ప్రజల కోసం.",
     description:
       "Search AP & Telangana villages, mandals, and constituencies in seconds. Live counting, margins, historical swings & Verdict AI.",
     images: [{ url: "/api/og", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ManaElectionResults.com – AP & Telangana Results | ప్రజల తీర్పు, ప్రజల కోసం",
+    title: "ManaElectionResults – మన ఎన్నికల ఫలితాలు | ప్రజల తీర్పు, ప్రజల కోసం.",
     description: "Panchayat to Parliament — instant AP & Telangana election results.",
     images: ["/api/og"],
   },
