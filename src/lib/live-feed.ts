@@ -88,7 +88,7 @@ async function fetchLiveWebUpdatesUncached(): Promise<LiveWebUpdate[]> {
             "User-Agent": "ManaElectionResultsBot/1.0 (+https://manaelectionresults.com)",
             Accept: "application/rss+xml, application/xml, text/xml",
           },
-          next: { revalidate: 120 },
+          next: { revalidate: 900 },
         });
         if (!res.ok) return [];
         const xml = await res.text();
@@ -113,13 +113,13 @@ async function fetchLiveWebUpdatesUncached(): Promise<LiveWebUpdate[]> {
   return combined.slice(0, 12);
 }
 
-// Cached for 180 seconds (3 minutes) across all 100K concurrent visitors!
-// Zero per-visitor external latency or rate-limit risk.
+// Cached for 15 minutes across all visitors (news headlines don't need faster refresh, and each
+// refresh is a Vercel Runtime Cache write). Zero per-visitor external latency or rate-limit risk.
 export const getLiveWebUpdates = unstable_cache(
   fetchLiveWebUpdatesUncached,
   ["apverdict-live-web-updates-v1"],
   {
-    revalidate: 180,
+    revalidate: 900,
     tags: ["live-web-updates"],
   }
 );

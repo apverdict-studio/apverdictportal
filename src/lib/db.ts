@@ -274,13 +274,13 @@ async function fetchAllRacesUncached(): Promise<ElectionRace[]> {
   return races;
 }
 
-// Cached for 30s across all concurrent requests (protects Supabase free tier under 100K+ surge).
-// Immediately invalidated via revalidateTag(RACES_CACHE_TAG) when Admin publishes an update!
+// Cached for 5 min across all concurrent requests (protects Supabase free tier and keeps Vercel
+// Runtime Cache writes low). Admin publishes still show instantly via revalidateTag(RACES_CACHE_TAG).
 const getCachedAllRaces = unstable_cache(
   fetchAllRacesUncached,
   ["apverdict-all-races-v2", isSampleMode() ? "sample" : "live"],
   {
-    revalidate: 30,
+    revalidate: 300,
     tags: [RACES_CACHE_TAG],
   }
 );
