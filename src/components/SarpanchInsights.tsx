@@ -414,11 +414,16 @@ function GaugeTile({ label, declared, total, detail }: { label: string; declared
 }
 
 /** Sorted 100%-stacked bars: party share of declared sarpanches in every district (category comparison). */
-function DistrictBars({ units, te }: { units: Unit[]; te: boolean }) {
-  const [hover, setHover] = useState<string | null>(null);
-  const rows = units
+/** Districts with results, sorted by Kutami share (ties: more declared first). */
+function sortDistrictRows(units: Unit[]) {
+  return units
     .filter((u) => u.b.declared > 0)
     .sort((a, b) => share(nda(b.b), b.b.declared) - share(nda(a.b), a.b.declared) || b.b.declared - a.b.declared);
+}
+
+function DistrictBars({ units, te, onShare }: { units: Unit[]; te: boolean; onShare: () => void }) {
+  const [hover, setHover] = useState<string | null>(null);
+  const rows = sortDistrictRows(units);
   if (rows.length === 0) return null;
   const legend: PartyCode[] = BAR_ORDER.filter((p) => rows.some((r) => (r.b.byParty[p] ?? 0) > 0));
   return (
@@ -433,13 +438,14 @@ function DistrictBars({ units, te }: { units: Unit[]; te: boolean }) {
             {te ? "వెల్లడైన సర్పంచ్‌లలో వాటా · కూటమి వాటా ప్రకారం క్రమం" : "Share of declared sarpanches · sorted by Kutami share"}
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-ink">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-ink">
           {legend.map((p) => (
             <span key={p} className="inline-flex items-center gap-1">
               <span className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/10" style={{ backgroundColor: PARTIES[p].color }} />
               {te ? PARTIES[p].shortTe : PARTIES[p].shortEn}
             </span>
           ))}
+          <ShareButton onClick={onShare} te={te} />
         </div>
       </div>
       <div className="mt-4 space-y-1">
@@ -597,21 +603,61 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
   const ndaLed = vDistricts.filter((d) => d.b.declared > 0 && nda(d.b) > (d.b.byParty.YSRCP ?? 0)).length;
   const ysrLed = vDistricts.filter((d) => d.b.declared > 0 && (d.b.byParty.YSRCP ?? 0) > nda(d.b)).length;
 
+  // Highlights summary image: pie + legend + the four KPI tiles, for the selected tab.
   const shareOverview = () =>
     setShareState({
       spec: {
-        kind: "overview",
-        title: te ? `${phaseTe} సర్పంచ్ ఫలితాలు – పార్టీల వాటా${modeNote}` : `${phaseEn} Sarpanch results – party share${modeNote}`,
+        kind: "summary",
+        title: te ? `సర్పంచ్ ఫలితాలు – పార్టీల వాటా (${phaseTe})` : `Sarpanch results – party share (${phaseEn})`,
+        line: te
+          ? `${formatNumber(state.declared)} / ${formatNumber(state.total)} వెల్లడి · ${formatNumber(state.unopposed)} ఏకగ్రీవం${modeNote}`
+          : `${formatNumber(state.declared)} of ${formatNumber(state.total)} declared · ${formatNumber(state.unopposed)} unanimous${modeNote}`,
         byParty: stateV.byParty,
         declared: stateV.declared,
-        total: state.total,
-        unanimous: state.unopposed,
+        tiles: [
+          { label: te ? "కూటమి" : "Kutami", value: formatNumber(ndaN), sub: `${pct(ndaN, stateV.declared)} (TDP+JSP+BJP)`, from: "#f59e0b", to: "#f43f5e" },
+          { label: te ? "వైసీపీ" : "YSRCP", value: formatNumber(ysrN), sub: `${pct(ysrN, stateV.declared)}`, from: "#0ea5e9", to: "#4338ca" },
+          {
+            label: te ? "ఏకగ్రీవాలు" : "Unanimous",
+            value: formatNumber(state.unopposed),
+            sub: te ? `వెల్లడైన వాటిలో ${pct(state.unopposed, state.declared)}` : `${pct(state.unopposed, state.declared)} of declared`,
+            from: "#10b981",
+            to: "#0e7490",
+          },
+          {
+            label: te ? "వెల్లడి" : "Declared",
+            value: pct(state.declared, state.total),
+            sub: `${formatNumber(state.declared)} / ${formatNumber(state.total)}`,
+            from: "#8b5cf6",
+            to: "#db2777",
+          },
+        ],
       },
       text: te
         ? `🗳️ ఏపీ సర్పంచ్ ఫలితాలు (${phaseTe})${modeNote}: ${formatNumber(stateV.declared)} – కూటమి ${formatNumber(ndaN)} (${pct(ndaN, stateV.declared)}), వైసీపీ ${formatNumber(ysrN)} (${pct(ysrN, stateV.declared)}).`
         : `🗳️ AP Sarpanch results (${phaseEn})${modeNote}: ${formatNumber(stateV.declared)} – Kutami ${formatNumber(ndaN)} (${pct(ndaN, stateV.declared)}), YSRCP ${formatNumber(ysrN)} (${pct(ysrN, stateV.declared)}).`,
-      file: `manaelectionresults-sarpanch-${phase === 0 ? "all-phases" : `phase${phase}`}-party-share`,
+      file: `manaelectionresults-sarpanch-${phase === 0 ? "all-phases" : `phase${phase}`}-${mode}-summary`,
     });
+
+  // All-district chart image (tall 4:5), same sort and tab as the on-page chart.
+  const shareDistricts = () => {
+    const rows = sortDistrictRows(vDistricts);
+    const top = rows[0];
+    setShareState({
+      spec: {
+        kind: "districts",
+        title: te ? `జిల్లాల వారీగా పార్టీ వాటా (${phaseTe})` : `Party share in every district (${phaseEn})`,
+        line: te
+          ? `సర్పంచ్ ఫలితాలు · కూటమి వాటా ప్రకారం క్రమం${modeNote}`
+          : `Sarpanch results · sorted by Kutami share${modeNote}`,
+        rows: rows.map((u) => ({ name: te ? u.nameTe : u.nameEn, byParty: u.b.byParty, declared: u.b.declared })),
+      },
+      text: te
+        ? `🗳️ జిల్లాల వారీగా సర్పంచ్ ఫలితాలు (${phaseTe})${modeNote}: కూటమి ${ndaLed} జిల్లాల్లో, వైసీపీ ${ysrLed} జిల్లాల్లో ఆధిక్యం.${top ? ` అత్యధిక కూటమి వాటా: ${top.nameTe} ${pct(nda(top.b), top.b.declared)}.` : ""}`
+        : `🗳️ District-wise Sarpanch results (${phaseEn})${modeNote}: Kutami leads ${ndaLed} districts, YSRCP ${ysrLed}.${top ? ` Highest Kutami share: ${top.nameEn} ${pct(nda(top.b), top.b.declared)}.` : ""}`,
+      file: `manaelectionresults-sarpanch-${phase === 0 ? "all-phases" : `phase${phase}`}-${mode}-districts`,
+    });
+  };
 
   const standardCards = (units: Unit[], rawUnits: Unit[], minDeclared: number, fourth: ReactNode) => {
     const eligible = units.filter((u) => u.b.declared >= minDeclared);
@@ -722,7 +768,8 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
             {te ? "జిల్లా, నియోజకవర్గం, మండలం వారీగా ముఖ్యాంశాలు" : "Highlights by district, constituency & mandal"}
           </h2>
         </div>
-        <div className="inline-flex rounded-xl border border-line bg-surface-muted p-1 text-[11px] font-extrabold" role="group" aria-label={te ? "ఏకగ్రీవాల ఎంపిక" : "Unanimous filter"}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-line bg-surface-muted p-1 text-[11px] font-extrabold" role="group" aria-label={te ? "ఏకగ్రీవాల ఎంపిక" : "Unanimous filter"}>
           {([
             { id: "with" as const, en: "All results", te: "అన్ని ఫలితాలు" },
             { id: "without" as const, en: "Without unanimous", te: "ఏకగ్రీవాలు లేకుండా" },
@@ -738,6 +785,8 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
               {te ? o.te : o.en}
             </button>
           ))}
+          </div>
+          <ShareButton onClick={shareOverview} te={te} />
         </div>
       </div>
 
@@ -783,7 +832,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang }: Props) {
           : `Districts led: Kutami ${ndaLed} · YSRCP ${ysrLed}`}
       </p>
 
-      <DistrictBars units={vDistricts} te={te} />
+      <DistrictBars units={vDistricts} te={te} onShare={shareDistricts} />
 
       <div className="mt-6 space-y-6">
         <Section

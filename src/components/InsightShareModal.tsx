@@ -1,14 +1,25 @@
 "use client";
 
 /**
- * 1080×1080 WhatsApp / Instagram PNG cards for the public Sarpanch Insights section.
- * Drawn client-side on a canvas (no server cost). "WhatsApp" shares the image itself where the browser
- * supports file sharing (Android/iOS share sheet), else opens WhatsApp with a text + link.
+ * WhatsApp / Instagram PNG cards for the public Sarpanch Insights section, drawn client-side on a canvas
+ * (no server cost). Square 1080×1080 for single insights and the summary; 1080×1350 (4:5) for the
+ * all-district chart. "WhatsApp" shares the image itself where the browser supports file sharing
+ * (Android/iOS share sheet), else opens WhatsApp with a text + link.
  */
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Share2, X } from "lucide-react";
 import { formatNumber, PARTIES } from "@/lib/parties";
 import type { PartyCode } from "@/types/election";
+
+type ByParty = Partial<Record<PartyCode, number>>;
+
+export interface ShareTile {
+  label: string;
+  value: string;
+  sub: string;
+  from: string;
+  to: string;
+}
 
 export type InsightShareSpec =
   | {
@@ -19,16 +30,24 @@ export type InsightShareSpec =
       sub?: string;
       value: string;
       detail: string;
-      byParty: Partial<Record<PartyCode, number>>;
+      byParty: ByParty;
       declared: number;
     }
   | {
-      kind: "overview";
+      /** Highlights summary: party pie + legend + four KPI tiles */
+      kind: "summary";
       title: string;
-      byParty: Partial<Record<PartyCode, number>>;
+      line: string;
+      byParty: ByParty;
       declared: number;
-      total: number;
-      unanimous: number;
+      tiles: ShareTile[];
+    }
+  | {
+      /** Party share in every district (sorted rows) */
+      kind: "districts";
+      title: string;
+      line: string;
+      rows: Array<{ name: string; byParty: ByParty; declared: number }>;
     };
 
 interface Props {
@@ -43,14 +62,16 @@ interface Props {
 
 const ORDER: PartyCode[] = ["TDP", "JSP", "BJP", "YSRCP", "INC", "CPM", "IND", "OTH"];
 const W = 1080;
-const H = 1080;
 const FONT = "system-ui, 'Noto Sans Telugu', sans-serif";
+const heightOf = (spec: InsightShareSpec) => (spec.kind === "districts" ? 1350 : 1080);
 
-function partyRows(byParty: Partial<Record<PartyCode, number>>) {
+function partyRows(byParty: ByParty) {
   return ORDER.map((p) => ({ p, n: byParty[p] ?? 0 })).filter((r) => r.n > 0);
 }
+const pctText = (n: number, d: number) => `${(Math.round((n / Math.max(d, 1)) * 1000) / 10).toString()}%`;
+const ndaOf = (b: ByParty) => (b.TDP ?? 0) + (b.JSP ?? 0) + (b.BJP ?? 0);
 
-function drawFrame(ctx: CanvasRenderingContext2D, te: boolean, accent: string, subtitle: string) {
+function drawFrame(ctx: CanvasRenderingContext2D, te: boolean, accent: string, subtitle: string, H: number) {
   const bg = ctx.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, "#071226");
   bg.addColorStop(0.55, "#0e1d38");
@@ -87,29 +108,39 @@ function drawFrame(ctx: CanvasRenderingContext2D, te: boolean, accent: string, s
       ? "అనధికారిక, మీడియా నివేదికల ఆధారంగా · సర్పంచ్ ఎన్నికలు పార్టీ గుర్తులు లేకుండా · SEC ప్రకటనే తుది"
       : "Unofficial, from media reports · Sarpanch polls have no party symbols · SEC declaration is final",
     64,
-    950,
+    H - 130,
     W - 128
   );
   ctx.strokeStyle = "rgba(255,255,255,0.14)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(64, 974);
-  ctx.lineTo(W - 64, 974);
+  ctx.moveTo(64, H - 106);
+  ctx.lineTo(W - 64, H - 106);
   ctx.stroke();
   ctx.fillStyle = "#cbd5e1";
   ctx.font = `700 24px ${FONT}`;
-  ctx.fillText(te ? "మీ ఊరి ఫలితం చూడండి:" : "Check your village result at:", 64, 1024);
+  ctx.fillText(te ? "మీ ఊరి ఫలితం చూడండి:" : "Check your village result at:", 64, H - 56);
   ctx.fillStyle = "#4da6ff";
   ctx.font = `900 28px ${FONT}`;
   const wm = "ManaElectionResults.com";
-  ctx.fillText(wm, W - 64 - ctx.measureText(wm).width, 1024);
+  ctx.fillText(wm, W - 64 - ctx.measureText(wm).width, H - 56);
 }
 
-/** Party legend rows (swatch + name + count + share), text in white ink, never the party colour. */
-function drawLegend(ctx: CanvasRenderingContext2D, rows: Array<{ p: PartyCode; n: number }>, declared: number, x: number, y: number, colW: number, cols: number, te: boolean) {
+/** Party legend rows (swatch + name + count + share); text stays in white/grey ink, never the party colour. */
+function drawLegend(
+  ctx: CanvasRenderingContext2D,
+  rows: Array<{ p: PartyCode; n: number }>,
+  declared: number,
+  x: number,
+  y: number,
+  colW: number,
+  cols: number,
+  rowH: number,
+  te: boolean
+) {
   rows.forEach((r, i) => {
     const cx = x + (i % cols) * colW;
-    const cy = y + Math.floor(i / cols) * 64;
+    const cy = y + Math.floor(i / cols) * rowH;
     ctx.fillStyle = PARTIES[r.p].color;
     ctx.beginPath();
     ctx.roundRect(cx, cy - 26, 30, 30, 8);
@@ -119,17 +150,40 @@ function drawLegend(ctx: CanvasRenderingContext2D, rows: Array<{ p: PartyCode; n
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 30px ${FONT}`;
-    const name = te ? PARTIES[r.p].shortTe : PARTIES[r.p].shortEn;
-    ctx.fillText(name, cx + 46, cy, colW - 220);
-    const val = `${formatNumber(r.n)} · ${((r.n / Math.max(declared, 1)) * 100).toFixed(1)}%`;
+    ctx.fillText(te ? PARTIES[r.p].shortTe : PARTIES[r.p].shortEn, cx + 46, cy, colW - 240);
+    const val = `${formatNumber(r.n)} · ${pctText(r.n, declared)}`;
     ctx.fillStyle = "#cbd5e1";
     ctx.font = `700 28px ${FONT}`;
     ctx.fillText(val, cx + colW - 40 - ctx.measureText(val).width, cy);
   });
 }
 
+function drawDonut(ctx: CanvasRenderingContext2D, byParty: ByParty, declared: number, cx: number, cy: number, r: number, lw: number, te: boolean) {
+  const rows = partyRows(byParty);
+  const gapRad = rows.length > 1 ? 0.025 : 0;
+  let a = -Math.PI / 2;
+  ctx.lineWidth = lw;
+  ctx.lineCap = "butt";
+  rows.forEach((row) => {
+    const sweep = (row.n / Math.max(declared, 1)) * Math.PI * 2;
+    ctx.strokeStyle = PARTIES[row.p].color;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, a + gapRad / 2, a + Math.max(sweep - gapRad / 2, gapRad / 2 + 0.001));
+    ctx.stroke();
+    a += sweep;
+  });
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `900 54px ${FONT}`;
+  const c = formatNumber(declared);
+  ctx.fillText(c, cx - ctx.measureText(c).width / 2, cy + 12);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = `700 22px ${FONT}`;
+  const cl = te ? "సర్పంచ్‌లు" : "sarpanches";
+  ctx.fillText(cl, cx - ctx.measureText(cl).width / 2, cy + 46);
+}
+
 function drawInsight(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "insight" }>, te: boolean, subtitle: string) {
-  drawFrame(ctx, te, s.accent, subtitle);
+  drawFrame(ctx, te, s.accent, subtitle, 1080);
 
   ctx.font = `900 24px ${FONT}`;
   const pillW = Math.min(ctx.measureText(s.label.toUpperCase()).width + 56, W - 128);
@@ -158,11 +212,9 @@ function drawInsight(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec,
 
   // Stacked party bar with 4px gaps
   const rows = partyRows(s.byParty);
-  const barX = 64;
-  const barW = W - 128;
   const gap = 4;
-  let x = barX;
-  const usable = barW - gap * Math.max(rows.length - 1, 0);
+  let x = 64;
+  const usable = W - 128 - gap * Math.max(rows.length - 1, 0);
   rows.forEach((r) => {
     const w = (r.n / Math.max(s.declared, 1)) * usable;
     ctx.fillStyle = PARTIES[r.p].color;
@@ -172,67 +224,126 @@ function drawInsight(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec,
     x += w + gap;
   });
 
-  drawLegend(ctx, rows.slice(0, 6), s.declared, 64, 780, (W - 128) / 2, 2, te);
+  drawLegend(ctx, rows.slice(0, 6), s.declared, 64, 780, (W - 128) / 2, 2, 64, te);
 }
 
-function drawOverview(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "overview" }>, te: boolean, subtitle: string) {
-  drawFrame(ctx, te, "#0070f2", subtitle);
+function drawSummary(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "summary" }>, te: boolean, subtitle: string) {
+  drawFrame(ctx, te, "#d946ef", subtitle, 1080);
   ctx.fillStyle = "#ffffff";
-  ctx.font = `900 54px ${FONT}`;
-  ctx.fillText(s.title, 64, 250, W - 128);
+  ctx.font = `900 48px ${FONT}`;
+  ctx.fillText(s.title, 64, 220, W - 128);
   ctx.fillStyle = "#94a3b8";
-  ctx.font = `600 28px ${FONT}`;
-  ctx.fillText(
-    te
-      ? `${formatNumber(s.declared)} / ${formatNumber(s.total)} వెల్లడి · ${formatNumber(s.unanimous)} ఏకగ్రీవం`
-      : `${formatNumber(s.declared)} of ${formatNumber(s.total)} declared · ${formatNumber(s.unanimous)} unanimous`,
-    64,
-    300,
-    W - 128
-  );
+  ctx.font = `600 26px ${FONT}`;
+  ctx.fillText(s.line, 64, 262, W - 128);
 
-  // Donut with surface-coloured gaps between slices
-  const rows = partyRows(s.byParty);
-  const cx = 290;
-  const cy = 590;
-  const r = 180;
-  const gapRad = rows.length > 1 ? 0.025 : 0;
-  let a = -Math.PI / 2;
-  ctx.lineWidth = 96;
-  ctx.lineCap = "butt";
-  rows.forEach((row) => {
-    const sweep = (row.n / Math.max(s.declared, 1)) * Math.PI * 2;
-    ctx.strokeStyle = PARTIES[row.p].color;
+  drawDonut(ctx, s.byParty, s.declared, 230, 470, 140, 72, te);
+  drawLegend(ctx, partyRows(s.byParty).slice(0, 6), s.declared, 440, 370, W - 440 - 24, 1, 50, te);
+
+  // Four KPI tiles
+  const gap = 16;
+  const tw = (W - 128 - gap * 3) / 4;
+  s.tiles.slice(0, 4).forEach((t, i) => {
+    const x = 64 + i * (tw + gap);
+    const y = 690;
+    const g = ctx.createLinearGradient(x, y, x + tw, y + 170);
+    g.addColorStop(0, t.from);
+    g.addColorStop(1, t.to);
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(cx, cy, r, a + gapRad / 2, a + Math.max(sweep - gapRad / 2, gapRad / 2 + 0.001));
-    ctx.stroke();
-    a += sweep;
+    ctx.roundRect(x, y, tw, 170, 22);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.font = `800 20px ${FONT}`;
+    ctx.fillText(t.label.toUpperCase(), x + 20, y + 40, tw - 40);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `900 48px ${FONT}`;
+    ctx.fillText(t.value, x + 20, y + 104, tw - 40);
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.font = `600 18px ${FONT}`;
+    ctx.fillText(t.sub, x + 20, y + 144, tw - 40);
   });
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `900 64px ${FONT}`;
-  const c = formatNumber(s.declared);
-  ctx.fillText(c, cx - ctx.measureText(c).width / 2, cy + 14);
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = `700 24px ${FONT}`;
-  const cl = te ? "సర్పంచ్‌లు" : "sarpanches";
-  ctx.fillText(cl, cx - ctx.measureText(cl).width / 2, cy + 52);
+}
 
-  drawLegend(ctx, rows.slice(0, 7), s.declared, 560, 450, W - 560 - 64 + 40, 1, te);
+function drawDistricts(ctx: CanvasRenderingContext2D, s: Extract<InsightShareSpec, { kind: "districts" }>, te: boolean, subtitle: string) {
+  const H = 1350;
+  drawFrame(ctx, te, "#f59e0b", subtitle, H);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `900 46px ${FONT}`;
+  ctx.fillText(s.title, 64, 214, W - 128);
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = `600 24px ${FONT}`;
+  ctx.fillText(s.line, 64, 252, W - 128);
+
+  // Legend: parties present in any row
+  const present = ORDER.filter((p) => s.rows.some((r) => (r.byParty[p] ?? 0) > 0));
+  let lx = 64;
+  ctx.font = `800 22px ${FONT}`;
+  present.forEach((p) => {
+    ctx.fillStyle = PARTIES[p].color;
+    ctx.beginPath();
+    ctx.roundRect(lx, 278, 22, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = "#e2e8f0";
+    const name = te ? PARTIES[p].shortTe : PARTIES[p].shortEn;
+    ctx.fillText(name, lx + 30, 297);
+    lx += 30 + ctx.measureText(name).width + 26;
+  });
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = `700 20px ${FONT}`;
+  const hdr = te ? "కూటమి % · వైసీపీ %" : "Kutami % · YSRCP %";
+  ctx.fillText(hdr, W - 64 - ctx.measureText(hdr).width, 297);
+
+  const top = 330;
+  const bottom = H - 160;
+  const rows = s.rows.slice(0, 30);
+  const rowH = Math.min(44, (bottom - top) / Math.max(rows.length, 1));
+  const font = Math.max(16, Math.min(24, Math.floor(rowH * 0.62)));
+  const barX = 300;
+  const barW = 540;
+  const barH = Math.max(10, Math.floor(rowH * 0.5));
+  rows.forEach((r, i) => {
+    const yMid = top + i * rowH + rowH / 2;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${font}px ${FONT}`;
+    ctx.fillText(r.name, 64, yMid + font * 0.35, barX - 80);
+
+    const parts = partyRows(r.byParty);
+    const gap = 2;
+    const usable = barW - gap * Math.max(parts.length - 1, 0);
+    let x = barX;
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath();
+    ctx.roundRect(barX, yMid - barH / 2, barW, barH, barH / 2);
+    ctx.fill();
+    parts.forEach((pp) => {
+      const w = (pp.n / Math.max(r.declared, 1)) * usable;
+      ctx.fillStyle = PARTIES[pp.p].color;
+      ctx.fillRect(x, yMid - barH / 2, Math.max(w, 1), barH);
+      x += w + gap;
+    });
+
+    const txt = `${pctText(ndaOf(r.byParty), r.declared)} · ${pctText(r.byParty.YSRCP ?? 0, r.declared)}`;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = `700 ${font}px ${FONT}`;
+    ctx.fillText(txt, W - 64 - ctx.measureText(txt).width, yMid + font * 0.35);
+  });
 }
 
 export function InsightShareModal({ spec, te, shareText, fileName, onClose, subtitle }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [copied, setCopied] = useState(false);
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#sarpanch-insights` : "https://manaelectionresults.com/";
+  const tall = spec.kind === "districts";
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     canvas.width = W;
-    canvas.height = H;
+    canvas.height = heightOf(spec);
     if (spec.kind === "insight") drawInsight(ctx, spec, te, subtitle);
-    else drawOverview(ctx, spec, te, subtitle);
+    else if (spec.kind === "summary") drawSummary(ctx, spec, te, subtitle);
+    else drawDistricts(ctx, spec, te, subtitle);
   }, [spec, te, subtitle]);
 
   useEffect(() => {
@@ -291,14 +402,21 @@ export function InsightShareModal({ spec, te, shareText, fileName, onClose, subt
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <div>
             <h3 className="text-sm font-extrabold text-ink">{te ? "WhatsApp ఇన్‌సైట్ కార్డ్" : "Share this insight"}</h3>
-            <p className="text-xs text-ink-muted">{te ? "1080×1080 HD చిత్రం · WhatsApp స్టేటస్‌కు సిద్ధం" : "1080×1080 HD image, ready for WhatsApp Status"}</p>
+            <p className="text-xs text-ink-muted">
+              {tall
+                ? te ? "1080×1350 HD చిత్రం · WhatsApp స్టేటస్‌కు సిద్ధం" : "1080×1350 HD image, ready for WhatsApp Status"
+                : te ? "1080×1080 HD చిత్రం · WhatsApp స్టేటస్‌కు సిద్ధం" : "1080×1080 HD image, ready for WhatsApp Status"}
+            </p>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-surface-strong" aria-label={te ? "మూసివేయి" : "Close"}>
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="bg-surface-strong p-4">
-          <canvas ref={canvasRef} className="mx-auto aspect-square w-full max-w-[360px] rounded-xl shadow-lg" />
+          <canvas
+            ref={canvasRef}
+            className={`mx-auto w-full rounded-xl shadow-lg ${tall ? "aspect-[4/5] max-w-[320px]" : "aspect-square max-w-[360px]"}`}
+          />
         </div>
         <div className="grid grid-cols-3 gap-2.5 p-4">
           <button
