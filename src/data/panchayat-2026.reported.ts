@@ -60,12 +60,12 @@ export const REPORTED_PANCHAYAT_2026: ReportedPanchayatPhase[] = [
     phase: 3,
     polledOn: "2026-12-02",
     notified: 4_244,
-    counted: 3_160,
-    // NDA 2,240 = TDP 2,081 + JSP 128 + BJP 31; YSRCP 731; Others/Ind 189 (3,160 / 4,244; page says 3,158 declared).
-    // ETV Bharat Telugu live-results page, 2026-12-02 20:29 IST. That page carries no Phase 3 party totals,
+    counted: 3_425,
+    // NDA 2,381 = TDP 2,215 + JSP 134 + BJP 32; YSRCP 834; Others/Ind 210 (3,425 / 4,244; page says 3,428 declared).
+    // ETV Bharat Telugu live-results page, 2026-12-02 20:52 IST. That page carries no Phase 3 party totals,
     // so these are summed from its village cards (panchayat-phase3-villages.ts + cards not in the roster: Pinninti Peta).
-    won: { TDP: 2_081, JSP: 128, BJP: 31, YSRCP: 731, OTH: 189 },
-    asOf: "2026-12-02 20:29 IST",
+    won: { TDP: 2_215, JSP: 134, BJP: 32, YSRCP: 834, OTH: 210 },
+    asOf: "2026-12-02 20:52 IST",
     sources: [
       { label: "ETV Bharat", url: "https://www.etvbharat.com/te/andhra-pradesh/!ap-panchayat-elections-2026-phase-3-results" },
     ],
