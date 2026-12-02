@@ -1433,5 +1433,225 @@ export const PHASE3_UNANIMOUS_PATCH: Record<string, [PartyCode, string]> = {
   "srikakulam|gara|కొర్లాం": [
     "TDP",
     "కొర్లం లక్ష్మి"
+  ],
+  "srikakulam|jalumuru|రామయ్యవలస": [
+    "TDP",
+    "ఉంగటి రమ"
+  ],
+  "srikakulam|jalumuru|తిమడం": [
+    "TDP",
+    "మధు వెలమల"
+  ],
+  "srikakulam|nandigam|వల్లభరాయపాడు": [
+    "TDP",
+    "సనపల రాణి"
+  ],
+  "srikakulam|narasannapeta|బాడం": [
+    "YSRCP",
+    "తామాడ తిరుపతమ్మ"
+  ],
+  "srikakulam|narasannapeta|చోడవరం": [
+    "TDP",
+    "ఇల్లాకుల రాజ శేఖర్"
+  ],
+  "srikakulam|narasannapeta|కొత్తపోలవలస": [
+    "YSRCP",
+    "గొల్లంగి జ్యోతి"
+  ],
+  "srikakulam|narasannapeta|పారసెల్లి": [
+    "TDP",
+    "డబ్బీరు స్వాతి"
+  ],
+  "srikakulam|tekkali|రాధావల్లభపురం": [
+    "TDP",
+    "పేర పాల్గుణరావు"
+  ],
+  "vizianagaram|bhoghapuram|చాకివలస": [
+    "TDP",
+    "లెంక రామలక్ష్మి"
+  ],
+  "vizianagaram|denkada|బంటుపల్లి": [
+    "TDP",
+    "బొండా రవికిరణ్"
+  ],
+  "vizianagaram|garividi|చుక్కవలస": [
+    "TDP",
+    "ముడిల లక్ష్మీనారాయణ"
+  ],
+  "vizianagaram|garividi|గొట్నంది": [
+    "TDP",
+    "దొడ్ల మౌనిక"
+  ],
+  "vizianagaram|garividi|మందిరవలస": [
+    "YSRCP",
+    "పిన్నింటి సరస్వతి"
+  ],
+  "vizianagaram|nellimarla|జోగిరాజుపేట": [
+    "TDP",
+    "మత్స వరలక్ష్మి"
+  ],
+  "vizianagaram|pusapatirega|ఎరుకొండ": [
+    "YSRCP",
+    "పిన్నింటి దమయంతి"
+  ],
+  "vizianagaram|vizianagaram|బడుగుకొండపేట": [
+    "TDP",
+    "పాసి నవ్య"
+  ],
+  "vizianagaram|vizianagaram|చిల్లపేట": [
+    "YSRCP",
+    "చిల్ల అచ్చిబాబు"
+  ],
+  "anakapalli|golugonda|గదంపాలెం": [
+    "TDP",
+    "చిట్టుమూరు చిరంజీవి"
+  ],
+  "anakapalli|golugonda|కాంటారం": [
+    "YSRCP",
+    "కె.చంద్రమ్మ"
+  ],
+  "anakapalli|golugonda|పుత్తడిగౌరంపేట": [
+    "YSRCP",
+    "దేవి"
+  ],
+  "anakapalli|golugonda|సాలికామల్లవరం": [
+    "TDP",
+    "మాతే వరహాలమ్మ"
+  ],
+  "anakapalli|golugonda|యేటిగైరంపేట": [
+    "TDP",
+    "నల్లబెల్లి స్వామి"
+  ],
+  "east-godavari|nidadavole|ఉనకరమిల్లి": [
+    "JSP",
+    "యండ్ర రామచంద్రం"
+  ],
+  "west-godavari|kalla|కోలనపల్లె": [
+    "TDP",
+    "జొన్న మోహిని"
+  ],
+  "krishna|x-machilipatnamrural|బొర్రపోతుపాలెం": [
+    "TDP",
+    "వన్నెం వెంకటేశ్వరమ్మ"
+  ],
+  "krishna|x-machilipatnamrural|బుడ్డలపాలెం": [
+    "YSRCP",
+    "పెయ్యల బాలకోటేశ్వరమ్మ"
+  ],
+  "krishna|x-machilipatnamrural|గోపువానిపాలెం": [
+    "OTH",
+    "చంద్రరేఖ వాలిశెట్టి"
+  ],
+  "krishna|x-machilipatnamrural|నేలకుర్రు": [
+    "JSP",
+    "పిచ్చయ్య చిలంకుర్తి"
+  ],
+  "guntur|guntur|దాసుపాలెం": [
+    "TDP",
+    "చాతరాసుపల్లి మాధురి"
+  ],
+  "guntur|medikonduru|భీమినేనివారిపాలెం": [
+    "TDP",
+    "బందెల ఉషారాణి"
+  ],
+  "palnadu|edlapadu|కోట": [
+    "TDP",
+    "జొన్నలగడ్డ కోటేశ్వరరావు"
+  ],
+  "palnadu|nadendla|అప్పాపురం": [
+    "TDP",
+    "తూబాటి అప్పయ్య"
+  ],
+  "palnadu|nadendla|బుక్కాపురం": [
+    "TDP",
+    "అల్లం వెంకాయమ్మ"
+  ],
+  "palnadu|nadendla|చందవరం": [
+    "TDP",
+    "యన్నం రమాదేవి"
+  ],
+  "palnadu|nadendla|జంగాలపల్లి": [
+    "YSRCP",
+    "గోరంట్ల కోటేశ్వరమ్మ"
+  ],
+  "palnadu|nadendla|కనపర్రు": [
+    "TDP",
+    "నంబూరి విజయకుమారి"
+  ],
+  "palnadu|nadendla|తూబాడు": [
+    "TDP",
+    "షేక్ తాహిరున్"
+  ],
+  "bapatla|karlapalem|బొలాయపాలె": [
+    "TDP",
+    "అమల నాసిన"
+  ],
+  "prakasam|chimakurthi|నేకునంపాడు": [
+    "YSRCP",
+    "పెనుబాక జ్యోతి"
+  ],
+  "prakasam|chimakurthi|పిడతలపూడి": [
+    "TDP",
+    "దరిసి విజయ"
+  ],
+  "prakasam|gudluru|వెంకంపేట": [
+    "TDP",
+    "లోకాభిరామారావు పిల్లిమిట్ల"
+  ],
+  "prakasam|kandukur|బలిజపాలెం": [
+    "TDP",
+    "తోకల సంధ్యారాణి"
+  ],
+  "prakasam|kandukur|ఒగూరు": [
+    "TDP",
+    "చల్లా నాగేశ్వరరావు"
+  ],
+  "prakasam|naguluppala-padu|మట్టిగుంట": [
+    "OTH",
+    "ఇండ్ల మహేష్‌బాబు"
+  ],
+  "prakasam|santhanuthala-padu|చంద్రపాలెం": [
+    "TDP",
+    "బి. శ్రీదేవి"
+  ],
+  "prakasam|voletivari-palem|కొండారెడ్డిపాలెం": [
+    "YSRCP",
+    "పులి బ్రహ్మనాయుడు"
+  ],
+  "prakasam|markapur|జమ్మనపల్లి": [
+    "TDP",
+    "కటికల నరసమ్మ"
+  ],
+  "prakasam|podili|సుదానగుంట": [
+    "YSRCP",
+    "రెడ్డిబోయిన రవణమ్మ"
+  ],
+  "nellore|muthukur|దువ్వురివారిపాలెం": [
+    "TDP",
+    "వెల్లసిరి ప్రసూన"
+  ],
+  "kurnool|maddikera-east|యెడవాలి": [
+    "TDP",
+    "మౌలానాబీ"
+  ],
+  "kurnool|veldurthi|మల్లేపల్లి": [
+    "OTH",
+    "బోయ రంగమ్మ"
+  ],
+  "kurnool|veldurthi|నార్లాపురం": [
+    "TDP",
+    "పెనికిలపాటి లక్మీదేవి"
+  ],
+  "kurnool|veldurthi|శ్రీరంగపురం": [
+    "TDP",
+    "మాధవరావు"
+  ],
+  "nandyal|bethamcherla|ఆర్బుక్కపురం": [
+    "TDP",
+    "గుమ్మకొండ తులసి"
+  ],
+  "nandyal|dhone-alias-dronachalam|ఆవులదొడ్డి": [
+    "YSRCP",
+    "బండికారి లక్మీతులసి"
   ]
 };

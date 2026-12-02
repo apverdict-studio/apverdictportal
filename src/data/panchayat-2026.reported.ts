@@ -45,10 +45,10 @@ export const REPORTED_PANCHAYAT_2026: ReportedPanchayatPhase[] = [
     phase: 2,
     polledOn: "2026-11-29",
     notified: 4_975,
-    counted: 4_960,
-    // NDA 3,284 = TDP 2,938 + JSP 311 + BJP 35
-    won: { TDP: 2_938, JSP: 311, BJP: 35, YSRCP: 1_327, OTH: 349 },
-    asOf: "2026-11-30",
+    counted: 1_019,
+    // NDA 940 = TDP 898 + BJP 23 + JSP 19; YSRCP 58; Others/Ind 21 (Total 1019 / 4,244 as of 2 Dec 2026 16:34 IST)
+    won: { TDP: 898, YSRCP: 58, BJP: 23, JSP: 19, OTH: 21 },
+    asOf: "2026-12-02 16:34 IST",
     sources: [
       { label: "NationPress", url: "https://www.nationpress.com/national/nda-sweeps-andhra-panchayat-polls-phase-2" },
       { label: "Gulte", url: "https://x.com/GulteOfficial/status/2127247199105163757" },
@@ -58,10 +58,10 @@ export const REPORTED_PANCHAYAT_2026: ReportedPanchayatPhase[] = [
     phase: 3,
     polledOn: "2026-12-02",
     notified: 4_244,
-    counted: 1_011,
-    // NDA 934 = TDP 892 + BJP 23 + JSP 19; YSRCP 56; Others/Ind 21 (Total 1,011 / 4,244 as of 2 Dec 2026 4:27 PM IST)
-    won: { TDP: 892, YSRCP: 56, BJP: 23, JSP: 19, OTH: 21 },
-    asOf: "2026-12-02 16:27 IST",
+    counted: 1_029,
+    // NDA 943 = TDP 900 + BJP 23 + JSP 20; YSRCP 63; Others/Ind 23 (Total 1,029 / 4,244 as of 2 Dec 2026 4:33 PM IST)
+    won: { TDP: 900, YSRCP: 63, BJP: 23, JSP: 20, OTH: 23 },
+    asOf: "2026-12-02 16:33 IST",
     sources: [
       { label: "Trusted media sources", url: "https://sec.ap.gov.in/" },
     ],
