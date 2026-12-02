@@ -1,7 +1,7 @@
 /**
  * 2026 AP Gram Panchayat Phase 3 (polled 2026-12-02) — every notified village, with the declared winners.
  * UNOFFICIAL. Village roster: apelectionresults.com gp.json snapshot (phase 3 rows).
- * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-02 23:47 IST.
+ * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-02 23:59 IST.
  * Status: "U" unopposed, "W" won in poll, "" awaited. Winner names are Telugu where known (Telugu ETV page), else English as ETV published.
  * Regenerate by hand after each ETV update; keep in step with REPORTED_PANCHAYAT_2026 phase 3.
  */
@@ -15,7 +15,7 @@ export type Phase3VillageTuple = [
   status: "" | "U" | "W",
 ];
 
-export const PHASE3_VILLAGES_ASOF = "2026-12-02 23:47 IST";
+export const PHASE3_VILLAGES_ASOF = "2026-12-02 23:59 IST";
 
 export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["srikakulam","palasa","లొద్దభద్ర","Loddabadhra","YSRCP","కుప్పిలి వైకుంఠరావు","W"],
@@ -1695,7 +1695,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["krishna","avanigadda","వేకనూరు","Vekanuru","JSP","తుంగల మురళీకృష్ణ","W"],
   ["krishna","bantumilli","ఆముదాలపల్లి","Amudalapalli","TDP","గొర్తి సత్య వాణి","W"],
   ["krishna","bantumilli","అర్థమూరు","Arthamuru","TDP","కాగిత రాణి","W"],
-  ["krishna","bantumilli","బంటుమిల్లి","Bantumilli","","",""],
+  ["krishna","bantumilli","బంటుమిల్లి","Bantumilli","YSRCP","కోపర్తి సుబ్బా రావు","W"],
   ["krishna","bantumilli","బర్రిపాడు","Barripadu","OTH","వెంకట సత్యనారాయణ జోగి","W"],
   ["krishna","bantumilli","చినతుమ్మిడి","Chinathummidi","TDP","పిల్లి వనజ","W"],
   ["krishna","bantumilli","చోరంపూడి","Chorampudi","YSRCP","ఆంజనేయులు పొన్నమండ","W"],
@@ -1715,7 +1715,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["krishna","bantumilli","రామవరపుమోడి","Ramavarapumodi","TDP","లేళ్ళ రమ్య","U"],
   ["krishna","bantumilli","సాతులూరు","Sathuluru","YSRCP","వడుగు రాజరాజేశ్వరి","W"],
   ["krishna","challapalli","ఆముదాలలంక","Amudalalanka","OTH","పొన్నమల రత్నకుమారి","U"],
-  ["krishna","challapalli","చల్లాపల్లి","Challapalli","","",""],
+  ["krishna","challapalli","చల్లాపల్లి","Challapalli","TDP","చలపతిరావు సజ్జా","W"],
   ["krishna","challapalli","లక్ష్మీపురం","Lakshmipuram","TDP","గొరిపర్తి లక్ష్మి నాంచారమ్మ","W"],
   ["krishna","challapalli","మాజేరు","Majeru","JSP","ధన సూర్యవతి తోట","W"],
   ["krishna","challapalli","మంగళాపురం","Mangalapuram","JSP","పరుచూరి శ్రీదేవి","W"],
@@ -2513,8 +2513,8 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["prakasam","linga-samudram","మాలకొండరాయునిపాలెం","Malakondarayunipalem","TDP","డేగ బాలనాగమ్మ","W"],
   ["prakasam","linga-samudram","మేదరమెట్లపాలెం","Medarametlapalem","TDP","పొట్లూరి సుబ్బారావు","W"],
   ["prakasam","linga-samudram","మొగిలిచర్ల","Mogilicherla","YSRCP","వేముల పద్మ","W"],
-  ["prakasam","linga-samudram","ముత్యాలంపాడు","Mutyalampadu","","",""],
-  ["prakasam","linga-samudram","పెదపవని","Pedapavani","","",""],
+  ["prakasam","linga-samudram","ముత్యాలంపాడు","Mutyalampadu","TDP","ఏపూరి రామ తులసమ్మ","W"],
+  ["prakasam","linga-samudram","పెదపవని","Pedapavani","TDP","వసంత","W"],
   ["prakasam","linga-samudram","పెంట్రాల","Pentrala","TDP","కిలారి జయమ్మ","U"],
   ["prakasam","linga-samudram","రాచెరువు రాజుపాలెం","Racheruvu Rajupalem","TDP","చొప్పర తిరుపాలు","W"],
   ["prakasam","linga-samudram","తిమ్మారెడ్డిపాలెం","Thimmareddipalem","YSRCP","గంగిరెడ్డి మల్లికార్జున","W"],
@@ -2526,7 +2526,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["prakasam","maddipadu","బూరిపల్లి","Buripalli","YSRCP","కావూరి రాజేష్","W"],
   ["prakasam","maddipadu","దొడ్డవరం","Doddavaram","YSRCP","వి. రమణమ్మ","W"],
   ["prakasam","maddipadu","దొడ్డవరప్పాడు","Doddavarappadu","TDP","గాలి జయమ్మ","W"],
-  ["prakasam","maddipadu","గార్లపాడు","Garlapadu","TDP","ముత్తనపల్లి రాధాకృష్ణ","W"],
+  ["prakasam","maddipadu","గార్లపాడు","Garlapadu","YSRCP","జ్యోతి యారజని","W"],
   ["prakasam","maddipadu","ఘడియపూడి","Ghadiyapudi","TDP","చింతల లక్ష్మి","U"],
   ["prakasam","maddipadu","గుండ్లపల్లి","Gundlapalli","TDP","కె.వెంకట యమున","W"],
   ["prakasam","maddipadu","ఇనమనెల్లూరు","Inamanamelluru","TDP","ఎన్.భావన్నారాయణ","W"],
@@ -2534,12 +2534,12 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["prakasam","maddipadu","కొలచనకోట","Kolachanakota","TDP","సిరిబాబు","W"],
   ["prakasam","maddipadu","లింగంగుంట","Lingamgunta","TDP","పెనుమాక సుధాకర్","W"],
   ["prakasam","maddipadu","మద్దిపాడు","Maddipadu","TDP","సుద్దపల్లి సుబ్బారావు","W"],
-  ["prakasam","maddipadu","మల్లవరం","Mallavaram","OTH","నారిపెద్ది రాధ","W"],
+  ["prakasam","maddipadu","మల్లవరం","Mallavaram","TDP","నారిపెద్ది రాధ","W"],
   ["prakasam","maddipadu","నాగన్నపాలెం","Nagannapalem","TDP","రాతికింద శ్రావణి","U"],
   ["prakasam","maddipadu","నందిపాడు","Nandipadu","YSRCP","మేడికొండ వెంకట శేషయ్య","W"],
   ["prakasam","maddipadu","నెలటూరు","Nelaturu","TDP","దుంపా కృష్ణమోహన్ రెడ్డి","W"],
   ["prakasam","maddipadu","పెదకొత్తపల్లి","Pedakothapalli","TDP","కృష్ణకుమారి పోతినేని","W"],
-  ["prakasam","maddipadu","రాచవారిపాలెం","Rachavaripalem","OTH","వెంకట్రావు జగన్నాథం","W"],
+  ["prakasam","maddipadu","రాచవారిపాలెం","Rachavaripalem","TDP","వెంకట్రావు జగన్నాథం","W"],
   ["prakasam","maddipadu","సీతారాంపురం","Seetharampuram","YSRCP","మండవ రాజ్యలక్ష్మి","W"],
   ["prakasam","maddipadu","వెల్లంపల్లి","Vellampalli","YSRCP","ఉప్పలపాటి స్వాతి","W"],
   ["prakasam","maddipadu","ఏడుగుండ్లపాడు","Yedugundlapadu","TDP","మండవ వెంకటస్వామి","W"],
@@ -2882,7 +2882,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["nellore","manubolu","వెంకన్నపాలెం","Venkannapalem","YSRCP","వల్లూరు శకుంతలమ్మ","W"],
   ["nellore","muthukur","బ్రహ్మదేవం","Bhramadevam","YSRCP","చల్లా మోహన్ కుమార్ రెడ్డి","W"],
   ["nellore","muthukur","డమ్మాయిపాలెం","Dammaya Palem","YSRCP","పాముల శీనయ్య","W"],
-  ["nellore","muthukur","దొరువులపాలెం","Doruvulapalem","","",""],
+  ["nellore","muthukur","దొరువులపాలెం","Doruvulapalem","TDP","మారంరెడ్డి విక్రం రెడ్డి","W"],
   ["nellore","muthukur","దువ్వురివారిపాలెం","Duvvuru Vari Palem","TDP","వెల్లసిరి ప్రసూన","U"],
   ["nellore","muthukur","ఈపూరు","Epuru Bit-1 A","TDP","గుంపూడి పవిత్ర","W"],
   ["nellore","muthukur","పొట్టెంపాడు","pottempadu","TDP","ఈదూరు అశోక్","W"],
@@ -3516,7 +3516,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["anantapur","vidapanakal","డోనేకల్","Donekal","TDP","తమ్మినేని రాజన్న","W"],
   ["anantapur","vidapanakal","గాదెకల్","Gadekal","YSRCP","మహేశ్వరి","W"],
   ["anantapur","vidapanakal","హంచనహళ్","Hanchanahal","TDP","దాసరి బలరాం","W"],
-  ["anantapur","vidapanakal","హావలిగి","Havaligi","","",""],
+  ["anantapur","vidapanakal","హావలిగి","Havaligi","YSRCP","అంజినేయులు","W"],
   ["anantapur","vidapanakal","జనార్థనపల్లి","Janardhana Palli","TDP","గోనుగుంట్ల విజయలక్ష్మి","U"],
   ["anantapur","vidapanakal","కడదారబెంచి","Kadadarabenchi","TDP","బోయ ఈరలక్ష్మి","W"],
   ["anantapur","vidapanakal","కరకముక్కల","Karakamukkala","YSRCP","గోపాల్","W"],
