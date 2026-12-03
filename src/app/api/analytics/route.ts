@@ -104,16 +104,36 @@ function memRows(): DailyRow[] {
   return out;
 }
 
-export async function GET() {
-  const sb = getSupabaseRead();
-  if (sb) {
+// One row per (day, kind, page/click key), so the table grows by hundreds of rows a day. Read it in pages:
+// a single request is capped (PostgREST max-rows, usually 1,000), and a capped read silently dropped older
+// days from the all-time totals.
+const PAGE_SIZE = 1000;
+const MAX_PAGES = 200; // 200k rows
+
+async function fetchAllRows(sb: NonNullable<ReturnType<typeof getSupabaseRead>>): Promise<DailyRow[] | null> {
+  const rows: DailyRow[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * PAGE_SIZE;
     const { data, error } = await sb
       .from("site_analytics_daily")
       .select("day, kind, metric_key, hits")
       .order("day", { ascending: false })
-      .limit(2000);
-    if (!error && Array.isArray(data)) {
-      return NextResponse.json(aggregate(data as DailyRow[], "supabase"), {
+      .order("kind", { ascending: true })
+      .order("metric_key", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error || !Array.isArray(data)) return page === 0 ? null : rows;
+    rows.push(...(data as DailyRow[]));
+    if (data.length < PAGE_SIZE) break;
+  }
+  return rows;
+}
+
+export async function GET() {
+  const sb = getSupabaseRead();
+  if (sb) {
+    const data = await fetchAllRows(sb);
+    if (data) {
+      return NextResponse.json(aggregate(data, "supabase"), {
         headers: {
           "Cache-Control": "public, max-age=15, s-maxage=30, stale-while-revalidate=120",
         },
