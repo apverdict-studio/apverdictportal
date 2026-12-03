@@ -69,6 +69,7 @@ export const metadata: Metadata = {
     description: "Panchayat to Parliament — instant AP & Telangana election results.",
     images: ["/api/og"],
   },
+  ...(hasAdsense ? { other: { "google-adsense-account": adsenseClient } } : {}),
 };
 
 export default function RootLayout({

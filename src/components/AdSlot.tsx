@@ -41,12 +41,12 @@ export function AdSlot({ position = "mid" }: { position?: "mid" | "bottom" }) {
 
   if (useAdsense) {
     return (
-      <div className="my-6 flex min-h-[100px] flex-col items-center justify-center rounded-2xl border border-line/70 bg-surface-muted/60 p-2">
+      <div className="my-6 flex min-h-[100px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-line/70 bg-surface-muted/60 p-2">
         <span className="mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
           Advertisement
         </span>
         <ins
-          className="adsbygoogle block w-full"
+          className="adsbygoogle block w-full overflow-hidden"
           style={{ display: "block" }}
           data-ad-client={ADSENSE_CLIENT}
           data-ad-slot={slotId}

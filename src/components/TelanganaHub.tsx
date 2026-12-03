@@ -35,6 +35,7 @@ import {
 import type { TgGhmcWard, TgGpRow, TgGpSummaryBundle } from "@/lib/tg-gp";
 import { formatNumber, PARTIES } from "@/lib/parties";
 import { usePortal } from "@/components/PortalProvider";
+import { AdSlot } from "@/components/AdSlot";
 import { HemicycleChart } from "@/components/HemicycleChart";
 import { PartyScoreboardCards } from "@/components/PartyScoreboardCards";
 import { PartyFlag } from "@/components/PartyFlag";
@@ -1437,6 +1438,9 @@ export function TelanganaHub({ gpBundle, ghmcWards }: Props) {
 
         {/* 5-STATE DATA STATUS & ACCURACY LEGEND */}
         <DataStatusLegend state="TG" />
+
+        {/* Optional bottom AdSense slot (renders nothing until configured in Vercel env) */}
+        <AdSlot position="bottom" />
 
         {/* Bottom Verdict AI Banner (Mirrors AP Bottom AI CTA) */}
         <section className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#5D36FF] via-[#7858FF] to-[#A100C2] p-6 text-white shadow-lg sm:p-8">

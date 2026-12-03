@@ -3049,6 +3049,9 @@ export function HomeClient({
         {/* 5-STATE DATA STATUS & ACCURACY LEGEND */}
         <DataStatusLegend state="AP" />
 
+        {/* Optional bottom AdSense slot (renders nothing until configured in Vercel env) */}
+        <AdSlot position="bottom" />
+
         {/* VERDICT AI SPOTLIGHT BANNER (Zero tech jargon!) */}
         <section className="mt-10 overflow-hidden rounded-3xl bg-[image:var(--brand-grad)] p-6 text-white shadow-xl shadow-[#5d36ff]/20 sm:p-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">

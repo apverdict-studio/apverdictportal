@@ -11,6 +11,7 @@ import { TG_DISTRICTS } from "@/data/telangana-elections";
 import { AP_ULB_TELUGU } from "@/data/municipal-2026-te";
 import { Breadcrumb, PartyPill, UnofficialNote } from "@/components/HierarchyCards";
 import { MunicipalShareBar, MunicipalWardTable } from "@/components/MunicipalBodyActions";
+import { AdSlot } from "@/components/AdSlot";
 import type { ElectionRace, PartyCode, ResultSource } from "@/types/election";
 
 export const revalidate = 18000; // 5 h: elections are over (see IDLE_REFRESH_SECONDS in lib/live-schedule.ts)
@@ -251,6 +252,8 @@ export default async function BodyPage({ params }: { params: Promise<{ slug: str
           <span className="font-semibold">{b.seatsSource.label}</span>
         )}
       </p>
+
+      <AdSlot position="bottom" />
 
       <div className="mt-8">
         <Link href={stateHome.href} className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-accent-fg hover:bg-accent-hover">

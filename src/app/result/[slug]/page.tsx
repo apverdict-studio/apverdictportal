@@ -4,6 +4,7 @@ import { getAllRaces, getRaceBySlug, getRaceMargin, getWardSummaries } from "@/l
 import { getWardBody } from "@/lib/ward-results";
 import { formatNumber } from "@/lib/parties";
 import { RaceDetailClient } from "@/components/RaceDetailClient";
+import { AdSlot } from "@/components/AdSlot";
 
 // ISR: Edge-cached for 30s; invalidated on-demand when Admin updates this race.
 export const revalidate = 18000; // 5 h: elections are over (see IDLE_REFRESH_SECONDS in lib/live-schedule.ts)
@@ -75,11 +76,16 @@ export default async function RaceDetailPage({
     .slice(0, 3);
 
   return (
-    <RaceDetailClient
-      race={race}
-      relatedRaces={related}
-      urbanBody={urbanBody}
-      wardBody={wardBody}
-    />
+    <>
+      <RaceDetailClient
+        race={race}
+        relatedRaces={related}
+        urbanBody={urbanBody}
+        wardBody={wardBody}
+      />
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <AdSlot position="bottom" />
+      </div>
+    </>
   );
 }
