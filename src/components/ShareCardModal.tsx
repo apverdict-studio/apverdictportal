@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { X, Download, Share2, Check, Copy } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { X, Download } from "lucide-react";
 import { ELECTION_TYPE_LABELS, formatNumber, PARTIES } from "@/lib/parties";
 import type { ElectionRace } from "@/types/election";
 import { usePortal } from "@/components/PortalProvider";
+import { SocialShareButtons } from "@/components/SocialShareButtons";
 import { SITE_URL } from "@/lib/site";
 
 interface Props {
@@ -16,7 +17,6 @@ export function ShareCardModal({ race, onClose }: Props) {
   const { lang } = usePortal();
   const isTe = lang === "te";
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const sorted = [...race.candidates].sort((a, b) => b.votes - a.votes);
   const leader = sorted[0];
@@ -198,37 +198,27 @@ export function ShareCardModal({ race, onClose }: Props) {
     link.click();
   };
 
-  const handleWhatsApp = () => {
-    const headline = isTe
-      ? `🗳️ ${race.titleTe} ఫలితం (${race.year}): ${leader?.nameTe} (${PARTIES[leader?.party ?? "OTH"].shortTe}) +${formatNumber(margin)} ఓట్ల మెజారిటీ! పూర్తి వివరాలు ManaElectionResults.com లో చూడండి:`
-      : `🗳️ ${race.titleEn} (${race.year}): ${leader?.nameEn} (${leaderParty.shortEn}) by +${formatNumber(margin)} votes! Full details on ManaElectionResults.com:`;
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(`${headline} ${shareUrl}`)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  };
+  const getCardBlob = () =>
+    new Promise<Blob | null>((resolve) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return resolve(null);
+      canvas.toBlob((blob) => resolve(blob), "image/png");
+    });
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore
-    }
-  };
+  const shareHeadline = isTe
+    ? `🗳️ ${race.titleTe} ఫలితం (${race.year}): ${leader?.nameTe} (${PARTIES[leader?.party ?? "OTH"].shortTe}) +${formatNumber(margin)} ఓట్ల మెజారిటీ! పూర్తి వివరాలు ManaElectionResults.com లో చూడండి:`
+    : `🗳️ ${race.titleEn} (${race.year}): ${leader?.nameEn} (${leaderParty.shortEn}) by +${formatNumber(margin)} votes! Full details on ManaElectionResults.com:`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+      <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface shadow-2xl">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <div>
             <h3 className="text-sm font-extrabold text-ink">
-              {isTe ? "WhatsApp & Instagram రిజల్ట్ కార్డ్" : "Shareable Result Card"}
+              {isTe ? "రిజల్ట్ కార్డ్ షేర్ చేయండి" : "Shareable Result Card"}
             </h3>
             <p className="text-xs text-ink-muted">
-              {isTe ? "1080×1080 HD చిత్రం డౌన్‌లోడ్ చేయండి" : "1080×1080 HD PNG ready for WhatsApp & Reels"}
+              {isTe ? "WhatsApp, Instagram, X, Facebook & Telegram కోసం 1080×1080 HD" : "1080×1080 HD PNG ready for WhatsApp, Instagram, X, Facebook & Telegram"}
             </p>
           </div>
           <button
@@ -244,35 +234,27 @@ export function ShareCardModal({ race, onClose }: Props) {
         <div className="bg-surface-strong p-4">
           <canvas
             ref={canvasRef}
-            className="mx-auto aspect-square w-full max-w-[360px] rounded-xl shadow-lg"
+            className="mx-auto aspect-square w-full max-w-[340px] rounded-xl shadow-lg"
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5 p-4">
+        <div className="space-y-3 p-4">
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-xs font-bold text-accent-fg transition hover:bg-accent-hover"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-extrabold text-accent-fg shadow-xs transition hover:bg-accent-hover"
           >
             <Download className="h-4 w-4" />
-            <span>{isTe ? "డౌన్‌లోడ్" : "Save PNG"}</span>
+            <span>{isTe ? "HD కార్డ్ డౌన్‌లోడ్ (PNG)" : "Download HD Card (PNG)"}</span>
           </button>
-          <button
-            type="button"
-            onClick={handleWhatsApp}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-500"
-          >
-            <Share2 className="h-4 w-4" />
-            <span>WhatsApp</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-xs font-bold text-slate-800 transition hover:bg-slate-100 dark:text-slate-100"
-          >
-            {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-            <span>{copied ? (isTe ? "కాపీ అయింది" : "Copied") : isTe ? "లింక్" : "Copy Link"}</span>
-          </button>
+          <SocialShareButtons
+            text={shareHeadline}
+            url={shareUrl}
+            isTe={isTe}
+            onSaveCard={getCardBlob}
+            cardFileName={`manaelectionresults-${race.slug}.png`}
+            compact
+          />
         </div>
       </div>
     </div>

@@ -220,7 +220,7 @@ export function VillageShareCardButton({
             ? "కార్డ్ సేవ్ అయింది!"
             : "Card Saved!"
           : isTe
-          ? "WhatsApp కార్డ్ (PNG)"
+          ? "HD కార్డ్ (PNG)"
           : "Download Card (PNG)"}
       </span>
     </button>

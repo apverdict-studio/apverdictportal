@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Copy, Loader2, MapPin, Search, Share2, X } from "lucide-react";
 import { PartyFlag } from "@/components/PartyFlag";
 import { VillageShareCardButton } from "@/components/VillageShareCardButton";
+import { SocialShareButtons } from "@/components/SocialShareButtons";
 import { PARTIES, formatNumber } from "@/lib/parties";
 import { TG_ASSEMBLY_119 } from "@/data/tg-constituencies";
 import type { PartyCode } from "@/types/election";
@@ -698,59 +699,44 @@ export function TelanganaSarpanchExplorer({
               )}
             </div>
 
-            {/* 1-Tap Village WhatsApp Share & Copy Link */}
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(
+            {/* 1-Tap Multi-Platform Social Share (WhatsApp, Instagram, X, Facebook, Telegram) + PNG Card */}
+            <div className="mt-4 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <VillageShareCardButton
+                  stateLabelEn="Telangana"
+                  stateLabelTe="తెలంగాణ"
+                  year={2025}
+                  phase={selectedGpVillage.phase}
+                  villageEn={selectedGpVillage.villageEn}
+                  villageTe={selectedGpVillage.villageTe}
+                  mandalLabel={`${mNode ? (te ? mNode.te : mNode.en) : selectedGpVillage.mandalEn} ${te ? "మండలం" : "Mandal"}`}
+                  districtLabel={dNode ? (te ? dNode.nameTe : dNode.nameEn) : selectedGpVillage.districtSlug}
+                  winnerName={te ? selectedGpVillage.winnerTe || selectedGpVillage.winnerEn : selectedGpVillage.winnerEn || selectedGpVillage.winnerTe}
+                  party={selectedGpVillage.party}
+                  unopposed={selectedGpVillage.unopposed}
+                  votes={selectedGpVillage.votes}
+                  reserved={selectedGpVillage.reserved}
+                  isTe={te}
+                />
+              </div>
+              <SocialShareButtons
+                text={
                   te
-                    ? `${selectedGpVillage.villageTe} (${mNode?.te ?? selectedGpVillage.mandalTe} మండలం, ${dNode?.nameTe ?? selectedGpVillage.districtSlug}) తెలంగాణ సర్పంచ్ ఫలితం 2025: ${
+                    ? `🗳️ ${selectedGpVillage.villageTe} (${mNode?.te ?? selectedGpVillage.mandalTe} మండలం, ${dNode?.nameTe ?? selectedGpVillage.districtSlug}) తెలంగాణ సర్పంచ్ ఫలితం 2025: ${
                         selectedGpVillage.winnerTe || selectedGpVillage.winnerEn || "ఫలితం వేచి ఉంది"
                       }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortTe})` : ""}${
                         selectedGpVillage.unopposed ? " · ఏకగ్రీవం" : ""
-                      }\nమీ ఊరి ఫలితం చూడండి: ${typeof window !== "undefined" ? window.location.href : `${SITE_URL}/telangana`}`
-                    : `${selectedGpVillage.villageEn} (${mNode?.en ?? selectedGpVillage.mandalEn} Mandal, ${dNode?.nameEn ?? selectedGpVillage.districtSlug}) Telangana Sarpanch Result 2025: ${
+                      }`
+                    : `🗳️ ${selectedGpVillage.villageEn} (${mNode?.en ?? selectedGpVillage.mandalEn} Mandal, ${dNode?.nameEn ?? selectedGpVillage.districtSlug}) Telangana Sarpanch Result 2025: ${
                         selectedGpVillage.winnerEn || selectedGpVillage.winnerTe || "Result awaited"
                       }${selectedGpVillage.party ? ` (${PARTIES[selectedGpVillage.party].shortEn})` : ""}${
                         selectedGpVillage.unopposed ? " · Unopposed" : ""
-                      }\nCheck your village result: ${typeof window !== "undefined" ? window.location.href : `${SITE_URL}/telangana`}`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-500"
-              >
-                <Share2 className="h-3.5 w-3.5" />
-                <span>{te ? "WhatsApp లో షేర్ చేయండి" : "Share Village Result on WhatsApp"}</span>
-              </a>
-              <VillageShareCardButton
-                stateLabelEn="Telangana"
-                stateLabelTe="తెలంగాణ"
-                year={2025}
-                phase={selectedGpVillage.phase}
-                villageEn={selectedGpVillage.villageEn}
-                villageTe={selectedGpVillage.villageTe}
-                mandalLabel={`${mNode ? (te ? mNode.te : mNode.en) : selectedGpVillage.mandalEn} ${te ? "మండలం" : "Mandal"}`}
-                districtLabel={dNode ? (te ? dNode.nameTe : dNode.nameEn) : selectedGpVillage.districtSlug}
-                winnerName={te ? selectedGpVillage.winnerTe || selectedGpVillage.winnerEn : selectedGpVillage.winnerEn || selectedGpVillage.winnerTe}
-                party={selectedGpVillage.party}
-                unopposed={selectedGpVillage.unopposed}
-                votes={selectedGpVillage.votes}
-                reserved={selectedGpVillage.reserved}
+                      }`
+                }
+                url={typeof window !== "undefined" ? window.location.href : `${SITE_URL}/telangana`}
                 isTe={te}
+                compact
               />
-              <button
-                type="button"
-                onClick={() => {
-                  if (typeof navigator !== "undefined" && navigator.clipboard) {
-                    navigator.clipboard.writeText(window.location.href).catch(() => {});
-                    setCopiedLink(true);
-                    setTimeout(() => setCopiedLink(false), 2000);
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 dark:text-slate-200"
-              >
-                {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedLink ? (te ? "లింక్ కాపీ అయింది" : "Link Copied") : te ? "లింక్ కాపీ" : "Copy Link"}</span>
-              </button>
             </div>
           </div>
         ) : mNode ? (

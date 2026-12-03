@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy, Search, Share2 } from "lucide-react";
+import { Search } from "lucide-react";
 import { formatNumber, PARTIES } from "@/lib/parties";
 import { usePortal } from "@/components/PortalProvider";
+import { SocialShareButtons } from "@/components/SocialShareButtons";
 import type { WardRow } from "@/lib/ward-results";
 import type { PartyCode } from "@/types/election";
 import { SITE_URL } from "@/lib/site";
@@ -29,7 +30,6 @@ export function MunicipalShareBar({
 }) {
   const { lang } = usePortal();
   const isTe = lang === "te";
-  const [copied, setCopied] = useState(false);
 
   const shareUrl =
     typeof window !== "undefined"
@@ -37,38 +37,12 @@ export function MunicipalShareBar({
       : `${SITE_URL}/municipal/${slug}`;
 
   const shareText = isTe
-    ? `🗳️ ${nameTe || nameEn} ${kindTe} 2026 ఫలితాలు (${wards} వార్డులు · ${districtName})\n${summaryLine}\nపూర్తి వివరాలు: ${shareUrl}`
-    : `🗳️ ${nameEn} ${kindEn} 2026 Results (${wards} wards · ${districtName})\n${summaryLine}\nFull results: ${shareUrl}`;
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // ignore clipboard errors on restricted contexts
-    }
-  };
+    ? `🗳️ ${nameTe || nameEn} ${kindTe} 2026 ఫలితాలు (${wards} వార్డులు · ${districtName})\n${summaryLine}`
+    : `🗳️ ${nameEn} ${kindEn} 2026 Results (${wards} wards · ${districtName})\n${summaryLine}`;
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
-      <a
-        href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-700"
-      >
-        <Share2 className="h-3.5 w-3.5" />
-        <span>{isTe ? "WhatsApp లో షేర్ చేయండి" : "Share on WhatsApp"}</span>
-      </a>
-      <button
-        type="button"
-        onClick={handleCopy}
-        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs font-bold text-ink transition hover:bg-surface-strong"
-      >
-        {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-        <span>{copied ? (isTe ? "లింక్ కాపీ అయింది" : "Link Copied") : isTe ? "లింక్ కాపీ" : "Copy Link"}</span>
-      </button>
+    <div className="mt-4">
+      <SocialShareButtons text={shareText} url={shareUrl} isTe={isTe} />
     </div>
   );
 }
