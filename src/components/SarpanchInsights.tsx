@@ -28,6 +28,7 @@ import { formatNumber, PARTIES } from "@/lib/parties";
 import type { PartyCode, SarpanchTreeDistrict } from "@/types/election";
 import type { GpTallyBucket } from "@/lib/unofficial/gp-feed";
 import { InsightShareModal, type InsightShareSpec } from "@/components/InsightShareModal";
+import { mapDistrictOf } from "@/lib/panchayat-districts";
 
 type Phase = 0 | 1 | 2 | 3;
 
@@ -636,7 +637,8 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
     for (const d of tree) {
       const db = byDistrict[d.slug]?.[phase];
       if (db && db.total > 0) {
-        districts.push({ id: d.slug, nameEn: d.nameEn, nameTe: d.nameTe, href: `/districts/${d.slug}`, b: db });
+        // Markapuram / Polavaram have no district page of their own (26-district map): link the parent's.
+        districts.push({ id: d.slug, nameEn: d.nameEn, nameTe: d.nameTe, href: `/districts/${mapDistrictOf(d.slug)}`, b: db });
       }
       for (const c of d.constituencies) {
         const parts = [...new Set(c.mandalIds)].map((id) => mandalBuckets[id]).filter(Boolean);

@@ -7,6 +7,7 @@
  */
 import type { PartyCode } from "@/types/election";
 import { mandalIdFromFeedKey } from "@/lib/unofficial/sources";
+import { panchayatDistrictOfMandal } from "@/lib/panchayat-districts";
 import { PHASE3_VILLAGES, PHASE3_VILLAGES_ASOF } from "@/data/panchayat-phase3-villages";
 
 export interface GpVillageRow {
@@ -202,9 +203,11 @@ function buildFeed(source: RawRow[], updated: string | null): GpFeedCache {
   const statewide = emptyPhases();
 
   source.forEach((r, i) => {
-    const districtSlug = DISTRICT_MAP[r.rawDist];
-    if (!districtSlug || !r.rawMandal) return;
-    const mandalId = mandalIdFromFeedKey(`${r.rawDist}/${r.rawMandal}`) ?? `${districtSlug}-${r.rawMandal}`;
+    const mapDistrict = DISTRICT_MAP[r.rawDist];
+    if (!mapDistrict || !r.rawMandal) return;
+    const mandalId = mandalIdFromFeedKey(`${r.rawDist}/${r.rawMandal}`) ?? `${mapDistrict}-${r.rawMandal}`;
+    // Panchayat views list Markapuram / Polavaram as their own districts (mandal ids stay on the 26-district map).
+    const districtSlug = panchayatDistrictOfMandal(mandalId, mapDistrict);
     const row: GpVillageRow = {
       id: `${mandalId}-${i}`,
       districtSlug,

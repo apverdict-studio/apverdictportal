@@ -39,6 +39,7 @@ import {
 } from "@/lib/tally";
 import type { LiveWebUpdate } from "@/lib/live-feed";
 import { activeLiveWindow, clientPollMs } from "@/lib/live-schedule";
+import { foldIntoMapDistricts } from "@/lib/panchayat-districts";
 import type {
   DistrictInfo,
   ElectionRace,
@@ -569,8 +570,10 @@ export function HomeClient({
     if (activeTab === "panchayat" && selectedYear === 2026 && Object.keys(gpDistrictSummaries.byDistrict).length > 0) {
       const map: DistrictLeadMap = {};
       let totalDeclared = 0;
+      // This grid follows the 26-district map: fold Markapuram / Polavaram back into Prakasam / ASR.
+      const onMap = foldIntoMapDistricts(gpDistrictSummaries.byDistrict);
       for (const d of districts) {
-        const b = gpDistrictSummaries.byDistrict[d.slug]?.[phaseFilter];
+        const b = onMap[d.slug]?.[phaseFilter];
         const counted = b?.declared ?? 0;
         totalDeclared += counted;
         map[d.slug] = {

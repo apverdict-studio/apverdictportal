@@ -72,10 +72,11 @@ export async function GET(req: NextRequest) {
 
   // 3. All mandal tallies in one district
   if (district) {
-    const prefix = `${district}-`;
+    // Match on each mandal's district, not its id prefix: Markapuram / Polavaram mandals keep their parent
+    // district's id prefix ("prakasam-…") but are listed under their own district.
     const mandals: Record<string, (typeof feed.byMandal)[string][0]> = {};
     for (const [mId, phases] of Object.entries(feed.byMandal)) {
-      if (mId.startsWith(prefix)) {
+      if (feed.rowsByMandal.get(mId)?.[0]?.districtSlug === district) {
         mandals[mId] = phases[phase];
       }
     }

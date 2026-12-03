@@ -12,6 +12,7 @@ import { AC_CROSS_DISTRICT, AC_DISTRICT_2025, AC_MANDALS_EXTRA, AC_MANDALS_REMOV
 import { generalElectionSlug } from "@/data/general-elections";
 import { getAllDistricts, getAllRaces, getWardSummaries } from "@/lib/db";
 import { mandalIdFromFeedKey } from "@/lib/unofficial/sources";
+import { NEW_DISTRICTS_2025, panchayatDistrictOfMandal } from "@/lib/panchayat-districts";
 import type { DistrictInfo, ElectionRace, SarpanchTreeDistrict, WardSummary } from "@/types/election";
 
 export interface ConstituencyRef {
@@ -152,8 +153,16 @@ export async function getMandal(id: string): Promise<MandalResult | null> {
  * restricted to the constituency's own district (drops cross-district name collisions).
  */
 export function buildSarpanchTree(summaries: WardSummary[]): SarpanchTreeDistrict[] {
-  const mandals = [...mandalsFrom(summaries).values()];
-  return getAllDistricts().map((d) => {
+  // Panchayat views list the 2025 districts (Markapuram, Polavaram) on their own, right after their parent.
+  const mandals = [...mandalsFrom(summaries).values()].map((m) => ({
+    ...m,
+    districtSlug: panchayatDistrictOfMandal(m.id, m.districtSlug),
+  }));
+  const districts: Array<{ slug: string; nameEn: string; nameTe: string }> = getAllDistricts().flatMap((d) => [
+    d,
+    ...NEW_DISTRICTS_2025.filter((n) => n.parent === d.slug),
+  ]);
+  return districts.map((d) => {
     const ms = mandals
       .filter((m) => m.districtSlug === d.slug)
       .sort((a, b) => a.nameEn.localeCompare(b.nameEn))
@@ -169,7 +178,9 @@ export function buildSarpanchTree(summaries: WardSummary[]): SarpanchTreeDistric
         const id = mandalIdFromFeedKey(k);
         return Boolean(id && known.has(id));
       });
-    const constituencies = CONSTITUENCIES.filter((c) => c.districtSlug === d.slug || inDistrict(c) >= 2 || verifiedHere(c))
+    const constituencies = CONSTITUENCIES.filter(
+      (c) => c.districtSlug === d.slug || AC_DISTRICT_2025[c.no] === d.slug || inDistrict(c) >= 2 || verifiedHere(c)
+    )
       .sort((a, b) => a.no - b.no)
       .map((c) => ({
         no: c.no,

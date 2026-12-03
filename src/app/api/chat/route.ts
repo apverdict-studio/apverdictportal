@@ -19,6 +19,7 @@ import {
   TG_MARQUEE_RACES,
 } from "@/data/telangana-elections";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { NEW_DISTRICTS_2025 } from "@/lib/panchayat-districts";
 
 export const maxDuration = 30;
 export const dynamic = "force-dynamic";
@@ -160,9 +161,11 @@ export async function POST(req: Request) {
   const lang: "te" | "en" = parsedChat.data.lang === "te" ? "te" : "en";
   const allRaces = await getAllRaces();
   const allDistricts = getAllDistricts();
-  const districtNames = Object.fromEntries(
-    allDistricts.map((d) => [d.slug, { en: d.nameEn, te: d.nameTe }])
-  );
+  // Village results list Markapuram / Polavaram (2025 districts) on their own, so name them too.
+  const districtNames: Record<string, { en: string; te: string }> = Object.fromEntries([
+    ...allDistricts.map((d) => [d.slug, { en: d.nameEn, te: d.nameTe }]),
+    ...NEW_DISTRICTS_2025.map((d) => [d.slug, { en: d.nameEn, te: d.nameTe }]),
+  ]);
 
   // Always compute verified deterministic DB match + structured cards first (never fails!)
   const localReply = buildLocalAnalystReply(lastUserMsg.content, allRaces, lang);
