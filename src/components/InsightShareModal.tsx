@@ -7,8 +7,9 @@
  * (Android/iOS share sheet), else opens WhatsApp with a text + link.
  */
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Share2, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { formatNumber, PARTIES } from "@/lib/parties";
+import { SocialShareButtons } from "@/components/SocialShareButtons";
 import type { PartyCode } from "@/types/election";
 
 type ByParty = Partial<Record<PartyCode, number>>;
@@ -399,27 +400,11 @@ export function InsightShareModal({ spec, te, shareText, shareUrl, fileName, onC
     downloadFile();
   };
 
-  const handleWhatsApp = () => {
-    const text = `${shareText} ${shareUrl}`;
-    const openWa = () => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-    const file = fileRef.current;
-    if (canShareFile(file)) {
-      navigator.share({ files: [file], text }).catch((err: Error) => {
-        if (err?.name !== "AbortError") openWa();
-      });
-      return;
-    }
-    openWa();
-  };
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard blocked: ignore
-    }
+  const getInsightBlob = async (): Promise<Blob | null> => {
+    if (fileRef.current) return fileRef.current;
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
   };
 
   return (
@@ -429,50 +414,58 @@ export function InsightShareModal({ spec, te, shareText, shareUrl, fileName, onC
       aria-modal="true"
       onClick={onClose}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-surface shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <div>
-            <h3 className="text-sm font-extrabold text-ink">{te ? "WhatsApp ఇన్‌సైట్ కార్డ్" : "Share this insight"}</h3>
+            <h3 className="text-sm font-extrabold text-ink">
+              {te ? "ఇన్‌సైట్ కార్డ్ షేర్ చేయండి" : "Share this insight"}
+            </h3>
             <p className="text-xs text-ink-muted">
               {tall
-                ? te ? "1080×1350 HD చిత్రం · WhatsApp స్టేటస్‌కు సిద్ధం" : "1080×1350 HD image, ready for WhatsApp Status"
-                : te ? "1080×1080 HD చిత్రం · WhatsApp స్టేటస్‌కు సిద్ధం" : "1080×1080 HD image, ready for WhatsApp Status"}
+                ? te
+                  ? "1080×1350 HD చిత్రం · WhatsApp, Instagram, X, Facebook & Telegram"
+                  : "1080×1350 HD image · WhatsApp, Instagram, X, Facebook & Telegram"
+                : te
+                  ? "1080×1080 HD చిత్రం · WhatsApp, Instagram, X, Facebook & Telegram"
+                  : "1080×1080 HD image · WhatsApp, Instagram, X, Facebook & Telegram"}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-surface-strong" aria-label={te ? "మూసివేయి" : "Close"}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-surface-strong"
+            aria-label={te ? "మూసివేయి" : "Close"}
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
         <div className="bg-surface-strong p-4">
           <canvas
             ref={canvasRef}
-            className={`mx-auto w-full rounded-xl shadow-lg ${tall ? "aspect-[4/5] max-w-[320px]" : "aspect-square max-w-[360px]"}`}
+            className={`mx-auto w-full rounded-xl shadow-lg ${tall ? "aspect-[4/5] max-w-[300px]" : "aspect-square max-w-[340px]"}`}
           />
         </div>
-        <div className="grid grid-cols-3 gap-2.5 p-4">
-          <button
-            type="button"
-            onClick={handleWhatsApp}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-500"
-          >
-            <Share2 className="h-4 w-4" />
-            <span>WhatsApp</span>
-          </button>
+        <div className="grid grid-cols-2 gap-2.5 p-4">
+          <SocialShareButtons
+            text={shareText}
+            url={shareUrl}
+            isTe={te}
+            onSaveCard={getInsightBlob}
+            cardFileName={`${fileName}.png`}
+            variant="menu"
+            menuPlacement="up"
+            fullWidth
+          />
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-xs font-bold text-accent-fg transition hover:bg-accent-hover"
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-extrabold text-accent-fg shadow-xs transition hover:bg-accent-hover"
           >
             <Download className="h-4 w-4" />
-            <span>{touch ? (te ? "ఫోటో సేవ్" : "Save image") : te ? "డౌన్‌లోడ్" : "Save PNG"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-xs font-bold text-ink transition hover:bg-surface-strong"
-          >
-            {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
-            <span>{copied ? (te ? "కాపీ అయింది" : "Copied") : te ? "లింక్" : "Copy text"}</span>
+            <span>{touch ? (te ? "ఫోటో సేవ్" : "Save image") : te ? "డౌన్‌లోడ్ (PNG)" : "Save PNG"}</span>
           </button>
         </div>
       </div>

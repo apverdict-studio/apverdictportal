@@ -238,23 +238,25 @@ export function ShareCardModal({ race, onClose }: Props) {
           />
         </div>
 
-        <div className="space-y-3 p-4">
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-extrabold text-accent-fg shadow-xs transition hover:bg-accent-hover"
-          >
-            <Download className="h-4 w-4" />
-            <span>{isTe ? "HD కార్డ్ డౌన్‌లోడ్ (PNG)" : "Download HD Card (PNG)"}</span>
-          </button>
+        <div className="grid grid-cols-2 gap-2.5 p-4">
           <SocialShareButtons
             text={shareHeadline}
             url={shareUrl}
             isTe={isTe}
             onSaveCard={getCardBlob}
             cardFileName={`manaelectionresults-${race.slug}.png`}
-            compact
+            variant="menu"
+            menuPlacement="up"
+            fullWidth
           />
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-extrabold text-accent-fg shadow-xs transition hover:bg-accent-hover"
+          >
+            <Download className="h-4 w-4" />
+            <span>{isTe ? "డౌన్‌లోడ్ (PNG)" : "Save PNG"}</span>
+          </button>
         </div>
       </div>
     </div>

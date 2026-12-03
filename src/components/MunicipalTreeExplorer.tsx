@@ -2,10 +2,11 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Building2, ChevronRight, MapPin, Share2, RotateCcw } from "lucide-react";
+import { Building2, ChevronRight, MapPin, RotateCcw } from "lucide-react";
 import { formatNumber, PARTIES } from "@/lib/parties";
 import { SITE_URL } from "@/lib/site";
 import { PartyFlag } from "@/components/PartyFlag";
+import { SocialShareButtons } from "@/components/SocialShareButtons";
 import { usePortal } from "@/components/PortalProvider";
 import { WARD_BODY_INDEX } from "@/data/ward-bodies.index";
 import type { DistrictInfo, ElectionRace, PartyCode, WardSummary } from "@/types/election";
@@ -224,9 +225,10 @@ export function MunicipalTreeExplorer({
         const headRunner = selectedMayorRace?.candidates.find((c) => !c.isWinner) ?? null;
         const headParty = selectedBody.winnerParty ? PARTIES[selectedBody.winnerParty] : null;
         const hasWardTable = AP_WARD_PAGES.has(selectedBody.slug);
-        const shareMsg = isTe
-          ? `🗳️ ${selectedBody.nameTe || selectedBody.nameEn} (${k.te} · ${selectedBody.wards} ${k.unitTe})\n${k.headTe}: ${selectedBody.winnerNameTe || selectedBody.winnerName || "—"} (${headParty?.shortTe ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortTe}: ${n}`).join(" · ")}\n${SITE_URL}/municipal/${selectedBody.slug}`
-          : `🗳️ ${selectedBody.nameEn} (${k.en} · ${selectedBody.wards} ${k.unitEn})\n${k.headEn}: ${selectedBody.winnerName || "—"} (${headParty?.shortEn ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortEn}: ${n}`).join(" · ")}\n${SITE_URL}/municipal/${selectedBody.slug}`;
+        const shareText = isTe
+          ? `🗳️ ${selectedBody.nameTe || selectedBody.nameEn} (${k.te} · ${selectedBody.wards} ${k.unitTe})\n${k.headTe}: ${selectedBody.winnerNameTe || selectedBody.winnerName || "—"} (${headParty?.shortTe ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortTe}: ${n}`).join(" · ")}`
+          : `🗳️ ${selectedBody.nameEn} (${k.en} · ${selectedBody.wards} ${k.unitEn})\n${k.headEn}: ${selectedBody.winnerName || "—"} (${headParty?.shortEn ?? ""})\n${seats.map(([p, n]) => `${PARTIES[p].shortEn}: ${n}`).join(" · ")}`;
+        const shareUrl = `${SITE_URL}/municipal/${selectedBody.slug}`;
 
         return (
           <div className="mt-5 rounded-2xl border-2 border-accent/35 bg-surface-muted/50 p-4 sm:p-5">
@@ -245,23 +247,15 @@ export function MunicipalTreeExplorer({
                   {isTe ? (selectedBody.nameTe || selectedBody.nameEn) : selectedBody.nameEn}
                 </h3>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(shareMsg)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                  <span>WhatsApp</span>
-                </a>
-                <Link
-                  href={`/municipal/${selectedBody.slug}`}
-                  className="inline-flex items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-extrabold text-accent-fg hover:bg-accent-hover"
-                >
-                  <span>{hasWardTable ? (isTe ? "వార్డుల వారీ విజేతలు →" : "Ward-by-Ward Winners →") : isTe ? "పూర్తి పేజీ →" : "Full Body Page →"}</span>
-                </Link>
-              </div>
+              <Link
+                href={`/municipal/${selectedBody.slug}`}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-accent px-3 py-1.5 text-xs font-extrabold text-accent-fg hover:bg-accent-hover"
+              >
+                <span>{hasWardTable ? (isTe ? "వార్డుల వారీ విజేతలు →" : "Ward-by-Ward Winners →") : isTe ? "పూర్తి పేజీ →" : "Full Body Page →"}</span>
+              </Link>
+            </div>
+            <div className="mt-3">
+              <SocialShareButtons text={shareText} url={shareUrl} isTe={isTe} compact />
             </div>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
