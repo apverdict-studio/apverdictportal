@@ -224,6 +224,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["srikakulam","polaki","తలసముద్రం","Talasamudhram","TDP","భైరి చిట్టెమ్మ","W"],
   ["srikakulam","polaki","ఉరజాం","Urjam","TDP","ఉరజాన సహదేవుడు","W"],
   ["srikakulam","polaki","వనితమండలం","Vanithamandalam","TDP","ఎన్ని రమేష్","W"],
+  ["srikakulam","polaki","పిన్నింటి పేట","Pinninti Peta","YSRCP","ఉమామహేశ్వరరావు చింతాడ","W"],
   ["srikakulam","santhabommali","ఆకాశలక్కవరం","Akakslakkavaram","TDP","కప్ప ప్రభావతి","U"],
   ["srikakulam","santhabommali","అరికివలస","Arikavalasa","TDP","గున్న భారతమ్మ","W"],
   ["srikakulam","santhabommali","భావనపాడు","Bhavanapadu","OTH","అడ్ల ధనలక్ష్మి","W"],

@@ -63,7 +63,8 @@ export const REPORTED_PANCHAYAT_2026: ReportedPanchayatPhase[] = [
     counted: 4_238,
     // NDA 2,841 = TDP 2,619 + JSP 186 + BJP 36; YSRCP 1,111; Others/Ind 286 (4,238 / 4,244; page says 4,237 declared).
     // ETV Bharat Telugu live-results page, 2026-12-03 07:00 IST. That page carries no Phase 3 party totals,
-    // so these are summed from its village cards (panchayat-phase3-villages.ts + cards not in the roster: Pinninti Peta).
+    // so these are summed from its village cards (same data as panchayat-phase3-villages.ts, so the headline
+    // matches the village-level views).
     won: { TDP: 2_619, JSP: 186, BJP: 36, YSRCP: 1_111, OTH: 286 },
     asOf: "2026-12-03 07:00 IST",
     sources: [
