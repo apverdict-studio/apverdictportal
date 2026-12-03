@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getGpFeed } from "@/lib/unofficial/gp-feed";
 
 const CDN_HEADERS = {
-  "Cache-Control": "public, s-maxage=180, stale-while-revalidate=600",
+  "Cache-Control": "public, s-maxage=18000, stale-while-revalidate=18000", // 5 h: elections are over
 };
 
 function parsePhase(raw: string | null): 0 | 1 | 2 | 3 {

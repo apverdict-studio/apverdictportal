@@ -8,7 +8,7 @@ import { getGpFeed } from "@/lib/unofficial/gp-feed";
 import { Breadcrumb, PartyPill, UnofficialNote } from "@/components/HierarchyCards";
 import { PartyFlag } from "@/components/PartyFlag";
 
-export const revalidate = 300;
+export const revalidate = 18000; // 5 h: elections are over (see IDLE_REFRESH_SECONDS in lib/live-schedule.ts)
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const m = await getMandal((await params).id);

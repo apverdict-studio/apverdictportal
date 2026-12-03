@@ -111,7 +111,7 @@ function addToBucket(b: GpTallyBucket, row: GpVillageRow) {
 const GP_URL = "https://apelectionresults.com/live/gp.json";
 const UA = "ManaElectionResults/1.0 (+https://manaelectionresults.com; civic election results portal)";
 const FETCH_TIMEOUT_MS = 12_000;
-const CACHE_TTL_MS = 30 * 60 * 1000; // Phases 1–2 are final; upstream barely changes
+const CACHE_TTL_MS = 5 * 60 * 60 * 1000; // 5 h: Phases 1–2 are final; elections are over
 
 /** Raw tuple in gp.json: [district, mandal, villageTe, phase, bloc, winnerTe, margin, status, ts, extra, party, villageEn] */
 type RawGpTuple = [string, string, string, number, string, string, number, string, number, string, string, string];
@@ -143,7 +143,7 @@ async function fetchPhase12(): Promise<RawRow[] | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(GP_URL, { headers: { "User-Agent": UA }, signal: ctrl.signal, next: { revalidate: 1800 } });
+    const res = await fetch(GP_URL, { headers: { "User-Agent": UA }, signal: ctrl.signal, next: { revalidate: 18000 } });
     if (!res.ok) return null;
     const raw = (await res.json()) as { gp?: RawGpTuple[] };
     if (!Array.isArray(raw?.gp) || raw.gp.length < 1000) return null;

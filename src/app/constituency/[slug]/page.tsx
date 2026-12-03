@@ -10,7 +10,7 @@ import {
 } from "@/lib/hierarchy";
 import { Breadcrumb, MandalCard, PartyPill, UnofficialNote } from "@/components/HierarchyCards";
 
-export const revalidate = 300;
+export const revalidate = 18000; // 5 h: elections are over (see IDLE_REFRESH_SECONDS in lib/live-schedule.ts)
 
 // Rendered on first visit, then cached (ISR). Not prerendered at build time, so a deploy never
 // fires 175 parallel requests at the upstream sources.

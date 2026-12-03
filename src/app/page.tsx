@@ -14,7 +14,7 @@ import { getGpDistrictSummaries } from "@/lib/unofficial/gp-feed";
 
 // ISR: Serve from Edge CDN cache for 30s (handles 100K+ concurrent users at $0 DB load),
 // and automatically refreshes live web headlines + Supabase results in the background.
-export const revalidate = 30;
+export const revalidate = 18000; // 5 h: elections are over (see IDLE_REFRESH_SECONDS in lib/live-schedule.ts)
 
 export default async function HomePage() {
   const [races, liveWebUpdates, wardSummaries, unofficialStatus, gpDistrictSummaries] = await Promise.all([

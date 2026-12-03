@@ -19,7 +19,7 @@ async function fetchWithTimeout(url: string): Promise<Response> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: ctrl.signal, next: { revalidate: 300 } });
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: ctrl.signal, next: { revalidate: 18000 } }); // 5 h
     if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
     return res;
   } finally {

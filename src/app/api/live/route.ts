@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAllRaces, getUnofficialStatus, getWardSummaries } from "@/lib/db";
 import { getGpDistrictSummaries } from "@/lib/unofficial/gp-feed";
-import { activeLiveWindow } from "@/lib/live-schedule";
+import { activeLiveWindow, IDLE_REFRESH_SECONDS } from "@/lib/live-schedule";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export async function GET() {
       headers: {
         "Cache-Control": live
           ? "public, max-age=10, s-maxage=20, stale-while-revalidate=60"
-          : "public, max-age=60, s-maxage=90, stale-while-revalidate=300",
+          : `public, max-age=${IDLE_REFRESH_SECONDS}, s-maxage=${IDLE_REFRESH_SECONDS}, stale-while-revalidate=${IDLE_REFRESH_SECONDS}`,
       },
     }
   );

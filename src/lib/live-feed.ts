@@ -88,7 +88,7 @@ async function fetchLiveWebUpdatesUncached(): Promise<LiveWebUpdate[]> {
             "User-Agent": "ManaElectionResultsBot/1.0 (+https://manaelectionresults.com)",
             Accept: "application/rss+xml, application/xml, text/xml",
           },
-          next: { revalidate: 900 },
+          next: { revalidate: 18000 }, // 5 h
         });
         if (!res.ok) return [];
         const xml = await res.text();
@@ -119,7 +119,7 @@ export const getLiveWebUpdates = unstable_cache(
   fetchLiveWebUpdatesUncached,
   ["apverdict-live-web-updates-v1"],
   {
-    revalidate: 900,
+    revalidate: 18000, // 5 h: elections are over
     tags: ["live-web-updates"],
   }
 );

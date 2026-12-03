@@ -13,7 +13,7 @@ import { Breadcrumb, PartyPill, UnofficialNote } from "@/components/HierarchyCar
 import { MunicipalShareBar, MunicipalWardTable } from "@/components/MunicipalBodyActions";
 import type { ElectionRace, PartyCode, ResultSource } from "@/types/election";
 
-export const revalidate = 3600;
+export const revalidate = 18000; // 5 h: elections are over (see IDLE_REFRESH_SECONDS in lib/live-schedule.ts)
 
 // Every AP (123) and Telangana (123) urban body has a page; ward tables only where a source exists.
 // Rendered on first request and cached (no build-time prerender: 246 pages would mean a burst of feed reads).

@@ -239,7 +239,7 @@ export function HomeClient({
     }
   };
 
-  // Keep open tabs current: every 30 s on counting days, every 2 min otherwise, and immediately
+  // Keep open tabs current: every 30 s on counting days, every 5 h otherwise (lib/live-schedule.ts), and immediately
   // when someone comes back to the tab. Responses are CDN-cached, so many open tabs stay cheap.
   useEffect(() => {
     setLiveWindow(activeLiveWindow());

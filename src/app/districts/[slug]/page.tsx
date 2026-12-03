@@ -12,7 +12,7 @@ import { ZpChairCard } from "@/components/ZpChairsSection";
 import { ZP_CHAIRS_2026 } from "@/data/zp-chairs-2026.data";
 
 // ISR: Edge-cached for 60s across all 26 districts.
-export const revalidate = 60;
+export const revalidate = 18000; // 5 h: elections are over (see IDLE_REFRESH_SECONDS in lib/live-schedule.ts)
 
 export async function generateMetadata({
   params,

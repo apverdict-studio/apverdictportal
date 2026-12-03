@@ -15,7 +15,7 @@ export async function GET() {
       {
         headers: {
           "Cache-Control":
-            "public, max-age=60, s-maxage=180, stale-while-revalidate=600",
+            "public, max-age=18000, s-maxage=18000, stale-while-revalidate=18000" /* 5 h: elections are over */,
         },
       }
     );
