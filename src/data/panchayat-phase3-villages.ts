@@ -1,7 +1,7 @@
 /**
  * 2026 AP Gram Panchayat Phase 3 (polled 2026-12-02) — every notified village, with the declared winners.
  * UNOFFICIAL. Village roster: apelectionresults.com gp.json snapshot (phase 3 rows).
- * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-03 07:00 IST.
+ * Winners + party backing: ETV Bharat Phase 3 results list (pasted into src/manualdata.txt), as of 2026-12-03 09:09 IST.
  * Status: "U" unopposed, "W" won in poll, "" awaited. Winner names are Telugu where known (Telugu ETV page), else English as ETV published.
  * Regenerate by hand after each ETV update; keep in step with REPORTED_PANCHAYAT_2026 phase 3.
  */
@@ -15,7 +15,7 @@ export type Phase3VillageTuple = [
   status: "" | "U" | "W",
 ];
 
-export const PHASE3_VILLAGES_ASOF = "2026-12-03 07:00 IST";
+export const PHASE3_VILLAGES_ASOF = "2026-12-03 09:09 IST";
 
 export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["srikakulam","palasa","లొద్దభద్ర","Loddabadhra","YSRCP","కుప్పిలి వైకుంఠరావు","W"],
@@ -313,7 +313,7 @@ export const PHASE3_VILLAGES: Phase3VillageTuple[] = [
   ["srikakulam","srikakulam","రాగోలు","Ragolu","TDP","గేదెల స్వాతి","W"],
   ["srikakulam","srikakulam","సానివాడ","Sanivada","YSRCP","రుప్ప అప్పలసూరి","W"],
   ["srikakulam","srikakulam","సిలగం-సింగివలస","Silagam-Singivalasa","TDP","కింజరాపు జ్యోతి","W"],
-  ["srikakulam","srikakulam","సింగుపురం","Singupuram","","",""],
+  ["srikakulam","srikakulam","సింగుపురం","Singupuram","YSRCP","బగ్గు చిన్నమ్మడు","W"],
   ["srikakulam","srikakulam","తండేంవలస","Tendemvalasa","YSRCP","అల్లు లక్ష్మీప్రసన్న","W"],
   ["srikakulam","srikakulam","వాకలవలస","Vakalavalasa","TDP","పేడాడ శ్రీదేవి","W"],
   ["srikakulam","srikakulam","ఒప్పంగి","Voppangi","OTH","గొండు కృష్ణ మూర్తి","W"],
