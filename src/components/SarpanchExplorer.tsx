@@ -34,6 +34,8 @@ interface Props {
   externalDistrict?: string;
   /** Bumped on every "open this district" request, so re-opening the same district still resets the drill-down. */
   externalDistrictNonce?: number;
+  /** Jumps directly to a district, constituency, or mandal from Sarpanch Insights cards above. */
+  externalScope?: { districtSlug: string; acSlug?: string; mandalId?: string; nonce: number } | null;
   externalJump?: GpVillageRow | null;
 }
 
@@ -110,7 +112,7 @@ function Select({
   );
 }
 
-export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase, onPhaseChange, externalDistrict, externalDistrictNonce, externalJump }: Props) {
+export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase, onPhaseChange, externalDistrict, externalDistrictNonce, externalScope, externalJump }: Props) {
   const te = lang === "te";
   const [district, setDistrict] = useState("all");
   const [ac, setAc] = useState("all");
@@ -127,6 +129,15 @@ export function SarpanchExplorer({ tree, races, gpDistrictSummaries, lang, phase
       setVillage("all");
     }
   }, [externalDistrict, externalDistrictNonce]);
+
+  // Jump straight to a district / constituency / mandal tapped in Sarpanch Insights above
+  useEffect(() => {
+    if (!externalScope) return;
+    setDistrict(externalScope.districtSlug);
+    setAc(externalScope.acSlug ?? "all");
+    setMandal(externalScope.mandalId ?? "all");
+    setVillage("all");
+  }, [externalScope]);
 
   // Jump straight to a village selected from the top Hero Search bar
   useEffect(() => {

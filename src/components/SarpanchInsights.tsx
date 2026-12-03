@@ -32,6 +32,12 @@ import { mapDistrictOf } from "@/lib/panchayat-districts";
 
 type Phase = 0 | 1 | 2 | 3;
 
+export interface SarpanchScopeTarget {
+  districtSlug: string;
+  acSlug?: string;
+  mandalId?: string;
+}
+
 interface Props {
   tree: SarpanchTreeDistrict[];
   byDistrict: Record<string, Record<0 | 1 | 2 | 3, GpTallyBucket>>;
@@ -39,10 +45,15 @@ interface Props {
   lang: "te" | "en";
   /** Opens a district in the Sarpanch explorer (District → Constituency → Mandal → Panchayat) below. */
   onOpenDistrict: (slug: string) => void;
+  /** Opens a district, constituency, or mandal directly inside the Sarpanch explorer below. */
+  onOpenScope?: (target: SarpanchScopeTarget) => void;
 }
 
 interface Unit {
   id: string;
+  districtSlug: string;
+  acSlug?: string;
+  mandalId?: string;
   nameEn: string;
   nameTe: string;
   subEn?: string;
@@ -203,6 +214,7 @@ function InsightCard({
   detail,
   te,
   onShare,
+  onOpen,
   phaseEn,
   phaseTe,
   level,
@@ -215,6 +227,7 @@ function InsightCard({
   detail: string;
   te: boolean;
   onShare: (s: ShareState) => void;
+  onOpen: (u: Unit) => void;
   phaseEn: string;
   phaseTe: string;
   level: "district" | "constituency" | "mandal";
@@ -241,12 +254,17 @@ function InsightCard({
         </span>
         <ShareButton onClick={handleShare} te={te} />
       </div>
-      <Link href={unit.href} className="group mt-2 block">
+      <button
+        type="button"
+        onClick={() => onOpen(unit)}
+        className="group mt-2 block w-full cursor-pointer text-left"
+        title={te ? "జిల్లా → నియోజకవర్గం → మండలం → పంచాయతీ లో చూడండి" : "Open in District → Constituency → Mandal → Panchayat below"}
+      >
         <div className="truncate text-base font-black text-ink group-hover:underline">{name}</div>
         {sub && <div className="truncate text-[11px] font-semibold text-ink-muted">{sub}</div>}
         <div className={`font-mono-num mt-1.5 text-3xl font-black leading-none ${t.value}`}>{value}</div>
         <div className="mt-1 text-[11px] font-semibold text-ink-muted">{detail}</div>
-      </Link>
+      </button>
       <div className="mt-auto">
         <PartyBar b={unit.b} />
       </div>
@@ -583,8 +601,15 @@ function Section({ icon, accent, title, subtitle, children }: { icon: ReactNode;
   );
 }
 
-export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict }: Props) {
+export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict, onOpenScope }: Props) {
   const te = lang === "te";
+  const handleOpenUnit = (u: Unit) => {
+    if (onOpenScope) {
+      onOpenScope({ districtSlug: u.districtSlug, acSlug: u.acSlug, mandalId: u.mandalId });
+    } else {
+      onOpenDistrict(u.districtSlug);
+    }
+  };
   const phaseEn = phase === 0 ? "All phases" : `Phase ${phase}`;
   const phaseTe = phase === 0 ? "అన్ని దశలు" : `${phase}వ దశ`;
   const [mandalBuckets, setMandalBuckets] = useState<Record<string, GpTallyBucket>>({});
@@ -637,8 +662,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
     for (const d of tree) {
       const db = byDistrict[d.slug]?.[phase];
       if (db && db.total > 0) {
-        // Markapuram / Polavaram have no district page of their own (26-district map): link the parent's.
-        districts.push({ id: d.slug, nameEn: d.nameEn, nameTe: d.nameTe, href: `/districts/${mapDistrictOf(d.slug)}`, b: db });
+        districts.push({ id: d.slug, districtSlug: d.slug, nameEn: d.nameEn, nameTe: d.nameTe, href: `/districts/${mapDistrictOf(d.slug)}`, b: db });
       }
       for (const c of d.constituencies) {
         const parts = [...new Set(c.mandalIds)].map((id) => mandalBuckets[id]).filter(Boolean);
@@ -646,6 +670,8 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         if (b.total > 0) {
           constituencies.push({
             id: c.slug,
+            districtSlug: d.slug,
+            acSlug: c.slug,
             nameEn: c.nameEn,
             nameTe: c.nameTe,
             subEn: `${d.nameEn} district`,
@@ -658,8 +684,12 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
       for (const m of d.mandals) {
         const b = mandalBuckets[m.id];
         if (b && b.total > 0) {
+          const parentAc = d.constituencies.find((c) => c.mandalIds.includes(m.id));
           mandals.push({
             id: m.id,
+            districtSlug: d.slug,
+            acSlug: parentAc?.slug,
+            mandalId: m.id,
             nameEn: `${m.nameEn} mandal`,
             nameTe: `${m.nameEn} మండలం`,
             subEn: `${d.nameEn} district`,
@@ -783,6 +813,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
             detail={te ? `${formatNumber(nda(ndaTop.b))} / ${formatNumber(ndaTop.b.declared)} సర్పంచ్‌లు (TDP+JSP+BJP)${modeNote}` : `${formatNumber(nda(ndaTop.b))} of ${formatNumber(ndaTop.b.declared)} sarpanches (TDP+JSP+BJP)${modeNote}`}
             te={te}
             onShare={setShareState}
+            onOpen={handleOpenUnit}
             phaseEn={phaseEn}
             phaseTe={phaseTe}
           />
@@ -798,6 +829,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
             detail={te ? `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} / ${formatNumber(ysrTop.b.declared)} సర్పంచ్‌లు${modeNote}` : `${formatNumber(ysrTop.b.byParty.YSRCP ?? 0)} of ${formatNumber(ysrTop.b.declared)} sarpanches${modeNote}`}
             te={te}
             onShare={setShareState}
+            onOpen={handleOpenUnit}
             phaseEn={phaseEn}
             phaseTe={phaseTe}
           />
@@ -813,6 +845,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
             detail={te ? `${formatNumber(unTop.b.total)} పంచాయతీల్లో ఏకగ్రీవం` : `unopposed of ${formatNumber(unTop.b.total)} panchayats`}
             te={te}
             onShare={setShareState}
+            onOpen={handleOpenUnit}
             phaseEn={phaseEn}
             phaseTe={phaseTe}
           />
@@ -835,6 +868,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         detail={te ? `${formatNumber(top.b.declared)} / ${formatNumber(top.b.total)} పంచాయతీలు వెల్లడి${modeNote}` : `${formatNumber(top.b.declared)} of ${formatNumber(top.b.total)} panchayats declared${modeNote}`}
         te={te}
         onShare={setShareState}
+        onOpen={handleOpenUnit}
             phaseEn={phaseEn}
             phaseTe={phaseTe}
       />
@@ -860,6 +894,7 @@ export function SarpanchInsights({ tree, byDistrict, phase, lang, onOpenDistrict
         }
         te={te}
         onShare={setShareState}
+        onOpen={handleOpenUnit}
             phaseEn={phaseEn}
             phaseTe={phaseTe}
       />

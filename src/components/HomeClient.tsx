@@ -189,6 +189,7 @@ export function HomeClient({
   const [parishadSubTab, setParishadSubTab] = useState<"all" | ParishadSubType>("all");
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   const [districtOpenNonce, setDistrictOpenNonce] = useState(0);
+  const [insightScope, setInsightScope] = useState<{ districtSlug: string; acSlug?: string; mandalId?: string; nonce: number } | null>(null);
   const [mandalFilter, setMandalFilter] = useState<string>("all");
   const [partyFilter, setPartyFilter] = useState<PartyCode | "all">("all");
   const [phaseFilter, setPhaseFilter] = useState<0 | 1 | 2 | 3>(0);
@@ -2014,6 +2015,13 @@ export function HomeClient({
               setPartyFilter("all");
               document.getElementById("sarpanch-explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
+            onOpenScope={(target) => {
+              setDistrictFilter(target.districtSlug);
+              setInsightScope({ ...target, nonce: Date.now() });
+              setMandalFilter("all");
+              setPartyFilter("all");
+              document.getElementById("sarpanch-explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
           />
         )}
 
@@ -2028,6 +2036,7 @@ export function HomeClient({
             onPhaseChange={setPhaseFilter}
             externalDistrict={districtFilter}
             externalDistrictNonce={districtOpenNonce}
+            externalScope={insightScope}
             externalJump={heroGpJump}
           />
         )}
